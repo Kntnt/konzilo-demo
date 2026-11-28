@@ -10,7 +10,7 @@ description: "How Ampfield Energy handles personal data on this site: forms, the
 
 ::breadcrumbs
 
-What we keep about you when you visit this site or write to us, why we keep it, and for how long. Updated 12 November 2026.
+What we keep about you when you visit this site or write to us, why we keep it, and for how long. Updated 28 November 2026.
 
 :::
 
@@ -57,7 +57,9 @@ When you press *Allow and play*, or allow YouTube in the privacy settings, your 
 
 ## <a id="your-choice"></a>Your choice
 
-The site asks whether you allow content from other services, and keeps your answer in your browser for 12 months: the categories and services you allowed, when you chose, and a random consent ID. It keeps a refusal too, so that it does not ask on every page. We keep no copy of your choice on our server.
+The site asks whether you allow content from other services, and keeps your answer in your browser for 12 months: the categories and services you allowed, when you chose, and a random consent ID. It keeps a refusal too, so that it does not ask on every page.
+
+Each time you choose, the site also sends a record of your choice to our own server, since we must be able to show what you agreed to (Article 7(1) GDPR): the consent ID, when you chose, what you allowed, whether you chose in the banner, the privacy settings or the video's panel, and the page and its language, with the words you were shown. It holds nothing of your IP address or your browser. We keep each record for 13 months and then delete it. We keep it to meet that obligation (Article 6(1)(c) GDPR).
 
 You change or withdraw your choice with *Change privacy settings* or *Withdraw consent* at the bottom of every page. The cookie policy shows the choice your browser holds.
 
@@ -67,7 +69,9 @@ What you type in the search box goes to the site's own search engine, on the sam
 
 ## The web server
 
-The web server that sends you the site's pages sees your IP address, as every web server must to answer, but keeps no log of visits: not of the pages you read, and not of addresses that do not exist. We count no visits, and we keep no statistics of how the site is used.
+The web server that sends you the site's pages sees your IP address, as every web server must to answer, but keeps no log of visits: not of the pages you read, nor of who read them. When an address on the site does not exist, it notes that address and the time, and nothing else: not your IP address, your browser or the page you came from. We count those addresses for 30 days, to find broken links and lead them to the right page.
+
+When your browser blocks something on one of our pages because the site's security policy does not allow it, it may report the page and what was blocked. We count those reports for 30 days, with nothing about you. We count no visits, and we keep no statistics of how the site is used.
 
 ## Where the site runs
 
@@ -75,7 +79,7 @@ The site, its forms and its search run on a server in Sweden that we rent from a
 
 ## Your rights
 
-You have the right to know what we keep about you, to have it corrected or deleted, to have its use restricted, to object to it, and to receive what you gave us in a form a computer can read. Write to privacy@ampfield.example. We answer within a month, and we may ask you to show that the data is yours. We can find what you sent in a form by your name or e-mail address. We keep nothing about your visits, so there is nothing of them to find.
+You have the right to know what we keep about you, to have it corrected or deleted, to have its use restricted, to object to it, and to receive what you gave us in a form a computer can read. Write to privacy@ampfield.example. We answer within a month, and we may ask you to show that the data is yours. We can find what you sent in a form by your name or e-mail address. We keep nothing about your visits but the records of your choices about content from other services, which we find by the consent ID the cookie policy shows you.
 
 If you think we handle your data wrongly, you can complain to the data protection authority where you live or work. In Sweden that is the Swedish Authority for Privacy Protection.
 
