@@ -22,6 +22,16 @@ export function substitute(value, environment) {
   });
 }
 
+// A FORGEJO__section__KEY variable's section and key, as Forgejo's environment-to-ini reads one: split at the
+// first `__`, each `_0X2E_` or other `_0X<hex>_` the characters it encodes, such as `.` in `git_0X2E_config`, and
+// the section in lower case.
+export function sectionAndKey(name) {
+  const found = /^FORGEJO__(.+?)__([A-Za-z0-9_.-]+)$/.exec(name);
+  if (!found) throw new Error(`compose.yaml gives Forgejo ${name}, which is no FORGEJO__section__KEY`);
+  const decoded = (text) => text.replace(/_0[xX]((?:[0-9a-fA-F]{2})+)_/g, (_, hex) => Buffer.from(hex, 'hex').toString('utf8'));
+  return { section: decoded(found[1]).toLowerCase(), key: decoded(found[2]) };
+}
+
 // The settings, section by section: what the vendor's rootless image writes from its own template, then
 // Compose's, then what one container needs: its user, and Forgejo on the loopback alone.
 export function settingsOf(compose, { environment, user, work = '/var/lib/gitea', temp = '/tmp/gitea' }) {
@@ -42,9 +52,7 @@ export function settingsOf(compose, { environment, user, work = '/var/lib/gitea'
     lfs: { PATH: `${work}/git/lfs` },
   };
   for (const [name, value] of Object.entries(given)) {
-    const found = /^FORGEJO__(.+)__([A-Za-z0-9_]+)$/.exec(name);
-    if (!found) throw new Error(`compose.yaml gives Forgejo ${name}, which is no FORGEJO__section__KEY`);
-    const [, section, key] = found;
+    const { section, key } = sectionAndKey(name);
     (settings[section] ??= {})[key] = substitute(value, environment);
   }
   settings.server.HTTP_ADDR = '127.0.0.1';

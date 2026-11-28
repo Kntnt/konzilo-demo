@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { iniOf, settingsOf, substitute } from '../runtime/app-ini.mjs';
+import { iniOf, sectionAndKey, settingsOf, substitute } from '../runtime/app-ini.mjs';
 import { ENVIRONMENT } from '../runtime/programs.mjs';
 
 // The shape of the core's x-forgejo block, as its compose.yaml has it.
@@ -16,6 +16,9 @@ const compose = {
       'FORGEJO__service.explore__DISABLE_USERS_PAGE': 'true',
       FORGEJO__cors__ALLOW_DOMAIN: 'http://localhost:${KONZILO_PORT_ADMIN}',
       FORGEJO__webhook__ALLOWED_HOST_LIST: '${KONZILO_WEBHOOK_HOST:-editors}',
+      FORGEJO__git__GC_ARGS: '--prune=now',
+      FORGEJO__git_0X2E_config__gc_0X2E_reflogExpireUnreachable: 'now',
+      FORGEJO__cron_0X2E_gc_lfs__OLDER_THAN: '1m',
     },
   },
 };
@@ -40,6 +43,17 @@ describe('app.ini', () => {
     assert.equal(settings.webhook.ALLOWED_HOST_LIST, 'loopback');
     assert.equal(settings.DEFAULT.RUN_USER, 'node');
     assert.equal(settings.database.PATH, '/var/lib/gitea/data/gitea.db');
+    assert.equal(settings.git.GC_ARGS, '--prune=now');
+    assert.equal(settings['git.config']['gc.reflogExpireUnreachable'], 'now');
+    assert.equal(settings['cron.gc_lfs'].OLDER_THAN, '1m');
+  });
+
+  test('reads a section and a key as Forgejo\'s environment-to-ini does: encoded characters, the section in lower case', () => {
+    assert.deepEqual(sectionAndKey('FORGEJO__server__ROOT_URL'), { section: 'server', key: 'ROOT_URL' });
+    assert.deepEqual(sectionAndKey('FORGEJO__service.explore__DISABLE_USERS_PAGE'), { section: 'service.explore', key: 'DISABLE_USERS_PAGE' });
+    assert.deepEqual(sectionAndKey('FORGEJO__git_0X2E_config__gc_0X2E_reflogExpireUnreachable'), { section: 'git.config', key: 'gc.reflogExpireUnreachable' });
+    assert.deepEqual(sectionAndKey('FORGEJO__Cron_0x2E_gc_lfs__OLDER_THAN'), { section: 'cron.gc_lfs', key: 'OLDER_THAN' });
+    assert.deepEqual(sectionAndKey('FORGEJO__a_0X2D_b__C'), { section: 'a-b', key: 'C' });
   });
 
   test('writes sections in order, the default section first and unnamed', () => {

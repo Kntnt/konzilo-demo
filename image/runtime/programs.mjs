@@ -90,7 +90,9 @@ export const PROGRAMS = {
   web: {
     label: 'Caddy',
     command: ['caddy', 'run', '--config', '/konzilo/compose/web/Caddyfile', '--adapter', 'caddyfile', '--watch'],
-    environment: { XDG_CONFIG_HOME: '/caddy/config', XDG_DATA_HOME: '/caddy/data' },
+    // The names the four hosts answer for, every other refused with 421: a local copy's, the loopback's, as
+    // compose.yaml gives them; the command publishes the ports to the loopback alone.
+    environment: { XDG_CONFIG_HOME: '/caddy/config', XDG_DATA_HOME: '/caddy/data', KONZILO_WEB_HOSTS: 'localhost 127.0.0.1 ::1 *.localhost' },
     ready: answers(`http://127.0.0.1:${PORTS.site}/`, (answer) => answer.status < 500),
   },
   visitors: {
@@ -110,6 +112,14 @@ export const PROGRAMS = {
     environment: { KONZILO_FOLDER_SECRET: '/preview-secret', KONZILO_FOLDER_WORK: '/preview-work' },
     ready: answers('http://127.0.0.1:4000/_konzilo/preview/health'),
   },
+  // It sleeps until the editors' service asks for an Admin's purge in /purge-control, and serves nothing, so
+  // nothing tells that it answers but that it runs.
+  purge: {
+    label: 'the purge',
+    command: ['node', '/konzilo/bin/konzilo-purge.js'],
+    environment: { KONZILO_FOLDER_SECRET: '/purge-secret', KONZILO_FOLDER_WORK: '/purge-work' },
+    ready: async () => true,
+  },
   builder: {
     label: 'the builder',
     command: ['node', '/konzilo/bin/konzilo-builder.js'],
@@ -120,12 +130,12 @@ export const PROGRAMS = {
 };
 
 // The order of a start: Forgejo, search, the web server and the visitors' service at once; and, once they
-// answer, what reaches Forgejo and search: the editors' service, the preview and the builder. The site is
-// ready when all but the builder answer; the release the image holds is served while the builder's first build
-// after the start runs on.
+// answer, what reaches Forgejo and search: the editors' service, the preview, the purge and the builder. The
+// site is ready when all but the builder answer; the release the image holds is served while the builder's first
+// build after the start runs on.
 export const START = [
   ['forgejo', 'typesense', 'web', 'visitors'],
-  ['editors', 'preview', 'builder'],
+  ['editors', 'preview', 'purge', 'builder'],
 ];
 
 // The environment a program is started with.

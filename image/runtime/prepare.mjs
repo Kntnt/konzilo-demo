@@ -13,15 +13,18 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 import { writeAppIni } from './app-ini.mjs';
 import { ADMIN, BUILT, ENVIRONMENT, environmentOf, FORGEJO_ENVIRONMENT, FORGEJO_HOME, FORGEJO_INI, PEOPLE, PROGRAMS } from './programs.mjs';
 
 // Every folder that holds state, as Compose has a volume for each; base.sh makes them, given to `node`.
 const STATE = ['/var/lib/gitea', '/typesense-data', '/typesense-secret', '/state', '/builder-secret', '/preview-secret',
-  '/editors-secret', '/builder-work', '/preview-work', '/public', '/admin-config', '/control', '/thumbnails',
-  '/search-route', '/service-data', '/caddy'];
+  '/editors-secret', '/purge-secret', '/builder-work', '/preview-work', '/purge-work', '/public', '/admin-config',
+  '/control', '/purge-control', '/thumbnails', '/search-route', '/service-data', '/not-found', '/not-found-log', '/caddy'];
+// Those whose volumes are transient or made again by the program that uses them, which every copy starts with
+// empty, as a restore begins without them (the core's compose/README.md, What each volume holds).
+const EMPTY = ['/purge-work', '/purge-control', '/not-found', '/not-found-log'];
 const LOGS = '/tmp/prepare-logs';
 const SECRETS = '/run/secrets';
 const FOOTER = `${FORGEJO_HOME}/custom/templates/custom/footer.tmpl`;
@@ -156,7 +159,11 @@ async function prepare() {
   for (const path of [BUILT, '/tmp/gitea', '/builder-work/home/.npm', '/preview-work/home/.npm', '/builder-work/home/.cache', '/preview-work/home/.cache']) {
     rmSync(path, { recursive: true, force: true });
   }
-  const missing = ['/public/current', '/search-route/search-route.caddy', '/admin-config/config.json', FOOTER]
+  for (const folder of EMPTY) {
+    for (const name of readdirSync(folder)) rmSync(`${folder}/${name}`, { recursive: true, force: true });
+  }
+  const missing = ['/public/current', '/search-route/search-route.caddy', '/admin-config/config.json', '/purge-secret/token',
+    '/editors-secret/pushes-token', '/editors-secret/feed-token', FOOTER]
     .filter((path) => !existsSync(path));
   if (missing.length > 0) throw new Error(`the first start left no ${missing.join(', ')}\n--- the builder's last lines\n${tail('builder', 60)}\n--- Typesense's last lines\n${tail('typesense', 20)}`);
 

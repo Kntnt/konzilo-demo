@@ -3,6 +3,7 @@
 
 import { execFileSync, spawn } from 'node:child_process';
 import { createHmac } from 'node:crypto';
+import { request } from 'node:http';
 import { createRequire } from 'node:module';
 
 import { PEOPLE, PORTS } from '../runtime/programs.mjs';
@@ -220,7 +221,8 @@ export async function save(page, name, withinMs = 300_000, index = 0) {
 }
 
 // The posts of the source repository as the image's seed made them, read in the container through Forgejo, with
-// the core's own YAML reader: each with its collection, title, status, date and the address the site gives it.
+// the core's own YAML reader: each with its collection, title, main headline, status, date and the address the site
+// gives it.
 export function sourcePosts(name) {
   const script = `
     import { readFileSync } from 'node:fs';
@@ -241,11 +243,80 @@ export function sourcePosts(name) {
       const text = Buffer.from(file.content, 'base64').toString('utf8');
       const fields = parse(/^---\\n([\\s\\S]*?)\\n---/.exec(text)?.[1] ?? '') ?? {};
       const address = kind.address && fields.slug ? kind.address.replace('{slug}', fields.slug).replace('{path}', fields.slug) : null;
-      posts.push({ path, collection, title: fields.title, status: fields.status, date: fields.date ? new Date(fields.date).toISOString() : null, address });
+      posts.push({ path, collection, title: fields.title, headline: fields.headline ?? null, status: fields.status, date: fields.date ? new Date(fields.date).toISOString() : null, address });
     }
     process.stdout.write(JSON.stringify(posts));
   `;
   return JSON.parse(docker('exec', '--env', 'KONZILO_REPOSITORY=ampfield/source', name, 'node', '--input-type=module', '-e', script));
+}
+
+// That a post the public site must not show is absent from it: its address, its feed, the list of articles and
+// its search. `kind` names the post in what fails.
+async function notPublic(post, kind) {
+  if (post.address) {
+    const answer = await fetch(`${origin('site')}${post.address}`, { redirect: 'manual' });
+    if (answer.status !== 404) failed(`the ${kind} post ${post.path} answers ${answer.status} at ${post.address} on the public site`);
+  }
+  for (const listing of [`${origin('site')}/insights/feed/`, `${origin('site')}/insights/`]) {
+    const text = await (await fetch(listing)).text();
+    if (post.title && text.includes(post.title)) failed(`the ${kind} post "${post.title}" is in ${listing}`);
+  }
+  const search = await (await fetch(`${origin('site')}/_konzilo/search?q=${encodeURIComponent(post.title)}`)).json();
+  if (!Array.isArray(search.hits)) failed(`search did not answer: ${JSON.stringify(search).slice(0, 200)}`);
+  if (search.hits.some((hit) => hit.document?.title === post.title || (post.address && hit.document?.address === post.address))) failed(`search finds the ${kind} post "${post.title}"`);
+}
+
+// What the image holds of a draft: the seed made at least one, each is absent from the public site, its feed, its
+// list and its search, and the live preview shows it at its address in `tab`, a tab of the preview signed in as
+// anyone who may read it, a Reviewer too. Gives the titles it checked.
+export async function draftPosts(name, tab) {
+  const drafts = sourcePosts(name).filter((post) => post.status === 'draft');
+  if (drafts.length === 0) failed('the seed made no draft, though the demo content holds one');
+  for (const post of drafts) {
+    await notPublic(post, 'draft');
+    if (!post.address) continue;
+    // An article's page shows its main headline as its heading, another post its title.
+    const heading = post.headline ?? post.title;
+    await tab.goto(`${origin('preview')}${post.address}`, { timeout: 240_000 });
+    await tab.locator('h1', { hasText: heading }).first().waitFor({ timeout: 240_000 }).catch(() => failed(`the live preview does not show the draft "${post.title}" at ${post.address}, with the heading "${heading}"`));
+  }
+  return drafts.map((post) => `${post.title} (${post.address})`);
+}
+
+// An HTTP request to one of the four ports, naming `host` as its host, as no fetch() may: { status, type, body }.
+export function ask({ port, method = 'GET', path = '/', host = 'localhost', headers = {}, body }) {
+  return new Promise((resolve, reject) => {
+    const asked = request({ host: '127.0.0.1', port, method, path, headers: { host: `${host}:${port}`, ...headers } }, (answer) => {
+      const chunks = [];
+      answer.on('data', (chunk) => chunks.push(chunk));
+      answer.on('end', () => resolve({ status: answer.statusCode, type: answer.headers['content-type'] ?? null, body: Buffer.concat(chunks).toString('utf8') }));
+    });
+    asked.setTimeout(10_000, () => asked.destroy(new Error(`no answer from ${host}:${port}${path}`)));
+    asked.on('error', reject);
+    asked.end(body);
+  });
+}
+
+// What the web server and the service answer that a browser in the check does not ask for: every host refuses a
+// name that is not the loopback's with 421 and nothing in it, and the visitors' service takes a policy's violation
+// report and refuses a consent record it cannot read, at /_konzilo/violations and /_konzilo/consent, as it would
+// not when nothing answered there (404). Gives what each answered.
+export async function hostsAndService() {
+  const refused = {};
+  for (const [name, port] of Object.entries(PORTS)) {
+    const answer = await ask({ port, host: 'konzilo-demo.example' });
+    if (answer.status !== 421 || answer.body !== '') failed(`the ${name} host answered a foreign name with ${answer.status} ${JSON.stringify(answer.body.slice(0, 80))}, not an empty 421`);
+    refused[name] = answer.status;
+    const own = await ask({ port, host: '127.0.0.1' });
+    if (own.status === 421) failed(`the ${name} host refused 127.0.0.1 with 421`);
+  }
+  const fromSite = { origin: origin('site'), 'content-type': 'application/csp-report' };
+  const report = JSON.stringify({ 'csp-report': { 'document-uri': `${origin('site')}/`, 'effective-directive': 'img-src', 'blocked-uri': 'https://images.example/a.png' } });
+  const violations = await ask({ port: PORTS.site, method: 'POST', path: '/_konzilo/violations', headers: fromSite, body: report });
+  if (violations.status !== 204) failed(`/_konzilo/violations answered a report with ${violations.status}, not 204: ${violations.body.slice(0, 200)}`);
+  const consent = await ask({ port: PORTS.site, method: 'POST', path: '/_konzilo/consent', headers: { ...fromSite, 'content-type': 'application/json' }, body: '{}' });
+  if (consent.status !== 400 || !/"outcome":"refused"/.test(consent.body)) failed(`/_konzilo/consent answered a record it cannot read with ${consent.status}, not 400 refused: ${consent.body.slice(0, 200)}`);
+  return { refused, violations: violations.status, consent: consent.status };
 }
 
 // What the image holds of a scheduled post: every post dated after the image was built is scheduled, and each
@@ -260,17 +331,7 @@ export async function scheduledPosts(name, page) {
   if (ahead.length > 0) failed(`dated after the image was built (${built}), yet seeded otherwise than scheduled: ${ahead.map((post) => `${post.path} (${post.status})`).join(', ')}`);
   const scheduled = posts.filter((post) => post.status === 'scheduled');
   for (const post of scheduled) {
-    if (post.address) {
-      const answer = await fetch(`${origin('site')}${post.address}`, { redirect: 'manual' });
-      if (answer.status !== 404) failed(`the scheduled post ${post.path} answers ${answer.status} at ${post.address} on the public site`);
-    }
-    for (const listing of [`${origin('site')}/insights/feed/`, `${origin('site')}/insights/`]) {
-      const text = await (await fetch(listing)).text();
-      if (post.title && text.includes(post.title)) failed(`the scheduled post "${post.title}" is in ${listing}`);
-    }
-    const search = await (await fetch(`${origin('site')}/_konzilo/search?q=${encodeURIComponent(post.title)}`)).json();
-    if (!Array.isArray(search.hits)) failed(`search did not answer: ${JSON.stringify(search).slice(0, 200)}`);
-    if (search.hits.some((hit) => hit.document?.title === post.title || (post.address && hit.document?.address === post.address))) failed(`search finds the scheduled post "${post.title}"`);
+    await notPublic(post, 'scheduled');
     await page.goto(`${origin('admin')}/#/collections/${post.collection}`);
     await page.getByRole('radio', { name: 'Publishing' }).click({ timeout: 60_000 });
     await page.getByRole('row', { name: new RegExp(post.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).getByText(/Scheduled: goes live/).waitFor({ timeout: 60_000 });

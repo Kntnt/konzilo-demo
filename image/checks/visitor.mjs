@@ -14,14 +14,16 @@
 // button has waited for the next code, and a save of the Admin's live on the public site; the Editor signed in,
 // the live preview opened in a tab of its own, and a save, timed until it is live on the public site; a post
 // dated after the build scheduled, absent from the public site, its list, its feed and its search, and shown so
-// in the editor; the Reviewer signed in to the live preview, refused by the editor, and refused by Forgejo when
-// writing to the source through its API; the memory idle and with the preview and a build running; Ctrl-C, timed; and a start in which a
+// in the editor; every host refusing a foreign name with 421, and the visitors' service taking a policy's violation
+// report and refusing a consent record it cannot read; the Reviewer signed in to the live preview, shown the demo's
+// draft there, which the public site, its list, its feed and its search leave out, refused by the editor, and
+// refused by Forgejo when writing to the source through its API; the memory idle and with the preview and a build running; Ctrl-C, timed; and a start in which a
 // program dies, which the supervisor must name and stop at. The ports 8080-8083 must be free.
 
 import { parseArgs } from 'node:util';
 
 import { buildImage, DEFAULT_TAG } from '../build.mjs';
-import { docker, firstBuildDone, installedNothing, memory, openBrowser, origin, pause, person, previewTab, quietly, reviewerWrites, codeOf, save, say, scheduledPosts, signInToEditor, startImage, throughForgejo } from './lib.mjs';
+import { docker, draftPosts, firstBuildDone, hostsAndService, installedNothing, memory, openBrowser, origin, pause, person, previewTab, quietly, reviewerWrites, codeOf, save, say, scheduledPosts, signInToEditor, startImage, throughForgejo } from './lib.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -97,6 +99,8 @@ async function visiting(run, { label, full }) {
     result.idle = memory(NAME);
     installedNothing(NAME);
     say(`${label}: the first build after the start is done, and the start installed nothing; idle memory ${mib(result.idle)}`);
+    result.answers = await hostsAndService();
+    say(`${label}: each host refused a foreign name with an empty 421, /_konzilo/violations took a report with ${result.answers.violations}, and /_konzilo/consent refused an unreadable record with ${result.answers.consent}`);
 
     if (full) {
       // The Admin, at the start of a half minute, and at once again in another browser: Forgejo has taken the
@@ -151,6 +155,8 @@ async function visiting(run, { label, full }) {
       const editLinks = await shown.tab.locator(`a[href^="${origin('admin')}"]`).count();
       if (editLinks > 0) fail('the preview offers the Reviewer a link to edit');
       say(`${label}: the Reviewer, ${reviewer.name}, reads the live preview ("${await shown.tab.title()}"), with no link to edit`);
+      result.drafts = await draftPosts(NAME, shown.tab);
+      say(`${label}: the Reviewer finds the draft in the live preview, which the public site, its list, its feed and its search leave out: ${result.drafts.join('; ')}`);
       const editorPage = await reviewerContext.newPage();
       await editorPage.goto(`${origin('admin')}/`);
       const button = editorPage.getByRole('button', { name: /Forgejo/ });
