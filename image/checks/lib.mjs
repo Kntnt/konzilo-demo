@@ -300,8 +300,9 @@ export function ask({ port, method = 'GET', path = '/', host = 'localhost', head
 // What the web server and the service answer that a browser in the check does not ask for: every host refuses a
 // name that is not the loopback's with 421 and nothing in it, and the visitors' service takes a policy's violation
 // report and refuses a consent record it cannot read, at /_konzilo/violations and /_konzilo/consent, as it would
-// not when nothing answered there (404). Gives what each answered.
-export async function hostsAndService() {
+// not when nothing answered there (404); and the web server writes an address not found to its log in the folder
+// the editors' service folds it from, in the container `name`. Gives what each answered.
+export async function hostsAndService(name) {
   const refused = {};
   for (const [name, port] of Object.entries(PORTS)) {
     const answer = await ask({ port, host: 'konzilo-demo.example' });
@@ -316,7 +317,13 @@ export async function hostsAndService() {
   if (violations.status !== 204) failed(`/_konzilo/violations answered a report with ${violations.status}, not 204: ${violations.body.slice(0, 200)}`);
   const consent = await ask({ port: PORTS.site, method: 'POST', path: '/_konzilo/consent', headers: { ...fromSite, 'content-type': 'application/json' }, body: '{}' });
   if (consent.status !== 400 || !/"outcome":"refused"/.test(consent.body)) failed(`/_konzilo/consent answered a record it cannot read with ${consent.status}, not 400 refused: ${consent.body.slice(0, 200)}`);
-  return { refused, violations: violations.status, consent: consent.status };
+  // The log of addresses not found, which the web server writes where the editors' service folds it from.
+  const missing = `/konzilo-demo-check-${Date.now()}/`;
+  const notFound = await ask({ port: PORTS.site, path: missing, host: 'localhost' });
+  if (notFound.status !== 404) failed(`${missing} answered ${notFound.status}, not 404`);
+  await pause(1000);
+  if (!(quietly('exec', name, 'cat', '/not-found-log/not-found.log') ?? '').includes(missing)) failed(`the web server's log of addresses not found, /not-found-log/not-found.log, does not hold ${missing}`);
+  return { refused, violations: violations.status, consent: consent.status, notFoundLogged: missing };
 }
 
 // What the image holds of a scheduled post: every post dated after the image was built is scheduled, and each
