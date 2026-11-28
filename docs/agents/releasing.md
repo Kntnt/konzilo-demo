@@ -15,6 +15,8 @@ The built site is the reference for the design: a release is judged by how the p
 5. `npm run build`, then `npm run shoot -- --all --compare shots/before`, and look at each page beside its earlier self in `shots/compare/`, in the parts of about 2,000 px the script cuts a tall pair into. Compare what is drawn, not the pages' heights alone.
 6. The image takes the core's source at the tag of the pinned tarball's version, from `~/Projects/konzilo` when that clone has the tag, else from GitHub, and stops unless every file of the tarball is the same at the tag (`image/lib/core.mjs`). So a core that is not released cannot go into an image.
 
+Known upstream fault: since Konzilo Design 0.16.0 the build warns `[lightningcss minify] 'target-current' is not recognized as a valid pseudo-class`, from the following menu's `:target-current`. Lightning CSS 1.33.0 lags the CSS spec there: its own types know the pseudo-class and its parser does not, and it keeps the rule unchanged in the output. `npm run check` prints the warning and passes; it is neither worked around here nor reported.
+
 ## Publishing the image
 
 The image is built from a commit, and its labels name that commit and the version given, so commit first. `X.Y.Z` is the image's version; the commit it names is tagged `vX.Y.Z` afterwards.
