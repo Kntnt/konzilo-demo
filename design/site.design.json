@@ -247,6 +247,10 @@
         ]
       }
     ],
+    "cta": {
+      "label": "Book a site assessment",
+      "href": "/go/site-assessment/"
+    },
     "footer": {
       "upper": {
         "b1": [
@@ -1912,6 +1916,276 @@
           "frame-color": "#ffffff",
           "translucent": 0.89
         }
+      },
+      "brand-secondary": {
+        "light": {
+          "polarity": "dark",
+          "roles": {
+            "background": "#553600",
+            "background-alt": "#321e00",
+            "background-hover": "#1f1100",
+            "text": "#ffffff",
+            "text-muted": "#f4d6b0",
+            "border": "#704800",
+            "border-strong": "#c58200",
+            "link": "#80c4b2",
+            "accent": "#f2a93b",
+            "focus": "#f2a93b",
+            "info": "#88baff",
+            "success": "#6ccb82",
+            "warning": "#d3b64c",
+            "error": "#ff9d93",
+            "button-background": "#ffffff",
+            "button-text": "#0f5c4d",
+            "button-background-hover": "#dcf6ee"
+          },
+          "recipes": {
+            "background": "secondary-800",
+            "background-alt": "secondary-900",
+            "background-hover": "secondary-950",
+            "text": "white",
+            "text-muted": "secondary-200",
+            "border": "secondary-700",
+            "border-strong": "secondary-400",
+            "link": "primary-300",
+            "accent": "secondary-300",
+            "focus": "secondary-300",
+            "info": "info-300",
+            "success": "success-300",
+            "warning": "warning-300",
+            "error": "error-300",
+            "button-background": "white",
+            "button-text": "primary-700",
+            "button-background-hover": "primary-100"
+          },
+          "adjustments": {},
+          "shadow": {
+            "header": "0 1px 2px rgb(0 0 0 / 0.18), 0 4px 12px -2px rgb(0 0 0 / 0.3)",
+            "header-panel": "0 1px 2px rgb(0 0 0 / 0.09), 0 4px 12px -2px rgb(0 0 0 / 0.15)",
+            "panel": "0 2px 6px rgb(0 0 0 / 0.075), 0 16px 40px -8px rgb(0 0 0 / 0.27)",
+            "page": "0 4px 10px rgb(0 0 0 / 0.09), 0 24px 48px -12px rgb(0 0 0 / 0.33)",
+            "box": "0 1px 2px rgb(0 0 0 / 0.054), 0 6px 16px -4px rgb(0 0 0 / 0.144)",
+            "box-lifted": "0 2px 4px rgb(0 0 0 / 0.054), 0 12px 32px -8px rgb(0 0 0 / 0.144)"
+          },
+          "frame-color": "#ffffff",
+          "translucent": 0.96
+        },
+        "dark": {
+          "polarity": "dark",
+          "roles": {
+            "background": "#553600",
+            "background-alt": "#412a05",
+            "background-hover": "#150a00",
+            "text": "#ffffff",
+            "text-muted": "#f4d6b0",
+            "border": "#704800",
+            "border-strong": "#c58200",
+            "link": "#80c4b2",
+            "accent": "#f2a93b",
+            "focus": "#f2a93b",
+            "info": "#88baff",
+            "success": "#6ccb82",
+            "warning": "#d3b64c",
+            "error": "#ff9d93",
+            "button-background": "#ffffff",
+            "button-text": "#0f5c4d",
+            "button-background-hover": "#dcf6ee"
+          },
+          "recipes": {
+            "background": "secondary-800",
+            "background-alt": "secondary-850",
+            "background-hover": "secondary-975",
+            "text": "white",
+            "text-muted": "secondary-200",
+            "border": "secondary-700",
+            "border-strong": "secondary-400",
+            "link": "primary-300",
+            "accent": "secondary-300",
+            "focus": "secondary-300",
+            "info": "info-300",
+            "success": "success-300",
+            "warning": "warning-300",
+            "error": "error-300",
+            "button-background": "white",
+            "button-text": "primary-700",
+            "button-background-hover": "primary-100"
+          },
+          "adjustments": {},
+          "shadow": {
+            "header": "0 1px 2px rgb(0 0 0 / 0.18), 0 4px 12px -2px rgb(0 0 0 / 0.3)",
+            "header-panel": "0 1px 2px rgb(0 0 0 / 0.09), 0 4px 12px -2px rgb(0 0 0 / 0.15)",
+            "panel": "0 2px 6px rgb(0 0 0 / 0.075), 0 16px 40px -8px rgb(0 0 0 / 0.27)",
+            "page": "0 4px 10px rgb(0 0 0 / 0.09), 0 24px 48px -12px rgb(0 0 0 / 0.33)",
+            "box": "0 1px 2px rgb(0 0 0 / 0.054), 0 6px 16px -4px rgb(0 0 0 / 0.144)",
+            "box-lifted": "0 2px 4px rgb(0 0 0 / 0.054), 0 12px 32px -8px rgb(0 0 0 / 0.144)"
+          },
+          "frame-color": "#ffffff",
+          "translucent": 0.96
+        }
+      },
+      "accent-secondary": {
+        "light": {
+          "polarity": "dark",
+          "roles": {
+            "background": "#704800",
+            "background-alt": "#553600",
+            "background-hover": "#321e00",
+            "text": "#ffffff",
+            "text-muted": "#dadada",
+            "border": "#3d3d3d",
+            "border-strong": "#b8b8b8",
+            "link": "#aee4d5",
+            "accent": "#f2a93b",
+            "focus": "#f2a93b",
+            "info": "#c3dcff",
+            "success": "#b0e4b9",
+            "warning": "#ecda9d",
+            "error": "#ffcec9",
+            "button-background": "#ffffff",
+            "button-text": "#0f5c4d",
+            "button-background-hover": "#dcf6ee"
+          },
+          "recipes": {
+            "background": "secondary-700",
+            "background-alt": "secondary-800",
+            "background-hover": "secondary-900",
+            "text": "white",
+            "text-muted": "gray-300",
+            "border": "gray-800",
+            "border-strong": "gray-400",
+            "link": "primary-300",
+            "accent": "secondary-300",
+            "focus": "secondary-300",
+            "info": "info-300",
+            "success": "success-300",
+            "warning": "warning-300",
+            "error": "error-300",
+            "button-background": "white",
+            "button-text": "primary-700",
+            "button-background-hover": "primary-100"
+          },
+          "adjustments": {
+            "text-muted": {
+              "from": "gray-300",
+              "to": "gray-200"
+            },
+            "border-strong": {
+              "from": "gray-400",
+              "to": "gray-300"
+            },
+            "link": {
+              "from": "primary-300",
+              "to": "primary-200"
+            },
+            "info": {
+              "from": "info-300",
+              "to": "info-200"
+            },
+            "success": {
+              "from": "success-300",
+              "to": "success-200"
+            },
+            "warning": {
+              "from": "warning-300",
+              "to": "warning-200"
+            },
+            "error": {
+              "from": "error-300",
+              "to": "error-200"
+            }
+          },
+          "shadow": {
+            "header": "0 1px 2px rgb(0 0 0 / 0.18), 0 4px 12px -2px rgb(0 0 0 / 0.3)",
+            "header-panel": "0 1px 2px rgb(0 0 0 / 0.09), 0 4px 12px -2px rgb(0 0 0 / 0.15)",
+            "panel": "0 2px 6px rgb(0 0 0 / 0.075), 0 16px 40px -8px rgb(0 0 0 / 0.27)",
+            "page": "0 4px 10px rgb(0 0 0 / 0.09), 0 24px 48px -12px rgb(0 0 0 / 0.33)",
+            "box": "0 1px 2px rgb(0 0 0 / 0.054), 0 6px 16px -4px rgb(0 0 0 / 0.144)",
+            "box-lifted": "0 2px 4px rgb(0 0 0 / 0.054), 0 12px 32px -8px rgb(0 0 0 / 0.144)"
+          },
+          "frame-color": "#ffffff",
+          "translucent": 0.91
+        },
+        "dark": {
+          "polarity": "dark",
+          "roles": {
+            "background": "#704800",
+            "background-alt": "#553600",
+            "background-hover": "#412a05",
+            "text": "#ffffff",
+            "text-muted": "#dadada",
+            "border": "#3d3d3d",
+            "border-strong": "#b8b8b8",
+            "link": "#aee4d5",
+            "accent": "#f2a93b",
+            "focus": "#f2a93b",
+            "info": "#c3dcff",
+            "success": "#b0e4b9",
+            "warning": "#ecda9d",
+            "error": "#ffcec9",
+            "button-background": "#ffffff",
+            "button-text": "#0f5c4d",
+            "button-background-hover": "#dcf6ee"
+          },
+          "recipes": {
+            "background": "secondary-700",
+            "background-alt": "secondary-800",
+            "background-hover": "secondary-850",
+            "text": "white",
+            "text-muted": "gray-300",
+            "border": "gray-800",
+            "border-strong": "gray-400",
+            "link": "primary-300",
+            "accent": "secondary-300",
+            "focus": "secondary-300",
+            "info": "info-300",
+            "success": "success-300",
+            "warning": "warning-300",
+            "error": "error-300",
+            "button-background": "white",
+            "button-text": "primary-700",
+            "button-background-hover": "primary-100"
+          },
+          "adjustments": {
+            "text-muted": {
+              "from": "gray-300",
+              "to": "gray-200"
+            },
+            "border-strong": {
+              "from": "gray-400",
+              "to": "gray-300"
+            },
+            "link": {
+              "from": "primary-300",
+              "to": "primary-200"
+            },
+            "info": {
+              "from": "info-300",
+              "to": "info-200"
+            },
+            "success": {
+              "from": "success-300",
+              "to": "success-200"
+            },
+            "warning": {
+              "from": "warning-300",
+              "to": "warning-200"
+            },
+            "error": {
+              "from": "error-300",
+              "to": "error-200"
+            }
+          },
+          "shadow": {
+            "header": "0 1px 2px rgb(0 0 0 / 0.18), 0 4px 12px -2px rgb(0 0 0 / 0.3)",
+            "header-panel": "0 1px 2px rgb(0 0 0 / 0.09), 0 4px 12px -2px rgb(0 0 0 / 0.15)",
+            "panel": "0 2px 6px rgb(0 0 0 / 0.075), 0 16px 40px -8px rgb(0 0 0 / 0.27)",
+            "page": "0 4px 10px rgb(0 0 0 / 0.09), 0 24px 48px -12px rgb(0 0 0 / 0.33)",
+            "box": "0 1px 2px rgb(0 0 0 / 0.054), 0 6px 16px -4px rgb(0 0 0 / 0.144)",
+            "box-lifted": "0 2px 4px rgb(0 0 0 / 0.054), 0 12px 32px -8px rgb(0 0 0 / 0.144)"
+          },
+          "frame-color": "#ffffff",
+          "translucent": 0.91
+        }
       }
     },
     "type": {
@@ -2166,11 +2440,6 @@
           "max": 80,
           "css": "clamp(3.125rem, 2.5893rem + 2.6786vw, 5rem)"
         },
-        "band-run": {
-          "min": 35,
-          "max": 40,
-          "css": "clamp(2.1875rem, 2.0982rem + 0.4464vw, 2.5rem)"
-        },
         "plate": {
           "min": 25,
           "max": 30,
@@ -2208,6 +2477,7 @@
       "identity": "logo",
       "brand-axis": "row",
       "slogan-place": "beside",
+      "logo-height": 36,
       "link-menu": false,
       "menu-button": "word",
       "language": false,
@@ -2251,7 +2521,8 @@
     },
     "page": {
       "shadow": true,
-      "edge-line": false
+      "edge-line": false,
+      "band-line": false
     },
     "breadcrumbs": {
       "show": true,
@@ -2273,6 +2544,9 @@
     "tabs": {
       "rule-place": "above"
     },
+    "section": {
+      "picture-side": "start"
+    },
     "layout": {
       "wide": 1200,
       "side-margin": {
@@ -2291,7 +2565,7 @@
     "easing": {
       "standard": "cubic-bezier(0.2, 0, 0, 1)"
     },
-    "generator-version": "0.12.0",
+    "generator-version": "0.16.1",
     "contrast-check": {
       "status": "passed",
       "matrix": {
@@ -6911,6 +7185,728 @@
               }
             },
             "adjustments": {}
+          }
+        },
+        "brand-secondary": {
+          "light": {
+            "pairs": {
+              "text": {
+                "foreground": "#ffffff",
+                "background": "#553600",
+                "ratio": 10.972213027576966,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-muted": {
+                "foreground": "#f4d6b0",
+                "background": "#553600",
+                "ratio": 7.885449492706798,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "border": {
+                "foreground": "#704800",
+                "background": "#553600",
+                "ratio": 1.3667693025887107,
+                "target": 0,
+                "passed": true,
+                "samples": {}
+              },
+              "border-strong": {
+                "foreground": "#c58200",
+                "background": "#553600",
+                "ratio": 3.4312283879894285,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "link": {
+                "foreground": "#80c4b2",
+                "background": "#553600",
+                "ratio": 5.463472645380371,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "accent": {
+                "foreground": "#f2a93b",
+                "background": "#553600",
+                "ratio": 5.493311234488169,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "focus": {
+                "foreground": "#f2a93b",
+                "background": "#553600",
+                "ratio": 5.493311234488169,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "info": {
+                "foreground": "#88baff",
+                "background": "#553600",
+                "ratio": 5.493635686800694,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "success": {
+                "foreground": "#6ccb82",
+                "background": "#553600",
+                "ratio": 5.487331523438127,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "warning": {
+                "foreground": "#d3b64c",
+                "background": "#553600",
+                "ratio": 5.520233619054812,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "error": {
+                "foreground": "#ff9d93",
+                "background": "#553600",
+                "ratio": 5.484071517286385,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "button-background": {
+                "foreground": "#ffffff",
+                "background": "#553600",
+                "ratio": 10.972213027576966,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "button-text": {
+                "foreground": "#0f5c4d",
+                "background": "#ffffff",
+                "ratio": 7.899683160583022,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "button-text-hover": {
+                "foreground": "#0f5c4d",
+                "background": "#dcf6ee",
+                "ratio": 6.94421458731772,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-alt": {
+                "foreground": "#ffffff",
+                "background": "#321e00",
+                "ratio": 15.893062668112067,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-muted-alt": {
+                "foreground": "#f4d6b0",
+                "background": "#321e00",
+                "ratio": 11.421938549574206,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "link-alt": {
+                "foreground": "#80c4b2",
+                "background": "#321e00",
+                "ratio": 7.913746563278449,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-hover": {
+                "foreground": "#ffffff",
+                "background": "#1f1100",
+                "ratio": 18.44628230913558,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "link-hover": {
+                "foreground": "#80c4b2",
+                "background": "#1f1100",
+                "ratio": 9.185089512173086,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "background-page": {
+                "foreground": "#553600",
+                "background": "#ffffff",
+                "ratio": 10.972213027576966,
+                "target": 1.1,
+                "passed": true,
+                "samples": {}
+              }
+            },
+            "adjustments": {}
+          },
+          "dark": {
+            "pairs": {
+              "text": {
+                "foreground": "#ffffff",
+                "background": "#553600",
+                "ratio": 10.972213027576966,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-muted": {
+                "foreground": "#f4d6b0",
+                "background": "#553600",
+                "ratio": 7.885449492706798,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "border": {
+                "foreground": "#704800",
+                "background": "#553600",
+                "ratio": 1.3667693025887107,
+                "target": 0,
+                "passed": true,
+                "samples": {}
+              },
+              "border-strong": {
+                "foreground": "#c58200",
+                "background": "#553600",
+                "ratio": 3.4312283879894285,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "link": {
+                "foreground": "#80c4b2",
+                "background": "#553600",
+                "ratio": 5.463472645380371,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "accent": {
+                "foreground": "#f2a93b",
+                "background": "#553600",
+                "ratio": 5.493311234488169,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "focus": {
+                "foreground": "#f2a93b",
+                "background": "#553600",
+                "ratio": 5.493311234488169,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "info": {
+                "foreground": "#88baff",
+                "background": "#553600",
+                "ratio": 5.493635686800694,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "success": {
+                "foreground": "#6ccb82",
+                "background": "#553600",
+                "ratio": 5.487331523438127,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "warning": {
+                "foreground": "#d3b64c",
+                "background": "#553600",
+                "ratio": 5.520233619054812,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "error": {
+                "foreground": "#ff9d93",
+                "background": "#553600",
+                "ratio": 5.484071517286385,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "button-background": {
+                "foreground": "#ffffff",
+                "background": "#553600",
+                "ratio": 10.972213027576966,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "button-text": {
+                "foreground": "#0f5c4d",
+                "background": "#ffffff",
+                "ratio": 7.899683160583022,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "button-text-hover": {
+                "foreground": "#0f5c4d",
+                "background": "#dcf6ee",
+                "ratio": 6.94421458731772,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-alt": {
+                "foreground": "#ffffff",
+                "background": "#412a05",
+                "ratio": 13.477601985310098,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-muted-alt": {
+                "foreground": "#f4d6b0",
+                "background": "#412a05",
+                "ratio": 9.686008599254949,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "link-alt": {
+                "foreground": "#80c4b2",
+                "background": "#412a05",
+                "ratio": 6.710998919451975,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-hover": {
+                "foreground": "#ffffff",
+                "background": "#150a00",
+                "ratio": 19.529390349138843,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "link-hover": {
+                "foreground": "#80c4b2",
+                "background": "#150a00",
+                "ratio": 9.724409258670587,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "background-page": {
+                "foreground": "#553600",
+                "background": "#0d0d0d",
+                "ratio": 1.7713426003082242,
+                "target": 1.1,
+                "passed": true,
+                "samples": {}
+              }
+            },
+            "adjustments": {}
+          }
+        },
+        "accent-secondary": {
+          "light": {
+            "pairs": {
+              "text": {
+                "foreground": "#ffffff",
+                "background": "#704800",
+                "ratio": 8.02784566992776,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-muted": {
+                "foreground": "#dadada",
+                "background": "#704800",
+                "ratio": 5.742600067455873,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "border": {
+                "foreground": "#3d3d3d",
+                "background": "#704800",
+                "ratio": 1.3530711713618966,
+                "target": 0,
+                "passed": true,
+                "samples": {}
+              },
+              "border-strong": {
+                "foreground": "#b8b8b8",
+                "background": "#704800",
+                "ratio": 4.046953085629848,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "link": {
+                "foreground": "#aee4d5",
+                "background": "#704800",
+                "ratio": 5.679859228512578,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "accent": {
+                "foreground": "#f2a93b",
+                "background": "#704800",
+                "ratio": 4.019194185941722,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "focus": {
+                "foreground": "#f2a93b",
+                "background": "#704800",
+                "ratio": 4.019194185941722,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "info": {
+                "foreground": "#c3dcff",
+                "background": "#704800",
+                "ratio": 5.734825443866272,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "success": {
+                "foreground": "#b0e4b9",
+                "background": "#704800",
+                "ratio": 5.598060979428777,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "warning": {
+                "foreground": "#ecda9d",
+                "background": "#704800",
+                "ratio": 5.765521968163755,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "error": {
+                "foreground": "#ffcec9",
+                "background": "#704800",
+                "ratio": 5.7050962912435885,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "button-background": {
+                "foreground": "#ffffff",
+                "background": "#704800",
+                "ratio": 8.02784566992776,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "button-text": {
+                "foreground": "#0f5c4d",
+                "background": "#ffffff",
+                "ratio": 7.899683160583022,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "button-text-hover": {
+                "foreground": "#0f5c4d",
+                "background": "#dcf6ee",
+                "ratio": 6.94421458731772,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-alt": {
+                "foreground": "#ffffff",
+                "background": "#553600",
+                "ratio": 10.972213027576966,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-muted-alt": {
+                "foreground": "#dadada",
+                "background": "#553600",
+                "ratio": 7.848809489242547,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "link-alt": {
+                "foreground": "#aee4d5",
+                "background": "#553600",
+                "ratio": 7.76305723655619,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-hover": {
+                "foreground": "#ffffff",
+                "background": "#321e00",
+                "ratio": 15.893062668112067,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "link-hover": {
+                "foreground": "#aee4d5",
+                "background": "#321e00",
+                "ratio": 11.244655462542964,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "background-page": {
+                "foreground": "#704800",
+                "background": "#ffffff",
+                "ratio": 8.02784566992776,
+                "target": 1.1,
+                "passed": true,
+                "samples": {}
+              }
+            },
+            "adjustments": {
+              "text-muted": {
+                "from": "gray-300",
+                "to": "gray-200"
+              },
+              "border-strong": {
+                "from": "gray-400",
+                "to": "gray-300"
+              },
+              "link": {
+                "from": "primary-300",
+                "to": "primary-200"
+              },
+              "info": {
+                "from": "info-300",
+                "to": "info-200"
+              },
+              "success": {
+                "from": "success-300",
+                "to": "success-200"
+              },
+              "warning": {
+                "from": "warning-300",
+                "to": "warning-200"
+              },
+              "error": {
+                "from": "error-300",
+                "to": "error-200"
+              }
+            }
+          },
+          "dark": {
+            "pairs": {
+              "text": {
+                "foreground": "#ffffff",
+                "background": "#704800",
+                "ratio": 8.02784566992776,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-muted": {
+                "foreground": "#dadada",
+                "background": "#704800",
+                "ratio": 5.742600067455873,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "border": {
+                "foreground": "#3d3d3d",
+                "background": "#704800",
+                "ratio": 1.3530711713618966,
+                "target": 0,
+                "passed": true,
+                "samples": {}
+              },
+              "border-strong": {
+                "foreground": "#b8b8b8",
+                "background": "#704800",
+                "ratio": 4.046953085629848,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "link": {
+                "foreground": "#aee4d5",
+                "background": "#704800",
+                "ratio": 5.679859228512578,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "accent": {
+                "foreground": "#f2a93b",
+                "background": "#704800",
+                "ratio": 4.019194185941722,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "focus": {
+                "foreground": "#f2a93b",
+                "background": "#704800",
+                "ratio": 4.019194185941722,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "info": {
+                "foreground": "#c3dcff",
+                "background": "#704800",
+                "ratio": 5.734825443866272,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "success": {
+                "foreground": "#b0e4b9",
+                "background": "#704800",
+                "ratio": 5.598060979428777,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "warning": {
+                "foreground": "#ecda9d",
+                "background": "#704800",
+                "ratio": 5.765521968163755,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "error": {
+                "foreground": "#ffcec9",
+                "background": "#704800",
+                "ratio": 5.7050962912435885,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "button-background": {
+                "foreground": "#ffffff",
+                "background": "#704800",
+                "ratio": 8.02784566992776,
+                "target": 3,
+                "passed": true,
+                "samples": {}
+              },
+              "button-text": {
+                "foreground": "#0f5c4d",
+                "background": "#ffffff",
+                "ratio": 7.899683160583022,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "button-text-hover": {
+                "foreground": "#0f5c4d",
+                "background": "#dcf6ee",
+                "ratio": 6.94421458731772,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-alt": {
+                "foreground": "#ffffff",
+                "background": "#553600",
+                "ratio": 10.972213027576966,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-muted-alt": {
+                "foreground": "#dadada",
+                "background": "#553600",
+                "ratio": 7.848809489242547,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "link-alt": {
+                "foreground": "#aee4d5",
+                "background": "#553600",
+                "ratio": 7.76305723655619,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "text-hover": {
+                "foreground": "#ffffff",
+                "background": "#412a05",
+                "ratio": 13.477601985310098,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "link-hover": {
+                "foreground": "#aee4d5",
+                "background": "#412a05",
+                "ratio": 9.535669364103741,
+                "target": 4.5,
+                "passed": true,
+                "samples": {}
+              },
+              "background-page": {
+                "foreground": "#704800",
+                "background": "#0d0d0d",
+                "ratio": 2.421016690468945,
+                "target": 1.1,
+                "passed": true,
+                "samples": {}
+              }
+            },
+            "adjustments": {
+              "text-muted": {
+                "from": "gray-300",
+                "to": "gray-200"
+              },
+              "border-strong": {
+                "from": "gray-400",
+                "to": "gray-300"
+              },
+              "link": {
+                "from": "primary-300",
+                "to": "primary-200"
+              },
+              "info": {
+                "from": "info-300",
+                "to": "info-200"
+              },
+              "success": {
+                "from": "success-300",
+                "to": "success-200"
+              },
+              "warning": {
+                "from": "warning-300",
+                "to": "warning-200"
+              },
+              "error": {
+                "from": "error-300",
+                "to": "error-200"
+              }
+            }
           }
         }
       }
