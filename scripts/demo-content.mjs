@@ -4,9 +4,12 @@
 // place a text is written. This script writes it as source files, as an editor's saves would leave them, and the
 // core's own intake command makes the content files from them, so that demo-content/ holds exactly what the core
 // would publish. It stops, writing nothing, at any refusal or warning of the intake, at any post that is not
-// live, but one dated after the moment the content is made at, which waits for its date as a scheduled post, and at
-// anything in design/content/ it does not know how to carry over. A scheduled post's file is the one the intake
-// writes once its moment has come; demo-content/ holds it, and a build leaves it out until then.
+// live, but one dated after the moment the content is made at, which waits for its date as a scheduled post, and a
+// draft, which says `status: draft` after its title and has no date, and at anything in design/content/ it does not
+// know how to carry over. A scheduled post's file is the one the intake writes once its moment has come; demo-content/
+// holds it, and a build leaves it out until then. A draft's file is the one the intake writes for it published, with
+// `status: draft` after its title and no date, as the core's demo content holds a draft (its content-format.md);
+// Compose's seed makes it a draft, which only the live preview shows, and a build leaves it out.
 //
 //   node scripts/demo-content.mjs            make demo-content/ again, and remove content/ if it was a copy
 //   node scripts/demo-content.mjs --force    the same, even where nothing it is made from has changed
@@ -31,7 +34,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { creditsOfMasters } from './lib/credits.mjs';
 import { digestOf, filesIn, replaceWithCopy } from './lib/files.mjs';
-import { coreModule, countsOf, DEMO_MOMENT, ROOT, runIntake, shortfalls } from './lib/intake.mjs';
+import { asDraft, coreModule, countsOf, DEMO_MOMENT, isDraftFile, ROOT, runIntake, shortfalls } from './lib/intake.mjs';
 import { searchTexts } from '../src/lib/search-texts.js';
 
 // What the core cannot hold, and so is left out of the demo content, each with what it waits for. To put one back, delete its entry and the code that names it (`LEFT_OUT.<name>`).
@@ -297,14 +300,18 @@ async function makeSource(site, out) {
       if (!posts.some((one) => one.type === type && one.place === parent)) stop(`${path}: stands below ${parent}, which no ${type.name} is`);
       written.parent = idOf(type.collection, parent);
     }
-    const date = fields.date ?? (type.name === 'page' || type.name === 'canvas' ? DEMO_MOMENT : stop(`${path}: a ${type.name} has its date`));
+    // A draft, which design/content/ marks as demo content does, `status: draft` and no date, is saved as a draft.
+    if (fields.status !== undefined && fields.status !== 'draft') stop(`${path}: its status is ${fields.status}; design/content/ marks a draft alone, by status: draft`);
+    post.draft = fields.status === 'draft';
+    if (post.draft && fields.date !== undefined) stop(`${path}: a draft has no date, since it has not been published`);
+    const date = post.draft ? null : fields.date ?? (type.name === 'page' || type.name === 'canvas' ? DEMO_MOMENT : stop(`${path}: a ${type.name} has its date`));
     // A post dated after the moment the content is made at is scheduled for its date, as an editor's save of it says;
-    // every other post is published.
-    post.scheduled = new Date(date) > new Date(DEMO_MOMENT) ? date : null;
-    written.status = post.scheduled ? 'scheduled' : 'published';
-    written.date = date;
+    // every other post but a draft is published.
+    post.scheduled = date !== null && new Date(date) > new Date(DEMO_MOMENT) ? date : null;
+    written.status = post.draft ? 'draft' : post.scheduled ? 'scheduled' : 'published';
+    if (date !== null) written.date = date;
     for (const [key, value] of Object.entries(fields)) {
-      if (['type', 'address', 'title', 'date'].includes(key)) continue;
+      if (['type', 'address', 'title', 'date', 'status'].includes(key)) continue;
       if (key === 'modified') {
         // LEFT_OUT.modified
         if (value !== date) left.modified.push(path);
@@ -411,19 +418,20 @@ async function makeSource(site, out) {
   }
 
   const addresses = new Map(posts.filter((post) => !post.notFound).map((post) => [`${post.type.collection}/${post.id}.md`, { path: post.path, address: post.address }]));
-  return { left, posts, scheduled: posts.filter((post) => post.scheduled), originals: originals.size, addresses, names };
+  return { left, posts, scheduled: posts.filter((post) => post.scheduled), drafts: posts.filter((post) => post.draft), originals: originals.size, addresses, names };
 }
 
 // Whether content/ is a copy of the demo content, as a build fills it: every file of it as demo-content/ holds it, and
 // every file of demo-content/ there but a post dated after now, which the core's konzilo-demo-content leaves out until
-// its moment.
+// its moment, and a draft, which it leaves out.
 function isDemoCopy() {
   if (!existsSync(DEMO)) return false;
   const [inContent, inDemo] = [filesIn(CONTENT), filesIn(DEMO)];
   const held = new Set(inContent);
   if (!inContent.every((path) => inDemo.includes(path) && readFileSync(join(CONTENT, path)).equals(readFileSync(join(DEMO, path))))) return false;
   const ahead = (path) => path.endsWith('.md') && new Date(/^date: (\S+)$/m.exec(readFileSync(join(DEMO, path), 'utf8'))?.[1] ?? 0) > new Date();
-  return inDemo.every((path) => held.has(path) || ahead(path));
+  const draft = (path) => path.endsWith('.md') && isDraftFile(readFileSync(join(DEMO, path), 'utf8'));
+  return inDemo.every((path) => held.has(path) || ahead(path) || draft(path));
 }
 
 async function main() {
@@ -455,9 +463,9 @@ async function main() {
   const sourceFile = (post) => `${post.type.collection}/${post.id}.md`;
 
   // The demo content, as the intake writes it at the moment the content is made at: every post live but the scheduled
-  // ones, which wait for their moments and have no file yet.
+  // ones, which wait for their moments and have no file yet, and the drafts, which it keeps off the site.
   const report = runIntake({ source, content });
-  const problems = shortfalls(report, made.names, { waiting: made.scheduled.map((post) => ({ file: sourceFile(post), at: post.scheduled })) });
+  const problems = shortfalls(report, made.names, { waiting: made.scheduled.map((post) => ({ file: sourceFile(post), at: post.scheduled })), drafts: made.drafts.map(sourceFile) });
   // Each post at the address design/content/ gives it.
   for (const [file, { path, address }] of made.addresses) {
     const post = report.posts.find((one) => one.file === file);
@@ -475,7 +483,7 @@ async function main() {
     const later = new Date(Math.max(...made.scheduled.map((post) => new Date(post.scheduled).valueOf())) + 60_000).toISOString().replace(/\.\d{3}Z$/, 'Z');
     const ahead = join(WORK, 'ahead');
     const second = runIntake({ source, content: ahead, moment: later });
-    problems.push(...shortfalls(second, made.names, { passed: made.scheduled.map(sourceFile) }).map((line) => `at ${later}: ${line}`));
+    problems.push(...shortfalls(second, made.names, { passed: made.scheduled.map(sourceFile), drafts: made.drafts.map(sourceFile) }).map((line) => `at ${later}: ${line}`));
     for (const post of made.scheduled) {
       const found = second.posts.find((one) => one.file === sourceFile(post));
       if (found?.state === 'live' && found.address !== post.address) problems.push(`moved: ${post.path} is at ${found.address}, not ${post.address}`);
@@ -488,6 +496,37 @@ async function main() {
       cpSync(join(ahead, file), join(content, file));
       for (const [, name] of readFileSync(join(ahead, file), 'utf8').matchAll(/media\/([^)\s"'\\]+)/g)) {
         if (!existsSync(join(content, 'media', name))) cpSync(join(ahead, 'media', name), join(content, 'media', name));
+      }
+    }
+  }
+  // The file of each draft, as the intake writes it for the draft published at the moment the content is made at,
+  // with `status: draft` after its title and no date, as demo content holds a draft. The file, and the masters it
+  // names, join the demo content, from which Compose's seed makes the post a draft again, and which a build leaves out
+  // of the content it fills (the core's konzilo-demo-content).
+  if (made.drafts.length > 0) {
+    const published = join(WORK, 'drafts-published');
+    cpSync(source, published, { recursive: true });
+    for (const post of made.drafts) {
+      const path = join(published, sourceFile(post));
+      const text = readFileSync(path, 'utf8');
+      if (!/^status: "draft"$/m.test(text)) stop(`${post.path}: its source file says no status: "draft"`);
+      writeFileSync(path, text.replace(/^status: "draft"$/m, `status: "published"\ndate: ${DEMO_MOMENT}`));
+    }
+    const drafted = join(WORK, 'drafts');
+    const third = runIntake({ source: published, content: drafted });
+    problems.push(...shortfalls(third, made.names, { waiting: made.scheduled.map((post) => ({ file: sourceFile(post), at: post.scheduled })) }).map((line) => `with the drafts published: ${line}`));
+    for (const post of made.drafts) {
+      const found = third.posts.find((one) => one.file === sourceFile(post));
+      if (found?.state === 'live' && found.address !== post.address) problems.push(`moved: ${post.path} is at ${found.address}, not ${post.address}`);
+      const file = `${post.type.collection}/${post.place}.md`;
+      if (existsSync(join(content, file))) problems.push(`${post.path}: the intake wrote ${file} for a draft`);
+      if (!existsSync(join(drafted, file))) {
+        problems.push(`${post.path}: the intake wrote no ${file} with the draft published`);
+        continue;
+      }
+      writeFileSync(join(content, file), asDraft(readFileSync(join(drafted, file), 'utf8')));
+      for (const [, name] of readFileSync(join(drafted, file), 'utf8').matchAll(/media\/([^)\s"'\\]+)/g)) {
+        if (!existsSync(join(content, 'media', name))) cpSync(join(drafted, 'media', name), join(content, 'media', name));
       }
     }
   }
@@ -504,7 +543,8 @@ async function main() {
   const masters = files.filter((path) => path.startsWith('media/')).length;
   const live = report.posts.filter((post) => post.state === 'live').length;
   const scheduled = made.scheduled.map((post) => `${post.path}, for ${post.scheduled}`).join('; ');
-  console.log(`demo-content: ${live} posts live (${countsOf(report)})${scheduled ? `, ${made.scheduled.length} scheduled (${scheduled})` : ''}, ${files.length} files, ${masters} masters of ${made.originals} originals; 0 refusals, 0 warnings`);
+  const drafts = made.drafts.map((post) => post.path).join('; ');
+  console.log(`demo-content: ${live} posts live (${countsOf(report)})${scheduled ? `, ${made.scheduled.length} scheduled (${scheduled})` : ''}${drafts ? `, ${made.drafts.length} draft${made.drafts.length === 1 ? '' : 's'} (${drafts})` : ''}, ${files.length} files, ${masters} masters of ${made.originals} originals; 0 refusals, 0 warnings`);
   const { left } = made;
   console.log(`demo-content: left out: ${left.modified.length} days of last change (LEFT_OUT in scripts/demo-content.mjs)`);
 }

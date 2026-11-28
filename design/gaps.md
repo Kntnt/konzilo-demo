@@ -40,5 +40,4 @@ What the design phase wanted and could not have, and the faults it found on the 
 |---|---|
 | Everything cannot run in one container | Since 0.5.0 each program finds its peers and its folders by settings, but the core offers no recipe for one container, so a site that wants one image writes its own Dockerfile and supervisor; Kntnt/konzilo#84 |
 | Only the hostname `localhost` is accepted | `origin()` in `src/astro/public-site.js` refuses `127.0.0.1` and `*.localhost`; Kntnt/konzilo#94 |
-| Demo content cannot hold a draft | The seed writes every post as published or scheduled, so the Reviewer finds nothing in the live preview that the public site does not show; Kntnt/konzilo#96 |
 | A component that draws its items from its tree loses nested components and the lightbox | Tabs, accordions, cards and a choice's answers hold only text, lists and pictures without their lightbox; Konzilo Design's checks refuse a form, a post list or a site's own component in them, and a section takes its body from its slot. Konzilo 0.10.0 gives each top-level block as a named slot (Kntnt/konzilo#55); Konzilo Design takes it up in Kntnt/konzilo-design#16 |

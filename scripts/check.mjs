@@ -5,8 +5,8 @@
 //   2. scripts/demo-content.mjs makes the demo content with no refusal and no warning, and makes the same bytes
 //      when it is run again;
 //   3. `npm run build` builds every address of the table in design/README.md, "The site", each post and term
-//      of design/content/ in the place of its {slug}, but a post scheduled for a later moment, which demo-content/
-//      holds and the build leaves out of the content it fills.
+//      of design/content/ in the place of its {slug}, but a post scheduled for a later moment and a draft, which
+//      demo-content/ holds and the build leaves out of the content it fills.
 //
 //   npm run check
 //
@@ -17,7 +17,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { digestOf } from './lib/files.mjs';
-import { coreModule, DEMO_MOMENT, ROOT } from './lib/intake.mjs';
+import { coreModule, DEMO_MOMENT, isDraftFile, ROOT } from './lib/intake.mjs';
 
 const DEMO = join(ROOT, 'demo-content');
 const DIST = join(ROOT, 'dist');
@@ -63,15 +63,19 @@ console.log(`check: npm run build built ${pages} pages${warnings.length > 0 ? `,
 
 // The posts and terms of design/content/ by their folders, each slug once; a post dated after the content's
 // moment is scheduled for its date: demo-content/ holds its file, from which Compose's seed makes it scheduled, and
-// the build leaves it out of the content it fills, and so out of the site, until its moment.
+// the build leaves it out of the content it fills, and so out of the site, until its moment. A draft, which says
+// `status: draft`, demo-content/ holds as a draft, from which the seed makes it a draft, and the build leaves out.
 const frontmatterDate = (path) => /^date: (\S+)$/m.exec(readFileSync(path, 'utf8'))?.[1];
 const slugsIn = (folder) => readdirSync(join(DESIGN_CONTENT, folder)).filter((name) => /\.(md|json)$/.test(name)).map((name) => {
   const slug = name.replace(/\.(md|json)$/, '');
   const date = name.endsWith('.md') ? frontmatterDate(join(DESIGN_CONTENT, folder, name)) : undefined;
   const scheduled = date !== undefined && new Date(date) > new Date(DEMO_MOMENT) ? date : null;
+  const draft = name.endsWith('.md') && isDraftFile(readFileSync(join(DESIGN_CONTENT, folder, name), 'utf8'));
   if (scheduled && !existsSync(join(DEMO, folder, name))) fail(`demo-content/ holds no ${folder}/${name}, scheduled for ${scheduled}`);
   if (scheduled && existsSync(join(ROOT, 'content', folder, name))) fail(`the build put ${folder}/${name}, scheduled for ${scheduled}, into content/`);
-  return { slug, scheduled };
+  if (draft && !(existsSync(join(DEMO, folder, name)) && isDraftFile(readFileSync(join(DEMO, folder, name), 'utf8')))) fail(`demo-content/ holds no ${folder}/${name} as a draft`);
+  if (draft && existsSync(join(ROOT, 'content', folder, name))) fail(`the build put ${folder}/${name}, a draft, into content/`);
+  return { slug, scheduled, draft };
 });
 const general = (address) => address.replace('{path}', '{slug}');
 const folderOf = (address) => {
@@ -92,9 +96,10 @@ for (const row of rows) {
     results.push({ address: row, built: isBuilt(page(row)) });
     continue;
   }
-  for (const { slug, scheduled } of slugsIn(folderOf(row))) {
+  for (const { slug, scheduled, draft } of slugsIn(folderOf(row))) {
     const address = row.replace('{slug}', slug);
-    results.push({ address, built: isBuilt(page(address)), leftOut: scheduled ? `scheduled for ${scheduled}, in demo-content/ and not in content/` : null });
+    const leftOut = scheduled ? `scheduled for ${scheduled}, in demo-content/ and not in content/` : draft ? 'a draft, in demo-content/ and not in content/' : null;
+    results.push({ address, built: isBuilt(page(address)), leftOut });
   }
 }
 // What the table names in its words, and the start page: the Home page, which the settings choose and the site shows
@@ -110,4 +115,4 @@ const missing = results.filter((one) => !one.built && !one.leftOut);
 const surplus = results.filter((one) => one.built && one.leftOut);
 if (surplus.length > 0) fail(`built though the demo content leaves it out: ${surplus.map((one) => one.address).join(', ')}`);
 if (missing.length > 0) fail(`not built: ${missing.map((one) => one.address).join(', ')}`);
-console.log(`check: every address of design/README.md's table is built, ${results.filter((one) => one.built).length} pages and checks, ${results.filter((one) => one.leftOut).length} scheduled for later and left out`);
+console.log(`check: every address of design/README.md's table is built, ${results.filter((one) => one.built).length} pages and checks, ${results.filter((one) => one.leftOut?.startsWith('scheduled')).length} scheduled for later and ${results.filter((one) => one.leftOut?.startsWith('a draft')).length} draft left out`);

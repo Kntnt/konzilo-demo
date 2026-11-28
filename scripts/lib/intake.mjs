@@ -34,19 +34,38 @@ export function runIntake({ source, content, site = ROOT, moment = DEMO_MOMENT }
 // Everything in an intake's report that falls short of the demo's standard, as lines to print: each refusal,
 // each warning, and each post that is not live. `names`, by a source file's path, the file it was made from.
 // `waiting`, the source files of the posts expected to wait for their moments, each { file, at }; `passed`, those of
-// the scheduled posts whose moments are expected to have passed, each with the core's one warning that says so.
-export function shortfalls(report, names = new Map(), { waiting = [], passed = [] } = {}) {
+// the scheduled posts whose moments are expected to have passed, each with the core's one warning that says so;
+// `drafts`, those of the posts expected to be drafts, which the intake keeps off the site.
+export function shortfalls(report, names = new Map(), { waiting = [], passed = [], drafts = [] } = {}) {
   const file = (path) => (names.has(path) ? `${names.get(path)} (${path})` : path);
   const waits = (post) => post.state === 'waiting' && waiting.some((one) => one.file === post.file && new Date(one.at).valueOf() === new Date(post.at).valueOf());
+  const drafted = (post) => post.state === 'off' && post.status === 'draft' && drafts.includes(post.file);
   const expected = (item) => passed.includes(item.file) && scheduledPassed().test(item.message);
   return [
     ...report.refusals.map((item) => `refused: ${file(item.file)}: ${item.message}`),
     ...report.warnings.filter((item) => !expected(item)).map((item) => `warning: ${file(item.file)}: ${item.message}`),
     ...passed.filter((path) => !report.warnings.some((item) => item.file === path && expected(item))).map((path) => `no warning: ${file(path)} is scheduled for a moment that had passed, which the intake did not say`),
-    ...report.posts.filter((post) => post.state !== 'live' && !waits(post)).map((post) => `not live: ${file(post.file)}, "${post.title}", is ${post.state}${post.at ? ` until ${post.at}` : ''}`),
+    ...report.posts.filter((post) => post.state !== 'live' && !waits(post) && !drafted(post)).map((post) => `not live: ${file(post.file)}, "${post.title}", is ${post.state}${post.at ? ` until ${post.at}` : ''}`),
     ...waiting.filter((one) => !report.posts.some((post) => post.file === one.file && waits(post))).map((one) => `not waiting: ${file(one.file)} is not scheduled for ${one.at}`),
+    ...drafts.filter((path) => !report.posts.some((post) => post.file === path && drafted(post))).map((path) => `not a draft: ${file(path)} is not kept off the site as a draft`),
   ];
 }
+
+// A post's content file as demo content holds a draft (the core's content-format.md, demo content): `status: draft`
+// after its title, and no `date` or `modified`, since it has not been published.
+export function asDraft(text) {
+  const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
+  if (!match) throw new Error('a content file without frontmatter cannot be made a draft');
+  const lines = match[1].split('\n').filter((line) => !/^(date|modified|status): /.test(line));
+  const title = lines.findIndex((line) => line.startsWith('title: '));
+  if (title === -1) throw new Error('a content file without a title cannot be made a draft');
+  lines.splice(title + 1, 0, 'status: draft');
+  return `---\n${lines.join('\n')}\n---\n${match[2]}`;
+}
+
+// Whether a content file of demo content says it is a draft, as the core reads it (isDraft() in its
+// src/demo-content.js): `status: draft` in its frontmatter.
+export const isDraftFile = (text) => /^status: "?draft"?$/m.test(/^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? '');
 
 // The core's warning that a scheduled post's moment had passed when the site first read it, as a pattern of its words
 // in the site's language, English (the core's src/catalogues/en.json, warning.scheduled-passed), any moment in it, as

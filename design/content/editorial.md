@@ -4,7 +4,7 @@ The site's articles, case studies and vacancies, and the terms that sort them: w
 
 | Folder | Holds |
 |---|---|
-| `articles/` | Twenty-one articles, the core's type `article` |
+| `articles/` | Twenty-two articles, the core's type `article`, one of them a draft, `status: draft` after its title and no date, as demo content holds a draft |
 | `case-studies/` | Four case studies, the site's own type `case-study` |
 | `jobs/` | Three vacancies, the site's own type `job` |
 | `authors/`, `categories/`, `topics/` | The terms of the article's three built-in taxonomies |
@@ -102,8 +102,9 @@ Structured data types: none of the core's fits a vacancy (see Wishes). Body elem
 | 2026-11-09 | Project Manager, Rotterdam, closes 2027-12-13 | job | | | |
 | 2026-11-10 | Fast chargers are outgrowing their connections | article | Hannah Whitcombe | Market and policy | charging, storage |
 | 2027-12-01 | Grid capacity is now the scarce resource (scheduled) | article | Lena Bergqvist | Market and policy | grid, storage |
+| none | What to have ready for a site assessment (a draft) | article | Priya Raman | Guides | grid, solar |
 
-Twenty of the twenty-one articles are published by 12 November, the newest three on 10 November, 4 November and 28 October. Among those twenty, each author has five; Guides has nine, Market and policy six and Company news five; Solar is on ten, Charging on seven, Financing on six, and Grid, Reporting and Storage on five each. Every pair of choices across the filters, an author with a category, an author with a topic, or a category with a topic, finds at least one published article. The scheduled article adds a sixth to Lena Bergqvist and to Grid and Storage, and a seventh to Market and policy.
+Twenty of the twenty-two articles are published by 12 November, the newest three on 10 November, 4 November and 28 October. Among those twenty, each author has five; Guides has nine, Market and policy six and Company news five; Solar is on ten, Charging on seven, Financing on six, and Grid, Reporting and Storage on five each. Every pair of choices across the filters, an author with a category, an author with a topic, or a category with a topic, finds at least one published article. The scheduled article adds a sixth to Lena Bergqvist and to Grid and Storage, and a seventh to Market and policy. The draft, by Priya Raman in Guides, on Solar and Grid, counts in none of these, since it is published nowhere but in the live preview.
 
 ## Facts added to `design/README.md`
 
