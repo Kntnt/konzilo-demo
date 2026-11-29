@@ -4,7 +4,7 @@ This brief is the authority on what the project is for. Change it only when the 
 
 ## Goal
 
-A demonstration website built entirely on [Konzilo](https://github.com/Konzilo/konzilo). It has everything one expects of a normal website for a fictional B2B company. The content looks real: English text, and pictures from Unsplash or a similar source.
+A demonstration website built entirely on [Konzilo](https://github.com/konzilo/konzilo). It has everything one expects of a normal website for a fictional B2B company. The content looks real: English text, and pictures from Unsplash or a similar source.
 
 ## Purpose
 
@@ -22,7 +22,7 @@ A public container image, and one command that the user pastes into a shell, aft
 
 ## Design
 
-The site uses a design system made with [Konzilo Design](https://github.com/Konzilo/konzilo-design). Its defaults are sound, so little should need changing, and its default header and footer content is a sensible starting point.
+The site uses a design system made with [Konzilo Design](https://github.com/konzilo/konzilo-design). Its defaults are sound, so little should need changing, and its default header and footer content is a sensible starting point.
 
 ## What the work finds on the way
 

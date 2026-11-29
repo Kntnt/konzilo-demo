@@ -58,7 +58,7 @@ describe('the terminal', () => {
       assert.match(person.user, /^[a-z]+$/);
       assert.ok(person.password.length >= 8, 'Forgejo takes no password shorter than eight characters');
     }
-    // As the core's seed reads them (Konzilo/konzilo#71): name:role, the Admin also KONZILO_ACCOUNT.
+    // As the core's seed reads them (konzilo/konzilo#71): name:role, the Admin also KONZILO_ACCOUNT.
     assert.equal(ENVIRONMENT.KONZILO_PEOPLE, 'ada:admin,edvin:editor,rosa:reviewer');
     assert.equal(ENVIRONMENT.KONZILO_ACCOUNT, 'ada');
   });

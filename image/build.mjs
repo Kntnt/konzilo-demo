@@ -39,7 +39,7 @@ export const DEFAULT_BUILDER = process.env.KONZILO_DEMO_BUILDER ?? 'kdemo-img-bu
 const ANNOTATIONS = {
   'org.opencontainers.image.title': 'Konzilo Demo',
   'org.opencontainers.image.description': 'A demonstration website on Konzilo, for the fictional Ampfield Energy, with its editor, live preview and Forgejo, in one image.',
-  'org.opencontainers.image.source': 'https://github.com/Konzilo/konzilo-demo',
+  'org.opencontainers.image.source': 'https://github.com/konzilo/konzilo-demo',
   'org.opencontainers.image.licenses': 'AGPL-3.0-or-later',
 };
 

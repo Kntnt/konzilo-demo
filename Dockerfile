@@ -225,8 +225,8 @@ ARG IMAGE_CREATED
 ARG IMAGE_REVISION
 LABEL org.opencontainers.image.title="Konzilo Demo" \
 	org.opencontainers.image.description="A demonstration website on Konzilo, for the fictional Ampfield Energy, with its editor, live preview and Forgejo, in one image." \
-	org.opencontainers.image.source="https://github.com/Konzilo/konzilo-demo" \
-	org.opencontainers.image.url="https://github.com/Konzilo/konzilo-demo" \
+	org.opencontainers.image.source="https://github.com/konzilo/konzilo-demo" \
+	org.opencontainers.image.url="https://github.com/konzilo/konzilo-demo" \
 	org.opencontainers.image.vendor="Kntnt Sweden AB" \
 	org.opencontainers.image.licenses="AGPL-3.0-or-later" \
 	org.opencontainers.image.version="${IMAGE_VERSION}" \

@@ -16,7 +16,7 @@ import { join, relative, resolve } from 'node:path';
 // worktree's committed tip, and says that it is not the core the site pins.
 export const CORE_SOURCE = { from: 'pinned' };
 
-export const CORE_REPOSITORY = 'https://github.com/Konzilo/konzilo.git';
+export const CORE_REPOSITORY = 'https://github.com/konzilo/konzilo.git';
 
 // A clone of the core on the building machine, whose tags spare a clone from GitHub; KONZILO_CORE_CLONE names
 // another.
@@ -24,12 +24,12 @@ const LOCAL_CLONE = process.env.KONZILO_CORE_CLONE ?? join(homedir(), 'Projects/
 
 const git = (folder, ...args) => execFileSync('git', ['-C', folder, ...args], { encoding: 'utf8' }).trim();
 
-// What the site's package.json pins the core by: a Git tag (`github:Konzilo/konzilo#v0.4.0`), a file such as a
+// What the site's package.json pins the core by: a Git tag (`github:konzilo/konzilo#v0.4.0`), a file such as a
 // packed tarball (`file:vendor/kntnt-konzilo-0.5.0.tgz`), or a version from a registry.
 export function pinOf(packageJson) {
   const spec = packageJson.dependencies?.['@kntnt/konzilo'];
   if (!spec) throw new Error('the site\'s package.json does not depend on @kntnt/konzilo');
-  const tag = /^(?:github:|git\+https:\/\/github\.com\/|https:\/\/github\.com\/)(?:Konzilo|Kntnt)\/konzilo(?:\.git)?#(.+)$/.exec(spec);
+  const tag = /^(?:github:|git\+https:\/\/github\.com\/|https:\/\/github\.com\/)(?:konzilo|Kntnt)\/konzilo(?:\.git)?#(.+)$/.exec(spec);
   if (tag) return { kind: 'tag', spec, tag: tag[1] };
   if (spec.startsWith('file:')) return { kind: 'file', spec, path: spec.slice('file:'.length) };
   if (/^\d+\.\d+\.\d+/.test(spec)) return { kind: 'version', spec, version: spec };
