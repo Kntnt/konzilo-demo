@@ -32,7 +32,7 @@ describe('the terminal', () => {
     assert.deepEqual(bannerLines(release), ['Konzilo Demo v1.2.3, built 2026-11-13, on Konzilo 0.5.0.']);
     const text = readyLines({ seconds: 3.62, ports: PORTS, people: PEOPLE, release }).join('\n');
     assert.match(text, /This copy was built on 2026-11-13/);
-    assert.match(text, /docker pull ghcr\.io\/kntnt\/konzilo-demo/);
+    assert.match(text, /docker pull ghcr\.io\/konzilo\/konzilo-demo/);
   });
 
   test('gives the four addresses, the time it took, and each person to sign in as', () => {

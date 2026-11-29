@@ -27,8 +27,8 @@ npm run image:build -- --platform both --version X.Y.Z --tag kdemo-img-konzilo-d
 npm run image:check -- --no-build --tag kdemo-img-konzilo-demo:X.Y.Z
 npm run image:check:arches -- --no-build --tag kdemo-img-konzilo-demo:X.Y.Z
 gh auth token | docker login ghcr.io -u "$(gh api user --jq .login)" --password-stdin
-npm run image:build -- --platform both --version X.Y.Z --tag ghcr.io/kntnt/konzilo-demo:X.Y.Z --tag ghcr.io/kntnt/konzilo-demo:latest --push
-docker buildx imagetools inspect ghcr.io/kntnt/konzilo-demo:X.Y.Z
+npm run image:build -- --platform both --version X.Y.Z --tag ghcr.io/konzilo/konzilo-demo:X.Y.Z --tag ghcr.io/konzilo/konzilo-demo:latest --push
+docker buildx imagetools inspect ghcr.io/konzilo/konzilo-demo:X.Y.Z
 ```
 
 - The push builds again from the same builder's cache, so that what is pushed is what was proved, but for the step that writes the image's date. If `HEAD` has moved since the proof, give `--site <commit>` to both builds.

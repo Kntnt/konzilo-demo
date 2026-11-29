@@ -3,7 +3,7 @@
 # Konzilo Demo in one image: Ampfield Energy's website on Konzilo, with Forgejo, Caddy and Typesense, run by a
 # small supervisor, and started by
 #
-#   docker run --rm -p 127.0.0.1:8080-8083:8080-8083 ghcr.io/kntnt/konzilo-demo
+#   docker run --rm -p 127.0.0.1:8080-8083:8080-8083 ghcr.io/konzilo/konzilo-demo
 #
 # Build it with `npm run image:build`, never with `docker build` alone: image/build.mjs builds on a builder of its
 # own and passes the core's source at the tag of the version the site pins as the named context `core`, this

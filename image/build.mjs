@@ -19,7 +19,7 @@
 // is in that builder's own volume and never in the engine's shared one: `docker buildx du --builder <name>` says
 // how large it is, and `docker buildx rm <name>` removes it with its cache. It prints where the core came from
 // and how long the build took. The tag is kdemo-img-konzilo-demo:dev unless one is given; a release gives
-// ghcr.io/kntnt/konzilo-demo, with its version and `latest`.
+// ghcr.io/konzilo/konzilo-demo, with its version and `latest`.
 
 import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';

@@ -11,7 +11,7 @@ Konzilo is a core for websites whose editors write Markdown, in an editor in the
 With a container engine running (see [What it needs](#what-it-needs)), paste this into a terminal:
 
 ```
-docker run --rm -p 127.0.0.1:8080-8083:8080-8083 ghcr.io/kntnt/konzilo-demo
+docker run --rm -p 127.0.0.1:8080-8083:8080-8083 ghcr.io/konzilo/konzilo-demo
 ```
 
 With Podman or nerdctl, the first word is `podman` or `nerdctl`; the rest is the same. The first time, the image is downloaded, about 540 MB. A few seconds after it starts, it prints these four addresses:
@@ -27,7 +27,7 @@ The site has three people, one in each of Konzilo's roles: Ada Lindholm, the Adm
 
 Press Ctrl+C in the terminal to stop it. Nothing is kept: whatever you changed is gone when it stops, and the next start begins where the image began.
 
-The command downloads the image only the first time, and after that starts the copy you have. Its first line says the version and the day the image was built. To get the newest, run `docker pull ghcr.io/kntnt/konzilo-demo` first.
+The command downloads the image only the first time, and after that starts the copy you have. Its first line says the version and the day the image was built. To get the newest, run `docker pull ghcr.io/konzilo/konzilo-demo` first.
 
 ## What it needs
 
@@ -51,7 +51,7 @@ On Windows, the system may reserve a range of ports that holds them. `netsh int 
 The image holds the site and its demo content, [Konzilo](https://github.com/konzilo/konzilo) and its editor, Forgejo, Caddy and Typesense, on Node.js and Debian, each under its own licence. In the image, `/usr/share/doc/konzilo-demo/NOTICES.md` names every part, its version, its licence and where its maker publishes its source at that version, with the licence texts beside it; Typesense's program is stripped of its debugging symbols, as the notices say. To read them:
 
 ```
-docker run --rm --entrypoint cat ghcr.io/kntnt/konzilo-demo /usr/share/doc/konzilo-demo/NOTICES.md
+docker run --rm --entrypoint cat ghcr.io/konzilo/konzilo-demo /usr/share/doc/konzilo-demo/NOTICES.md
 ```
 
 The image is built from this repository, by `npm run image:build`, from the [`Dockerfile`](Dockerfile) and [`image/`](image/). [`docs/brief.md`](docs/brief.md) says what the project is for.

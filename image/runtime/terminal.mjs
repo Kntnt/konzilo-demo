@@ -28,7 +28,7 @@ export function startingLine(labels) {
 const column = (text, width) => text.padEnd(width);
 
 // What the visitor needs once the site is ready: where each part is, who to sign in as, and how to stop.
-export function readyLines({ seconds, ports, people, release, image = 'ghcr.io/kntnt/konzilo-demo' }) {
+export function readyLines({ seconds, ports, people, release, image = 'ghcr.io/konzilo/konzilo-demo' }) {
   const at = (port) => `http://localhost:${port}`;
   const nameWidth = Math.max(...people.map((person) => person.name.length));
   const userWidth = Math.max(...people.map((person) => person.user.length));
