@@ -29,7 +29,7 @@ const git = (folder, ...args) => execFileSync('git', ['-C', folder, ...args], { 
 export function pinOf(packageJson) {
   const spec = packageJson.dependencies?.['@kntnt/konzilo'];
   if (!spec) throw new Error('the site\'s package.json does not depend on @kntnt/konzilo');
-  const tag = /^(?:github:|git\+https:\/\/github\.com\/|https:\/\/github\.com\/)(?:konzilo|Kntnt)\/konzilo(?:\.git)?#(.+)$/.exec(spec);
+  const tag = /^(?:github:|git\+https:\/\/github\.com\/|https:\/\/github\.com\/)(?:[Kk]onzilo|Kntnt)\/konzilo(?:\.git)?#(.+)$/.exec(spec);
   if (tag) return { kind: 'tag', spec, tag: tag[1] };
   if (spec.startsWith('file:')) return { kind: 'file', spec, path: spec.slice('file:'.length) };
   if (/^\d+\.\d+\.\d+/.test(spec)) return { kind: 'version', spec, version: spec };
