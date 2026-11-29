@@ -15,8 +15,9 @@ after(() => rmSync(folder, { recursive: true, force: true }));
 describe('the core', () => {
   test('reads the pins a site may have', () => {
     const pinned = (spec) => pinOf({ dependencies: { '@kntnt/konzilo': spec } });
-    assert.deepEqual(pinned('github:Kntnt/konzilo#v0.4.0'), { kind: 'tag', spec: 'github:Kntnt/konzilo#v0.4.0', tag: 'v0.4.0' });
-    assert.equal(pinned('git+https://github.com/Kntnt/konzilo.git#v0.5.0').tag, 'v0.5.0');
+    assert.deepEqual(pinned('github:Konzilo/konzilo#v0.4.0'), { kind: 'tag', spec: 'github:Konzilo/konzilo#v0.4.0', tag: 'v0.4.0' });
+    assert.equal(pinned('git+https://github.com/Konzilo/konzilo.git#v0.5.0').tag, 'v0.5.0');
+    assert.equal(pinned('github:Kntnt/konzilo#v0.3.0').tag, 'v0.3.0');
     assert.deepEqual(pinned('file:vendor/kntnt-konzilo-0.5.0.tgz'), { kind: 'file', spec: 'file:vendor/kntnt-konzilo-0.5.0.tgz', path: 'vendor/kntnt-konzilo-0.5.0.tgz' });
     assert.equal(pinned('0.5.0').version, '0.5.0');
     assert.throws(() => pinned('github:Someone/else#main'), /cannot take/);

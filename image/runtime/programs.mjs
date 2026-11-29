@@ -23,7 +23,7 @@ export const ADMIN = PEOPLE.find((person) => person.role === 'Admin');
 export const ENVIRONMENT = {
   KONZILO_SITE: SITE,
   KONZILO_ACCOUNT: ADMIN.user,
-  // The people the seed makes, each with the role of its team (Kntnt/konzilo#71).
+  // The people the seed makes, each with the role of its team (Konzilo/konzilo#71).
   KONZILO_PEOPLE: PEOPLE.map((person) => `${person.user}:${person.team.replace(/s$/, '')}`).join(','),
   KONZILO_REPOSITORY: `${SITE}/source`,
   KONZILO_PORT_SITE: String(PORTS.site),

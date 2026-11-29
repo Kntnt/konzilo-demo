@@ -1,6 +1,6 @@
 # Konzilo Demo
 
-A demonstration website built on [Konzilo](https://github.com/Kntnt/konzilo), for the fictional company Ampfield Energy. It shows what a Konzilo site looks like to its visitors and to its editors, and lets anyone explore the editor on their own computer.
+A demonstration website built on [Konzilo](https://github.com/Konzilo/konzilo), for the fictional company Ampfield Energy. It shows what a Konzilo site looks like to its visitors and to its editors, and lets anyone explore the editor on their own computer.
 
 Ampfield Energy does not exist. Its people, customers, figures and addresses are invented.
 
@@ -48,7 +48,7 @@ On Windows, the system may reserve a range of ports that holds them. `netsh int 
 
 ## What the image holds
 
-The image holds the site and its demo content, [Konzilo](https://github.com/Kntnt/konzilo) and its editor, Forgejo, Caddy and Typesense, on Node.js and Debian, each under its own licence. In the image, `/usr/share/doc/konzilo-demo/NOTICES.md` names every part, its version, its licence and where its maker publishes its source at that version, with the licence texts beside it; Typesense's program is stripped of its debugging symbols, as the notices say. To read them:
+The image holds the site and its demo content, [Konzilo](https://github.com/Konzilo/konzilo) and its editor, Forgejo, Caddy and Typesense, on Node.js and Debian, each under its own licence. In the image, `/usr/share/doc/konzilo-demo/NOTICES.md` names every part, its version, its licence and where its maker publishes its source at that version, with the licence texts beside it; Typesense's program is stripped of its debugging symbols, as the notices say. To read them:
 
 ```
 docker run --rm --entrypoint cat ghcr.io/kntnt/konzilo-demo /usr/share/doc/konzilo-demo/NOTICES.md

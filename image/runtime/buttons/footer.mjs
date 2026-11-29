@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { ADMIN, PEOPLE, PORTS, origin } from '../programs.mjs';
 import { konziloDemoSignIn } from './sign-in.js';
 
-// Where the seed keeps a person's second-factor key (Kntnt/konzilo#71): KONZILO_ACCOUNT's in
+// Where the seed keeps a person's second-factor key (Konzilo/konzilo#71): KONZILO_ACCOUNT's in
 // /state/account-totp, and everyone else's in /state/people/<name>-totp.
 export function keyFileOf(person, { state = '/state', account = ADMIN.user } = {}) {
   if (person.user === account) return `${state}/account-totp`;
