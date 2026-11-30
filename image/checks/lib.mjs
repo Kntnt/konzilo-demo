@@ -301,7 +301,9 @@ export function ask({ port, method = 'GET', path = '/', host = 'localhost', head
 // name that is not the loopback's with 421 and nothing in it, and the visitors' service takes a policy's violation
 // report and refuses a consent record it cannot read, at /_konzilo/violations and /_konzilo/consent, as it would
 // not when nothing answered there (404); and the web server writes an address not found to its log in the folder
-// the editors' service folds it from, in the container `name`. Gives what each answered.
+// the editors' service folds it from, in the container `name`. The admin host serves the site's body styles as
+// the body field loads them, at /body.css, and the list of titles internal links are chosen from, at
+// /_konzilo/titles, only to one who may read the source. Gives what each answered.
 export async function hostsAndService(name) {
   const refused = {};
   for (const [name, port] of Object.entries(PORTS)) {
@@ -323,7 +325,11 @@ export async function hostsAndService(name) {
   if (notFound.status !== 404) failed(`${missing} answered ${notFound.status}, not 404`);
   await pause(1000);
   if (!(quietly('exec', name, 'cat', '/not-found-log/not-found.log') ?? '').includes(missing)) failed(`the web server's log of addresses not found, /not-found-log/not-found.log, does not hold ${missing}`);
-  return { refused, violations: violations.status, consent: consent.status, notFoundLogged: missing };
+  const bodyStyles = await ask({ port: PORTS.admin, path: '/body.css' });
+  if (bodyStyles.status !== 200 || !/^text\/css/.test(bodyStyles.type ?? '') || !bodyStyles.body.includes('.konzilo-site-body')) failed(`/body.css on the admin host answered ${bodyStyles.status} ${bodyStyles.type}, not the body field's styles: ${bodyStyles.body.slice(0, 200)}`);
+  const titles = await ask({ port: PORTS.admin, path: '/_konzilo/titles' });
+  if (titles.status !== 401) failed(`/_konzilo/titles answered one not signed in with ${titles.status}, not 401: ${titles.body.slice(0, 200)}`);
+  return { refused, violations: violations.status, consent: consent.status, notFoundLogged: missing, bodyStyles: bodyStyles.body.length, titles: titles.status };
 }
 
 // What the image holds of a scheduled post: every post dated after the image was built is scheduled, and each
