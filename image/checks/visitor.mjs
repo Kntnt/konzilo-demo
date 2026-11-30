@@ -17,7 +17,10 @@
 // in the editor; every host refusing a foreign name with 421, and the visitors' service taking a policy's violation
 // report and refusing a consent record it cannot read, and the web server logging an address not found where the
 // editors' service folds it from, and the admin host serving the body field's styles and refusing the list of
-// titles to one not signed in; the Reviewer signed in to the live preview, shown the demo's
+// titles and the people with a role to one not signed in, Forgejo's root leading on to the editor, and a share
+// link's address on the preview's host answered by the editors' service; the Admin's Users page listing the three
+// people and adding a colleague, whose mail Forgejo writes to its log; the Editor's share link to the draft, read
+// in a browser with no session; the Reviewer signed in to the live preview, shown the demo's
 // draft there, which the public site, its list, its feed and its search leave out, refused by the editor, and
 // refused by Forgejo when writing to the source through its API; the memory idle and with the preview and a build running; Ctrl-C, timed; and a start in which a
 // program dies, which the supervisor must name and stop at. The ports 8080-8083 must be free.
@@ -25,7 +28,7 @@
 import { parseArgs } from 'node:util';
 
 import { buildImage, DEFAULT_TAG } from '../build.mjs';
-import { docker, draftPosts, firstBuildDone, hostsAndService, installedNothing, memory, openBrowser, origin, pause, person, previewTab, quietly, reviewerWrites, codeOf, save, say, scheduledPosts, signInToEditor, startImage, throughForgejo } from './lib.mjs';
+import { addColleague, docker, draftPosts, firstBuildDone, hostsAndService, installedNothing, memory, openBrowser, origin, pause, person, previewTab, quietly, reviewerWrites, codeOf, save, say, scheduledPosts, shareDraft, signInToEditor, startImage, throughForgejo } from './lib.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -102,7 +105,7 @@ async function visiting(run, { label, full }) {
     installedNothing(NAME);
     say(`${label}: the first build after the start is done, and the start installed nothing; idle memory ${mib(result.idle)}`);
     result.answers = await hostsAndService(NAME);
-    say(`${label}: each host refused a foreign name with an empty 421, /_konzilo/violations took a report with ${result.answers.violations}, /_konzilo/consent refused an unreadable record with ${result.answers.consent}, the log of addresses not found holds ${result.answers.notFoundLogged}, the admin host serves the body field's styles, ${result.answers.bodyStyles} bytes, and /_konzilo/titles refused one not signed in with ${result.answers.titles}`);
+    say(`${label}: each host refused a foreign name with an empty 421, /_konzilo/violations took a report with ${result.answers.violations}, /_konzilo/consent refused an unreadable record with ${result.answers.consent}, the log of addresses not found holds ${result.answers.notFoundLogged}, the admin host serves the body field's styles, ${result.answers.bodyStyles} bytes, /_konzilo/titles and /_konzilo/users refused one not signed in with ${result.answers.titles} and ${result.answers.users}, Forgejo's root led on to the editor with ${result.answers.forgejoRoot}, and a share link's address with no cookie answered ${result.answers.share} from the editors' service`);
 
     if (full) {
       // The Admin, at the start of a half minute, and at once again in another browser: Forgejo has taken the
@@ -123,6 +126,8 @@ async function visiting(run, { label, full }) {
       const adminSaved = await save(first.page, NAME, 300_000, 1);
       result.adminSaveSeconds = Number(adminSaved.seconds.toFixed(1));
       say(`${label}: the Admin's save was live at ${adminSaved.link} ${result.adminSaveSeconds} s after Save`);
+      result.users = await addColleague(first.page, NAME);
+      say(`${label}: the Users page lists ${result.users.listed.join(', ')}, each marked as the start puts back, and added ${result.users.colleague} as an Editor, whose mail "${result.users.subject}" Forgejo wrote to its log with a link that leads to choosing a password`);
     }
 
     // The Editor, the preview, and a save.
@@ -144,6 +149,13 @@ async function visiting(run, { label, full }) {
       const scheduled = await scheduledPosts(NAME, signedIn.page);
       result.scheduled = scheduled.scheduled;
       say(`${label}: ${scheduled.scheduled.length === 0 ? `of the ${scheduled.posts} posts the seed made, none is dated after the image was built (${scheduled.built}), so none is scheduled` : `scheduled, absent from the public site, its list, its feed and its search, and shown so on the editor's Publishing page: ${scheduled.scheduled.join('; ')}`}`);
+    }
+
+    if (full) {
+      // A share link to the draft, followed by someone with no account.
+      const shared = await shareDraft(signedIn.page, await context(), NAME);
+      result.share = shared;
+      say(`${label}: the Editor made a share link to the draft "${shared.title}", which a browser with no session read at ${shared.address} ${shared.seconds.toFixed(1)} s after following it, and which answers 403 without the share's cookie`);
     }
 
     if (full) {

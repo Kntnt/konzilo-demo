@@ -13,18 +13,19 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 import { writeAppIni } from './app-ini.mjs';
 import { ADMIN, BUILT, ENVIRONMENT, environmentOf, FORGEJO_ENVIRONMENT, FORGEJO_HOME, FORGEJO_INI, PEOPLE, PROGRAMS } from './programs.mjs';
 
 // Every folder that holds state, as Compose has a volume for each; base.sh makes them, given to `node`.
 const STATE = ['/var/lib/gitea', '/typesense-data', '/typesense-secret', '/state', '/builder-secret', '/preview-secret',
-  '/editors-secret', '/purge-secret', '/builder-work', '/preview-work', '/purge-work', '/public', '/admin-config',
-  '/control', '/purge-control', '/thumbnails', '/search-route', '/service-data', '/not-found', '/not-found-log', '/caddy'];
+  '/editors-secret', '/purge-secret', '/accounts-secret', '/builder-work', '/preview-work', '/purge-work', '/public',
+  '/admin-config', '/control', '/purge-control', '/accounts-control', '/thumbnails', '/search-route', '/service-data',
+  '/not-found', '/not-found-log', '/share-releases', '/caddy'];
 // Those whose volumes are transient or made again by the program that uses them, which every copy starts with
 // empty, as a restore begins without them (the core's compose/README.md, What each volume holds).
-const EMPTY = ['/purge-work', '/purge-control', '/not-found', '/not-found-log'];
+const EMPTY = ['/purge-work', '/purge-control', '/accounts-control', '/not-found', '/not-found-log', '/share-releases'];
 const LOGS = '/tmp/prepare-logs';
 const SECRETS = '/run/secrets';
 const FOOTER = `${FORGEJO_HOME}/custom/templates/custom/footer.tmpl`;
@@ -111,6 +112,9 @@ async function prepare() {
   writeFileSync(`${SECRETS}/instance-password`, `${randomBytes(24).toString('base64url')}\n`, { mode: 0o600 });
   writeFileSync(`${SECRETS}/account-password`, `${ADMIN.password}\n`, { mode: 0o600 });
   for (const person of PEOPLE) writeFileSync(`${SECRETS}/account-password-${person.user}`, `${person.password}\n`, { mode: 0o600 });
+  // The password of the SMTP server Forgejo sends its mail through, as Compose gives a local copy it: the core's
+  // empty one, since Forgejo writes each mail to its log and sends none.
+  copyFileSync('/konzilo/compose/forgejo/no-password', `${SECRETS}/forgejo-smtp-password`);
 
   // Forgejo's setup, as Compose's forgejo-init does it with the core's init.sh, from an app.ini written from the
   // settings compose.yaml gives Forgejo.
@@ -163,7 +167,7 @@ async function prepare() {
     for (const name of readdirSync(folder)) rmSync(`${folder}/${name}`, { recursive: true, force: true });
   }
   const missing = ['/public/current', '/search-route/search-route.caddy', '/admin-config/config.json', '/purge-secret/token',
-    '/editors-secret/pushes-token', '/editors-secret/feed-token', FOOTER]
+    '/accounts-secret/token', '/editors-secret/pushes-token', '/editors-secret/feed-token', '/editors-secret/people.json', FOOTER]
     .filter((path) => !existsSync(path));
   if (missing.length > 0) throw new Error(`the first start left no ${missing.join(', ')}\n--- the builder's last lines\n${tail('builder', 60)}\n--- Typesense's last lines\n${tail('typesense', 20)}`);
 

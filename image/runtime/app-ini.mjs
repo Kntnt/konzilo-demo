@@ -33,8 +33,10 @@ export function sectionAndKey(name) {
 }
 
 // The settings, section by section: what the vendor's rootless image writes from its own template, then
-// Compose's, then what one container needs: its user, and Forgejo on the loopback alone.
-export function settingsOf(compose, { environment, user, work = '/var/lib/gitea', temp = '/tmp/gitea' }) {
+// Compose's, then what one container needs: its user, and Forgejo on the loopback alone. A variable whose name
+// ends in `__FILE` gives its key the content of the file it names, without one closing line break, as
+// environment-to-ini reads it, such as the SMTP server's password from /run/secrets; `read` reads that file.
+export function settingsOf(compose, { environment, user, work = '/var/lib/gitea', temp = '/tmp/gitea', read = (path) => readFileSync(path, 'utf8') }) {
   const given = compose['x-forgejo']?.environment;
   if (!given) throw new Error('compose.yaml has no x-forgejo block with an environment');
   const settings = {
@@ -52,8 +54,10 @@ export function settingsOf(compose, { environment, user, work = '/var/lib/gitea'
     lfs: { PATH: `${work}/git/lfs` },
   };
   for (const [name, value] of Object.entries(given)) {
-    const { section, key } = sectionAndKey(name);
-    (settings[section] ??= {})[key] = substitute(value, environment);
+    const fromFile = name.endsWith('__FILE');
+    const { section, key } = sectionAndKey(fromFile ? name.slice(0, -'__FILE'.length) : name);
+    const substituted = substitute(value, environment);
+    (settings[section] ??= {})[key] = fromFile ? read(substituted).replace(/\r?\n$/, '') : substituted;
   }
   settings.server.HTTP_ADDR = '127.0.0.1';
   return settings;

@@ -19,6 +19,10 @@ const compose = {
       FORGEJO__git__GC_ARGS: '--prune=now',
       FORGEJO__git_0X2E_config__gc_0X2E_reflogExpireUnreachable: 'now',
       FORGEJO__cron_0X2E_gc_lfs__OLDER_THAN: '1m',
+      FORGEJO__mailer__ENABLED: '${KONZILO_FORGEJO_MAIL:-false}',
+      FORGEJO__mailer__PROTOCOL: '${KONZILO_FORGEJO_MAIL_PROTOCOL:-}',
+      FORGEJO__mailer__PASSWD__FILE: '/run/secrets/forgejo-smtp-password',
+      FORGEJO__log_0X2E_mail__EXPRESSION: '^Mail From: ',
     },
   },
 };
@@ -34,7 +38,7 @@ describe('app.ini', () => {
   });
 
   test('holds Compose\'s settings for this image\'s ports and name, Forgejo on the loopback, and its user', () => {
-    const settings = settingsOf(compose, { environment: ENVIRONMENT, user: 'node' });
+    const settings = settingsOf(compose, { environment: ENVIRONMENT, user: 'node', read: () => '' });
     assert.equal(settings.server.ROOT_URL, 'http://localhost:8082/');
     assert.equal(settings.server.HTTP_ADDR, '127.0.0.1');
     assert.equal(settings.security.COOKIE_REMEMBER_NAME, 'ampfield_remember');
@@ -46,6 +50,26 @@ describe('app.ini', () => {
     assert.equal(settings.git.GC_ARGS, '--prune=now');
     assert.equal(settings['git.config']['gc.reflogExpireUnreachable'], 'now');
     assert.equal(settings['cron.gc_lfs'].OLDER_THAN, '1m');
+    assert.equal(settings['log.mail'].EXPRESSION, '^Mail From: ');
+  });
+
+  test('has Forgejo write each mail to its log and send none, as a local copy\'s .env has it', () => {
+    const settings = settingsOf(compose, { environment: ENVIRONMENT, user: 'node', read: () => '' });
+    assert.equal(settings.mailer.ENABLED, 'true');
+    assert.equal(settings.mailer.PROTOCOL, 'dummy');
+    assert.equal(settings.mailer.PASSWD, '');
+    assert.equal('PASSWD__FILE' in settings.mailer, false);
+  });
+
+  test('gives a key ending in __FILE the content of the file it names, as environment-to-ini does', () => {
+    const asked = [];
+    const read = (path) => {
+      asked.push(path);
+      return 'a secret\n';
+    };
+    const settings = settingsOf(compose, { environment: ENVIRONMENT, user: 'node', read });
+    assert.deepEqual(asked, ['/run/secrets/forgejo-smtp-password']);
+    assert.equal(settings.mailer.PASSWD, 'a secret');
   });
 
   test('reads a section and a key as Forgejo\'s environment-to-ini does: encoded characters, the section in lower case', () => {

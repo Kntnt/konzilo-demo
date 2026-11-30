@@ -25,6 +25,8 @@ With Podman or nerdctl, the first word is `podman` or `nerdctl`; the rest is the
 
 The site has three people, one in each of Konzilo's roles: Ada Lindholm, the Admin, who may also change the site's settings, menus and legal pages; Edvin Hale, the Editor; and Rosa Quinlan, the Reviewer, who reads the live preview and changes nothing. To sign in, open the editor and choose to sign in with Forgejo. Forgejo's sign-in page shows each person's user name and password, with a button for each that fills in the form, and the next page has a button that fills in the person's code from their authenticator. You send each form yourself. The Reviewer signs in at the live preview, since the editor is not for Reviewers. The live preview shows a draft article that the website leaves out, and, at a later moment chosen in its toolbar, the article scheduled for then.
 
+The demo sends no mail. What it would send is written to a log instead: Forgejo's, such as the link to choose a password that a colleague the Admin adds on the editor's *Users* page gets, and the site's own, such as a form's submission. `docker ps` names the container, and `docker exec <name> cat /tmp/konzilo-logs/forgejo.log` reads Forgejo's log, and `editors.log` in the same folder the site's.
+
 Press Ctrl+C in the terminal to stop it. Nothing is kept: whatever you changed is gone when it stops, and the next start begins where the image began.
 
 The command downloads the image only the first time, and after that starts the copy you have. Its first line says the version and the day the image was built. To get the newest, run `docker pull ghcr.io/konzilo/konzilo-demo` first.

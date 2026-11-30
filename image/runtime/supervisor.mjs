@@ -6,6 +6,7 @@
 
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 
+import { intoOwnLayer, RENAMED } from './layers.mjs';
 import { environmentOf, PEOPLE, PORTS, PROGRAMS, START } from './programs.mjs';
 import { supervise } from './supervise.mjs';
 import { bannerLines, plain, readyLines, startingLine } from './terminal.mjs';
@@ -18,6 +19,7 @@ const release = existsSync(RELEASE) ? JSON.parse(readFileSync(RELEASE, 'utf8')) 
 for (const line of bannerLines(release)) say(line);
 // Forgejo's temporary folder, which it does not make itself.
 mkdirSync('/tmp/gitea', { recursive: true });
+for (const folder of RENAMED) intoOwnLayer(folder);
 
 const status = await supervise({
   programs: PROGRAMS,

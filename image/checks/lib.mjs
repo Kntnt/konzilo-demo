@@ -303,7 +303,10 @@ export function ask({ port, method = 'GET', path = '/', host = 'localhost', head
 // not when nothing answered there (404); and the web server writes an address not found to its log in the folder
 // the editors' service folds it from, in the container `name`. The admin host serves the site's body styles as
 // the body field loads them, at /body.css, and the list of titles internal links are chosen from, at
-// /_konzilo/titles, only to one who may read the source. Gives what each answered.
+// /_konzilo/titles, only to one who may read the source, and the people with a role, at /_konzilo/users, only to
+// an Admin. Forgejo's root leads on to the editor, and the preview's host passes a share link's address to the
+// editors' service, which refuses one that has no share's cookie, rather than to the preview's gate. Gives what
+// each answered.
 export async function hostsAndService(name) {
   const refused = {};
   for (const [name, port] of Object.entries(PORTS)) {
@@ -329,7 +332,87 @@ export async function hostsAndService(name) {
   if (bodyStyles.status !== 200 || !/^text\/css/.test(bodyStyles.type ?? '') || !bodyStyles.body.includes('.konzilo-site-body')) failed(`/body.css on the admin host answered ${bodyStyles.status} ${bodyStyles.type}, not the body field's styles: ${bodyStyles.body.slice(0, 200)}`);
   const titles = await ask({ port: PORTS.admin, path: '/_konzilo/titles' });
   if (titles.status !== 401) failed(`/_konzilo/titles answered one not signed in with ${titles.status}, not 401: ${titles.body.slice(0, 200)}`);
-  return { refused, violations: violations.status, consent: consent.status, notFoundLogged: missing, bodyStyles: bodyStyles.body.length, titles: titles.status };
+  const users = await ask({ port: PORTS.admin, path: '/_konzilo/users' });
+  if (users.status !== 401) failed(`/_konzilo/users answered one not signed in with ${users.status}, not 401: ${users.body.slice(0, 200)}`);
+  const root = await fetch(`${origin('git')}/`, { redirect: 'manual' });
+  if (root.status !== 303 || root.headers.get('location') !== `${origin('admin')}/`) failed(`Forgejo's root answered ${root.status} to ${root.headers.get('location')}, not 303 to ${origin('admin')}/`);
+  const share = await ask({ port: PORTS.preview, path: '/share/AAAAAAAAAAAAAAAAAAAAAA/' });
+  if (share.status !== 403) failed(`a share link's address with no cookie answered ${share.status} on the preview's host, not 403: ${share.body.slice(0, 200)}`);
+  return { refused, violations: violations.status, consent: consent.status, notFoundLogged: missing, bodyStyles: bodyStyles.body.length, titles: titles.status, users: users.status, forgejoRoot: root.status, share: share.status };
+}
+
+// Each mail Forgejo wrote to its log, as its writer of mail writes one, with its recipients, its subject and its
+// plain text undone from quoted-printable.
+const mailsIn = (log) => [...log.replace(/\r\n/g, '\n').matchAll(/Mail From: \S+ To: \[([^\]]*)\] Body: ([\s\S]*?)(?=\n\S*\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2} |$)/g)].map(([, to, body]) => {
+  const plain = /Content-Type: text\/plain; charset=UTF-8\n\n([\s\S]*?)\n--/.exec(body)?.[1] ?? '';
+  const text = Buffer.from(plain.replace(/=\n/g, '').replace(/=([0-9A-F]{2})/g, (_, hex) => String.fromCharCode(Number.parseInt(hex, 16))), 'latin1').toString('utf8');
+  return { to, subject: /^Subject: (.*)$/m.exec(body)?.[1] ?? '', text };
+});
+
+// The Users page, as the Admin signed in on `page` finds it: the demo's three people, each in their role and marked
+// as the start puts back; and a colleague added as an Editor, through the accounts' own program, whose one mail
+// Forgejo writes to its log in the container `name`, as a local copy does, with a link that leads to choosing a
+// password. Gives the people listed and the colleague's mail.
+export async function addColleague(page, name) {
+  const colleague = { login: `erin${Date.now() % 100000}`, name: 'Erin Example', email: 'erin@example.org' };
+  await page.goto(`${origin('admin')}/#/pages/users`);
+  const listed = [];
+  for (const who of PEOPLE) {
+    const row = page.locator(`tr[data-login="${who.user}"]`);
+    await row.waitFor({ timeout: 60_000 });
+    const text = await row.textContent();
+    if (!text.includes(who.role) || !/KONZILO_PEOPLE/.test(text)) failed(`the Users page lists ${who.user} as "${text.trim()}", not as the ${who.role} the start puts back`);
+    listed.push(`${who.user} (${who.role})`);
+  }
+  await page.getByLabel('Username').fill(colleague.login);
+  await page.getByLabel('Full name').fill(colleague.name);
+  await page.getByLabel('E-mail address').fill(colleague.email);
+  await page.getByLabel('Role', { exact: true }).selectOption('editor');
+  await page.getByRole('button', { name: 'Add the colleague' }).click();
+  const told = page.locator('.konzilo-users [role=status], .konzilo-users [role=alert]').filter({ hasNotText: 'Working…' });
+  await told.first().waitFor({ timeout: 90_000 });
+  const said = (await told.allTextContents()).join(' | ');
+  const expected = `${colleague.name} is added, and a mail with the link to choose a password is on its way to ${colleague.email}.`;
+  if (said !== expected) failed(`the Users page said "${said}", not "${expected}"\n${(quietly('exec', name, 'tail', '-n', '20', '/tmp/konzilo-logs/accounts.log') ?? '')}`);
+  await page.locator(`tr[data-login="${colleague.login}"]`).waitFor({ timeout: 30_000 });
+  let mail = null;
+  for (const until = Date.now() + 60_000; !mail; await pause(1000)) {
+    mail = mailsIn(quietly('exec', name, 'cat', '/tmp/konzilo-logs/forgejo.log') ?? '').find(({ to }) => to.includes(colleague.email)) ?? null;
+    if (!mail && Date.now() > until) failed(`Forgejo wrote no mail to ${colleague.email} to its log within 60 s`);
+  }
+  const link = /http\S+\/user\/recover_account\?code=\S+/.exec(mail.text)?.[0];
+  if (!link || new URL(link).origin !== origin('git')) failed(`Forgejo's mail to ${colleague.email} holds no link to choose a password at ${origin('git')}: ${mail.text.slice(0, 400)}`);
+  const choosing = await fetch(link);
+  if (choosing.status !== 200 || !/id="password"/.test(await choosing.text())) failed(`the mail's link answered ${choosing.status}, not the page to choose a password`);
+  return { listed, colleague: colleague.login, subject: mail.subject };
+}
+
+// A share link to the demo's draft, made by whoever is signed in on `page` in the draft's form, and followed in
+// `stranger`, a browser context with no session, which reads the draft from the share's own build on the preview's
+// host, below the link's own address; that address, asked without the share's cookie, answers 403. Gives how long
+// the share took to open.
+export async function shareDraft(page, stranger, name, withinMs = 300_000) {
+  const draft = sourcePosts(name).find((post) => post.status === 'draft' && post.address) ?? failed('the seed made no draft with an address');
+  const entry = draft.path.replace(/\.md$/, '').split('/').slice(1).join('/');
+  await page.goto(`${origin('admin')}/#/collections/${draft.collection}/entries/${entry}`);
+  const make = page.getByRole('button', { name: 'Make a share link' });
+  await make.waitFor({ timeout: 60_000 });
+  await make.click();
+  const shown = page.getByRole('textbox', { name: 'The share link just made' });
+  await shown.waitFor({ timeout: 30_000 });
+  const link = await shown.inputValue();
+  if (!new RegExp(`^${origin('preview')}/share/#[A-Za-z0-9_-]{43}$`).test(link)) failed(`the share link made is ${link}, not one on the preview's host`);
+  const tab = await stranger.newPage();
+  const opened = Date.now();
+  await tab.goto(link);
+  const heading = draft.headline ?? draft.title;
+  await tab.getByRole('heading', { level: 1, name: heading }).first().waitFor({ timeout: withinMs }).catch(() => failed(`the share link did not show the draft "${heading}" within ${withinMs / 1000} s: ${tab.url()}`));
+  const seconds = (Date.now() - opened) / 1000;
+  const at = new URL(tab.url());
+  if (at.origin !== origin('preview') || !/^\/share\/[A-Za-z0-9_-]{22}\//.test(at.pathname) || at.hash !== '') failed(`the shared draft opened at ${tab.url()}, not below the share's own address with the secret gone`);
+  const bare = await fetch(tab.url(), { redirect: 'manual' });
+  if (bare.status !== 403) failed(`the shared draft answered ${bare.status} with no share's cookie, not 403`);
+  return { title: draft.title, address: at.pathname, seconds };
 }
 
 // What the image holds of a scheduled post: every post dated after the image was built is scheduled, and each

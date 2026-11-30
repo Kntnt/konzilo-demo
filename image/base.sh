@@ -10,8 +10,8 @@ apt-get install -qq --no-install-recommends git git-lfs ca-certificates tini >/d
 rm -rf /var/lib/apt/lists/* /var/cache/apt/*
 
 folders="/var/lib/gitea /typesense-data /typesense-secret /state /builder-secret /preview-secret /editors-secret
-	/purge-secret /builder-work /preview-work /purge-work /public /admin-config /control /purge-control /thumbnails
-	/search-route /service-data /not-found /not-found-log /caddy"
+	/purge-secret /accounts-secret /builder-work /preview-work /purge-work /public /admin-config /control /purge-control
+	/accounts-control /thumbnails /search-route /service-data /not-found /not-found-log /share-releases /caddy"
 # shellcheck disable=SC2086
 mkdir -p $folders
 # shellcheck disable=SC2086

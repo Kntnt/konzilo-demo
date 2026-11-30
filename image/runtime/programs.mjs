@@ -35,7 +35,12 @@ export const ENVIRONMENT = {
   KONZILO_ADMIN_ORIGIN: origin(PORTS.admin),
   KONZILO_FORGEJO_ORIGIN: origin(PORTS.git),
   KONZILO_PREVIEW_ORIGIN: origin(PORTS.preview),
+  // A local copy's mail, as the core's site template writes its .env: the service writes each mail to its log,
+  // and Forgejo, which mails a colleague the Admin adds on the Users page, writes each to its own, and neither
+  // sends any.
   KONZILO_MAIL_TO_LOG: 'true',
+  KONZILO_FORGEJO_MAIL: 'true',
+  KONZILO_FORGEJO_MAIL_PROTOCOL: 'dummy',
   ASTRO_TELEMETRY_DISABLED: '1',
   KONZILO_PEER_FORGEJO: 'http://127.0.0.1:3000',
   KONZILO_PEER_TYPESENSE: 'http://127.0.0.1:8108',
@@ -120,6 +125,14 @@ export const PROGRAMS = {
     environment: { KONZILO_FOLDER_SECRET: '/purge-secret', KONZILO_FOLDER_WORK: '/purge-work' },
     ready: async () => true,
   },
+  // It sleeps until the editors' service asks in /accounts-control for what an Admin does on the Users page, and
+  // serves nothing, so nothing tells that it answers but that it runs.
+  accounts: {
+    label: 'the accounts',
+    command: ['node', '/konzilo/bin/konzilo-accounts.js'],
+    environment: { KONZILO_FOLDER_SECRET: '/accounts-secret' },
+    ready: async () => true,
+  },
   builder: {
     label: 'the builder',
     command: ['node', '/konzilo/bin/konzilo-builder.js'],
@@ -130,12 +143,13 @@ export const PROGRAMS = {
 };
 
 // The order of a start: Forgejo, search, the web server and the visitors' service at once; and, once they
-// answer, what reaches Forgejo and search: the editors' service, the preview, the purge and the builder. The
-// site is ready when all but the builder answer; the release the image holds is served while the builder's first
-// build after the start runs on.
+// answer, what reaches Forgejo and search: the editors' service, the preview, the purge and the builder; and then
+// the accounts, which only the editors' service asks. The site is ready when all but the builder answer; the
+// release the image holds is served while the builder's first build after the start runs on.
 export const START = [
   ['forgejo', 'typesense', 'web', 'visitors'],
   ['editors', 'preview', 'purge', 'builder'],
+  ['accounts'],
 ];
 
 // The environment a program is started with.
