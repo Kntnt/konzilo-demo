@@ -15,7 +15,6 @@ What the design phase wanted and could not have, and the faults it found on the 
 | A vacancy marked up as a job posting for search engines | The vacancies | Nothing: a site's own type may offer only the structured data types the core knows; konzilo/konzilo#80 |
 | An author's portrait | The author's page, an article's byline | Nothing from content: an author term holds a name and a biography; konzilo/konzilo#79 |
 | A source under a simple table | The articles | A footnote on the paragraph before the table, or a structured table with a caption; konzilo/konzilo#93 |
-| A list of vacancies | A vacancy, under "Other vacancies" | A presentation `rows` of the site's own, made from the Content Loop; Konzilo Design's are `cards`, `featured` and `filtered`; konzilo/konzilo-design#12 |
 | A person's card with a portrait | Team | Ordinary cards with pictures cut to their wide format; the Card's `person` variant has no directive; konzilo/konzilo-design#15 |
 | A list of one teaser that fills its row, such as a wide card with its picture beside the text | Logistics and warehousing, Retail and commercial property: each lists the one case study of its industry | The ordinary card fills its column beside the quotation; a wide card with its picture beside the text is still missing; konzilo/konzilo-design#17 |
 

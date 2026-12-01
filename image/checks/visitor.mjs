@@ -11,14 +11,15 @@
 // What it does: the build, with its time and the image's sizes; the notices' own check in the image; a start,
 // timed to the printed addresses, whose lines it holds to plain ASCII with the version and the day; the Admin
 // signed in to the editor, and the same person again within the same half minute, which Forgejo refuses until the
-// button has waited for the next code, and a save of the Admin's live on the public site; the Editor signed in,
+// button has waited for the next code, and a save of the Admin's live on the public site with its release's policy; the Editor signed in,
 // the live preview opened in a tab of its own, and a save, timed until it is live on the public site; a post
 // dated after the build scheduled, absent from the public site, its list, its feed and its search, and shown so
 // in the editor; every host refusing a foreign name with 421, and the visitors' service taking a policy's violation
 // report and refusing a consent record it cannot read, and the web server logging an address not found where the
 // editors' service folds it from, and the admin host serving the body field's styles and refusing the list of
 // titles and the people with a role to one not signed in, Forgejo's root leading on to the editor, and a share
-// link's address on the preview's host answered by the editors' service; the Admin's Users page listing the three
+// link's address on the preview's host answered by the editors' service, the content repository's LFS let through to
+// Forgejo; the Admin's Users page listing the three
 // people and adding a colleague, whose mail Forgejo writes to its log; the Editor's share link to the draft, read
 // in a browser with no session; the Reviewer signed in to the live preview, shown the demo's
 // draft there, which the public site, its list, its feed and its search leave out, refused by the editor, and
@@ -105,7 +106,7 @@ async function visiting(run, { label, full }) {
     installedNothing(NAME);
     say(`${label}: the first build after the start is done, and the start installed nothing; idle memory ${mib(result.idle)}`);
     result.answers = await hostsAndService(NAME);
-    say(`${label}: each host refused a foreign name with an empty 421, /_konzilo/violations took a report with ${result.answers.violations}, /_konzilo/consent refused an unreadable record with ${result.answers.consent}, the log of addresses not found holds ${result.answers.notFoundLogged}, the admin host serves the body field's styles, ${result.answers.bodyStyles} bytes, /_konzilo/titles and /_konzilo/users refused one not signed in with ${result.answers.titles} and ${result.answers.users}, Forgejo's root led on to the editor with ${result.answers.forgejoRoot}, and a share link's address with no cookie answered ${result.answers.share} from the editors' service`);
+    say(`${label}: each host refused a foreign name with an empty 421, /_konzilo/violations took a report with ${result.answers.violations}, /_konzilo/consent refused an unreadable record with ${result.answers.consent}, the log of addresses not found holds ${result.answers.notFoundLogged}, the admin host serves the body field's styles, ${result.answers.bodyStyles} bytes, /_konzilo/titles and /_konzilo/users refused one not signed in with ${result.answers.titles} and ${result.answers.users}, Forgejo's root led on to the editor with ${result.answers.forgejoRoot}, a share link's address with no cookie answered ${result.answers.share} from the editors' service, and the content repository's LFS answered ${result.answers.contentLfs} from Forgejo`);
 
     if (full) {
       // The Admin, at the start of a half minute, and at once again in another browser: Forgejo has taken the
@@ -125,7 +126,7 @@ async function visiting(run, { label, full }) {
       say(`${label}: the Admin again, within the same half minute: ${again.attempts === 1 ? 'Forgejo took the first code (the period had turned)' : `refused once, with the notice "${notice}", then through with the next code`}`);
       const adminSaved = await save(first.page, NAME, 300_000, 1);
       result.adminSaveSeconds = Number(adminSaved.seconds.toFixed(1));
-      say(`${label}: the Admin's save was live at ${adminSaved.link} ${result.adminSaveSeconds} s after Save`);
+      say(`${label}: the Admin's save was live at ${adminSaved.link} ${result.adminSaveSeconds} s after Save, with its release's policy`);
       result.users = await addColleague(first.page, NAME);
       say(`${label}: the Users page lists ${result.users.listed.join(', ')}, each marked as the start puts back, and added ${result.users.colleague} as an Editor, whose mail "${result.users.subject}" Forgejo wrote to its log with a link that leads to choosing a password`);
     }
@@ -144,7 +145,7 @@ async function visiting(run, { label, full }) {
     const saved = await save(signedIn.page, NAME);
     result.saveSeconds = Number(saved.seconds.toFixed(1));
     result.peakWithPreviewAndBuild = saved.peak;
-    say(`${label}: the Editor's save was live at ${saved.link} ${result.saveSeconds} s after Save; peak memory with the preview and the build ${mib(saved.peak)}`);
+    say(`${label}: the Editor's save was live at ${saved.link} ${result.saveSeconds} s after Save, with its release's policy; peak memory with the preview and the build ${mib(saved.peak)}`);
     if (full) {
       const scheduled = await scheduledPosts(NAME, signedIn.page);
       result.scheduled = scheduled.scheduled;

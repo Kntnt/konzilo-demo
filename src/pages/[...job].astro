@@ -6,11 +6,11 @@
 // - its opening on tint, with its excerpt as its deck and, under it, its facts, a Value List of the type's fields
 //   (src/lib/facts.js), and one main action to the body's crosshead on how to apply;
 // - its body with its following menu;
-// - "Other vacancies", the others by their last day to apply, soonest first, in the site's own `rows` presentation,
+// - "Other vacancies", the others by their last day to apply, soonest first, in Konzilo Design's `rows` presentation,
 //   and a link to the section of the careers page that lists them.
 //
 // The Value List, the actions and the band of other vacancies are Konzilo Design's page parts, ValueList, Actions and
-// Section. Every word the template shows that no post holds, the action, the menu's label, "Other vacancies" and its
+// Section, and the rows its presentation Rows. Every word the template shows that no post holds, the action, the menu's label, "Other vacancies" and its
 // link, is a setting of the site's own; the action leads to the crosshead in its words, by the id the core gives a
 // crosshead, its words in lower case joined by hyphens.
 import Body from '@kntnt/konzilo/astro/Body.astro';
@@ -22,8 +22,8 @@ import ArticleBody from '@kntnt/konzilo-design/page-parts/ArticleBody.astro';
 import ArticleOpening from '@kntnt/konzilo-design/page-parts/ArticleOpening.astro';
 import Section from '@kntnt/konzilo-design/page-parts/Section.astro';
 import ValueList from '@kntnt/konzilo-design/page-parts/ValueList.astro';
+import Rows from '@kntnt/konzilo-design/presentations/Rows.astro';
 import { render } from 'astro:content';
-import Rows from '../components/Rows.astro';
 import Site from '../layouts/Site.astro';
 import { givePageContext } from '../lib/design-page.js';
 import { factsOf } from '../lib/facts.js';

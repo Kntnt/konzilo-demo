@@ -84,24 +84,26 @@ WORKDIR /konzilo
 RUN cpu=$(case "$TARGETARCH" in amd64) echo x64 ;; *) echo "$TARGETARCH" ;; esac) \
 	&& npm ci --omit=dev --omit=peer --loglevel=error --cpu="$cpu" --os=linux --libc=glibc
 
+# A Debian base with Git and tini, for the build machine (`site` and `prepare`) and for the target (the image).
+FROM node-here AS base-here
+COPY --from=image base.sh /tmp/base.sh
+RUN sh /tmp/base.sh && rm /tmp/base.sh
+
 # The site as the image serves it, with what it makes of its design made here, its demo content and its logos,
 # as a local copy makes them before its first build; its dependencies, the two packages in vendor/ among them,
 # installed exactly as its lock says. The pictures in design/images/ are read only by
 # scripts/demo-content.mjs, so they go once the demo content is made: the builder builds from the content
 # repository, and neither it nor the preview runs that script with no content folder of its own. The demo
-# content stays for the seed in `prepare`, and is left out of the image, where nothing reads it.
-FROM node-here AS site
+# content stays for the seed in `prepare`, and is left out of the image, where nothing reads it. It has Git, which
+# the core's intake runs to learn whether the folder it reads is a checkout, where a document's original is read
+# from Git.
+FROM base-here AS site
 COPY . /site
 WORKDIR /site
 RUN HOME=/tmp/npm-home npm ci --loglevel=error \
 	&& node scripts/demo-content.mjs \
 	&& npm run --silent logos \
 	&& rm -rf node_modules /tmp/npm-home design/images
-
-# A Debian base with Git and tini, for the build machine (`prepare`) and for the target (the image).
-FROM node-here AS base-here
-COPY --from=image base.sh /tmp/base.sh
-RUN sh /tmp/base.sh && rm /tmp/base.sh
 
 FROM node:${NODE_RELEASE}-bookworm-slim@sha256:${NODE_DIGEST} AS base
 COPY --from=image base.sh /tmp/base.sh

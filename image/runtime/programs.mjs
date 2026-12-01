@@ -26,6 +26,9 @@ export const ENVIRONMENT = {
   // The people the seed makes, each with the role of its team (konzilo/konzilo#71).
   KONZILO_PEOPLE: PEOPLE.map((person) => `${person.user}:${person.team.replace(/s$/, '')}`).join(','),
   KONZILO_REPOSITORY: `${SITE}/source`,
+  // The content repository, whose LFS objects, the published documents, the web server lets through at Forgejo's
+  // origin, so that a build that takes it anew, as after a purge, checks them out.
+  KONZILO_CONTENT_REPOSITORY: `${SITE}/content`,
   KONZILO_PORT_SITE: String(PORTS.site),
   KONZILO_PORT_ADMIN: String(PORTS.admin),
   KONZILO_PORT_GIT: String(PORTS.git),

@@ -15,8 +15,8 @@ export default defineConfig({
     ...await fromDesign('./design/site.design.json'),
     // The design's components for its directives, and the site's own form, which wraps the core's.
     directives: { ...DESIGN_DIRECTIVES, form: './src/components/Form.astro' },
-    // The design's presentations of a post list, and `rows`, the site's own, which the design does not ship.
-    presentations: { ...DESIGN_PRESENTATIONS, rows: './src/components/Rows.astro' },
+    // The design's presentations of a post list: `cards`, `featured`, `filtered` and `rows`.
+    presentations: DESIGN_PRESENTATIONS,
     searchPage: './src/components/SearchPage.astro',
     termPage: './src/components/TermPage.astro',
     // The search page's and the search box's words, from design/content/system/search.md.

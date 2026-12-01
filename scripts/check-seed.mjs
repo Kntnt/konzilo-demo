@@ -69,9 +69,12 @@ const masked = (text) => text.replace(/-[0-9a-f]{10}\.(webp|svg)/g, '-<hash>.$1'
 const texts = (folder) => new Map(filesIn(folder).filter((path) => !path.startsWith('media/') && path !== '.post-ids.json').map((path) => [path, masked(readFileSync(join(folder, path), 'utf8'))]));
 const [before, after] = [texts(DEMO), texts(content)];
 // A scheduled post's file, and the masters it alone names, stay out until its moment; a draft's for as long as it is
-// one.
+// one. A master is named by its original, one for every post that shows it, so one that a live post or a setting names
+// too comes back with that.
 const waiting = new Set([...ahead, ...drafts]);
-const theirMasters = new Set([...ahead, ...drafts].flatMap((path) => [...readFileSync(join(DEMO, path), 'utf8').matchAll(/media\/([^)\s"'\\]+)/g)].map(([, name]) => `media/${name}`)));
+const mastersNamedBy = (paths) => new Set(paths.flatMap((path) => [...readFileSync(join(DEMO, path), 'utf8').matchAll(/media\/([^)\s"'\\]+)/g)].map(([, name]) => `media/${name}`)));
+const liveMasters = mastersNamedBy(filesIn(DEMO).filter((path) => !path.startsWith('media/') && !waiting.has(path)));
+const theirMasters = new Set([...mastersNamedBy([...waiting])].filter((path) => !liveMasters.has(path)));
 const early = ahead.filter((path) => after.has(path));
 if (early.length > 0) fail(`the intake wrote these scheduled posts' files before their moments: ${early.join(', ')}`);
 const draftsWritten = drafts.filter((path) => after.has(path));

@@ -13,7 +13,7 @@ The site's articles, case studies and vacancies, and the terms that sort them: w
 ## The form of the files
 
 - **Content-file form.** Each post is front matter and a body as `content-format.md` gives a content file: the keys in the order the type declares them, every value on one line, a text, list or object as JSON, a moment and a day unquoted. The terms are JSON as `JSON.stringify(value, null, 2)` writes them.
-- **Pictures by id.** A picture in a body is `![alt](image:<id>)`, and a post's main image is `image: {"src":"image:<id>","alt":"…"}`, each id from `design/images/shot-list.md`. The build replaces `image:<id>` with the master's path, `../media/<slug>-<hash>.webp`.
+- **Pictures by id.** A picture in a body is `![alt](image:<id>)`, and a post's main image is `image: {"src":"image:<id>","alt":"…"}`, each id from `design/images/shot-list.md`. The build replaces `image:<id>` with the master's path, named by its original, one master for every post that shows it: `../media/<the original's stem>-<hash>.webp`.
 - **Alt texts and captions say what the photograph shows**, as `design/images/credits.json` describes it, checked against each picture on 12 November 2026. A caption tells what the text needs but claims nothing the picture does not show. One of Norrvik's pictures differs from what the text says was built: `case-norrvik-team` shows panels fitted on a profiled sheet roof, where the text has a ballasted system on membrane roofs. No better picture was found, so its alt text and caption say what it shows and no more.
 - **Style.** British English. Per cent without a space, `38%`, as the other pages have it. Straight apostrophes, as typed. Units after an ordinary space; the build may make that space U+00A0, which the format allows.
 

@@ -124,7 +124,13 @@
         "filters": { "label": "Rows", "type": "string", "control": "text" }
       }
     },
-    "rows": { "label": "Rows", "options": {} }
+    "rows": {
+      "label": "Rows",
+      "options": {
+        "pictures": { "label": "Pictures", "type": "boolean", "control": "toggle" },
+        "group": { "label": "Group", "type": "string", "control": "select", "options": ["year"] }
+      }
+    }
   },
   "menus": {
     "main": { "label": "Main menu" },
@@ -158,7 +164,6 @@
     "vacancyAllLabel": { "label": "Vacancy: the link under the other vacancies", "type": "string", "control": "text" },
     "vacancyAllPage": { "label": "Vacancy: the page that link leads to", "type": "post", "control": "post" },
     "vacancyAllAnchor": { "label": "Vacancy: the section of that page the link leads to, by its anchor", "type": "string", "control": "text" },
-    "vacancyApplyBy": { "label": "Vacancy: the words before its last day to apply, in a list of vacancies", "type": "string", "control": "text" },
     "termNewsletterHeading": { "label": "Term page: the newsletter band's heading", "type": "string", "control": "text" },
     "termNewsletterText": { "label": "Term page: the newsletter band's text", "type": "string", "control": "textarea" },
     "termNewsletterNote": { "label": "Term page: the small print under the form, a link written as Markdown", "type": "string", "control": "textarea" }

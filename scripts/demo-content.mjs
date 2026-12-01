@@ -84,7 +84,6 @@ function templateSettings(templates, postId) {
     caseStudyClosingOtherAction: words(other?.label, 'caseStudy.closing.actions.2.label'),
     caseStudyClosingOtherActionPage: page(other, 'caseStudy.closing.actions.2'),
     vacancyApplyLabel: words(vacancy?.apply, 'vacancy.apply'),
-    vacancyApplyBy: words(vacancy?.applyBy, 'vacancy.applyBy'),
     vacancyMenuLabel: words(vacancy?.menuLabel, 'vacancy.menuLabel'),
     vacancyOthersHeading: words(vacancy?.othersHeading, 'vacancy.othersHeading'),
     vacancyAllLabel: words(vacancy?.all?.label, 'vacancy.all.label'),

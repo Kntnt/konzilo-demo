@@ -283,7 +283,6 @@
     },
     "vacancy": {
       "apply": "How to apply",
-      "applyBy": "Apply by",
       "menuLabel": "On this page",
       "othersHeading": "Other vacancies",
       "all": { "label": "All vacancies", "href": "/about/careers/#open-positions" }

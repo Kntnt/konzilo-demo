@@ -74,7 +74,7 @@ Konzilo Design declares its directives, with each attribute and the values it ta
 
 - **Elements.** `page`: paragraph, heading, list, quote, table, image, gallery, post-list, form and every directive above. `canvas`: paragraph, heading, list, image, form and the directives. The core's template leaves `quote` out of a page; the industry pages and Careers need it.
 - **Addresses.** `page` at `/{path}/`, `canvas` at `/go/{slug}/`, `article` at `/insights/{slug}/`, `case-study` at `/customers/{slug}/`, `job` at `/about/careers/{slug}/`; categories at `/insights/category/{slug}/`, topics at `/insights/topic/{slug}/` and authors at `/insights/author/{slug}/`, and the case studies' solutions at none, since each solution is a page of its own under `/solutions/`; the article feed at `/insights/feed/`; search at `/search/`.
-- **Presentations** `cards`, `featured` and `filtered`, and the site's own `rows`; `filtered` with its option `filters`, the rows it shows above the list, `filters="category topics search"` and the like.
+- **Presentations** `cards`, `featured`, `filtered` and `rows`; `filtered` with its option `filters`, the rows it shows above the list, `filters="category topics search"` and the like; `rows` with its options `pictures`, a toggle, and `group`, `year` alone.
 - **Forms** as `site.json` declares them; the confirmations go to `settings.json` under `forms`.
 
 **Assumed of the other agent's types,** for the post lists here to find anything:

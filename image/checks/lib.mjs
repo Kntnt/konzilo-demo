@@ -6,7 +6,7 @@ import { createHmac } from 'node:crypto';
 import { request } from 'node:http';
 import { createRequire } from 'node:module';
 
-import { PEOPLE, PORTS } from '../runtime/programs.mjs';
+import { PEOPLE, PORTS, SITE } from '../runtime/programs.mjs';
 
 const require = createRequire(import.meta.url);
 export const playwright = require('playwright-core');
@@ -196,7 +196,8 @@ export async function previewTab(context, withinMs = 240_000) {
 }
 
 // A save in the editor's own form, by whoever is signed in on `page`, timed until the public site shows it, within
-// `withinMs`; with the container's peak memory meanwhile.
+// `withinMs`, with the headers its release's rules give it, which the web server imports with the folder of the
+// releases and which name that release's pages; with the container's peak memory meanwhile.
 export async function save(page, name, withinMs = 300_000, index = 0) {
   const article = await anArticle(index);
   const headline = `${article.title} (saved by the check ${new Date().toISOString().slice(11, 19)})`;
@@ -210,8 +211,13 @@ export async function save(page, name, withinMs = 300_000, index = 0) {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     for (;;) {
       // A connection the web server closes as it takes a new release's rules is tried again, as a browser does.
-      const html = await fetch(article.link, { cache: 'no-store' }).then((answer) => answer.text()).catch(() => '');
-      if (html.includes(headline.replace(/&/g, '&amp;')) || html.includes(headline)) return (Date.now() - saved) / 1000;
+      const answer = await fetch(article.link, { cache: 'no-store' }).catch(() => null);
+      const html = answer ? await answer.text().catch(() => '') : '';
+      if (html.includes(headline.replace(/&/g, '&amp;')) || html.includes(headline)) {
+        const policy = answer.headers.get('content-security-policy') ?? '';
+        if (!/\breport-uri \/_konzilo\/violations\b/.test(policy)) failed(`${article.link} was live after the save without its release's policy: ${JSON.stringify(policy.slice(0, 200))}`);
+        return (Date.now() - saved) / 1000;
+      }
       if (Date.now() - saved > withinMs) failed(`the save was not live on ${article.link} within ${withinMs / 1000} s`);
       if (!quietly('ps', '-q', '--filter', `name=^${name}$`)) failed('the image stopped while the save was being built');
       await pause(1000);
@@ -338,7 +344,14 @@ export async function hostsAndService(name) {
   if (root.status !== 303 || root.headers.get('location') !== `${origin('admin')}/`) failed(`Forgejo's root answered ${root.status} to ${root.headers.get('location')}, not 303 to ${origin('admin')}/`);
   const share = await ask({ port: PORTS.preview, path: '/share/AAAAAAAAAAAAAAAAAAAAAA/' });
   if (share.status !== 403) failed(`a share link's address with no cookie answered ${share.status} on the preview's host, not 403: ${share.body.slice(0, 200)}`);
-  return { refused, violations: violations.status, consent: consent.status, notFoundLogged: missing, bodyStyles: bodyStyles.body.length, titles: titles.status, users: users.status, forgejoRoot: root.status, share: share.status };
+  // The content repository's LFS, which the web server lets through to Forgejo at the setting's address alone, and
+  // answers 404 itself, with nothing in it, everywhere else on Forgejo's host.
+  const lfs = { 'content-type': 'application/vnd.git-lfs+json', accept: 'application/vnd.git-lfs+json' };
+  const batch = JSON.stringify({ operation: 'download', transfers: ['basic'], objects: [] });
+  const contentLfs = await ask({ port: PORTS.git, method: 'POST', path: `/${SITE}/content.git/info/lfs/objects/batch`, headers: lfs, body: batch });
+  if (contentLfs.status === 404 && contentLfs.body === '') failed(`the content repository's LFS, /${SITE}/content.git/info/lfs/, is not let through to Forgejo`);
+  if (!/git-lfs\+json/.test(contentLfs.type ?? '')) failed(`the content repository's LFS answered ${contentLfs.status} ${contentLfs.type}, not as Git LFS: ${contentLfs.body.slice(0, 200)}`);
+  return { refused, violations: violations.status, consent: consent.status, notFoundLogged: missing, bodyStyles: bodyStyles.body.length, titles: titles.status, users: users.status, forgejoRoot: root.status, share: share.status, contentLfs: contentLfs.status };
 }
 
 // Each mail Forgejo wrote to its log, as its writer of mail writes one, with its recipients, its subject and its
