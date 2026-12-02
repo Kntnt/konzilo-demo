@@ -7,10 +7,11 @@ eyebrow: "Buying the power, not the plant"
 headline: "Who carries what in an on-site power purchase agreement"
 subheadline: "The price, the risks and the way out, clause by clause"
 standfirst: "Under a power purchase agreement you pay nothing up front and buy the roof's power at an agreed price for 10 to 20 years. Before you compare offers, it helps to know what you hand over and what you keep."
-authors: ["elias-forsberg"]
+authors: ["elias-forsberg","lena-bergqvist"]
 category: ["guides"]
 topics: ["financing","solar"]
 teaser: {"headline":"Nothing up front, and what you give for it","text":"A power purchase agreement moves the cost of a solar system and most of its risks to the owner. Here is what stays with you, and the six clauses to read twice."}
+socialImage: {"src":"image:rooftop-solar","alt":"Rows of solar panels on a flat commercial roof, running towards a city skyline","focalPoint":{"x":0.5,"y":0.6}}
 ---
 
 Lindhagen Furniture's factory in Värnamo gets 31% of its electricity from 2.2 MWp of panels on its roof, and Lindhagen did not pay for them. We own the system, insure it and maintain it, and Lindhagen buys every kilowatt-hour it produces at a price fixed for 15 years. About a third of the solar systems we built in 2025 were sold this way, and the rest were bought outright. Neither is better in general. They divide cost and risk differently.

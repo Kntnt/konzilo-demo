@@ -38,7 +38,19 @@ const site = readSiteDescriptionWithoutTakenComponents(join(ROOT, 'site-descript
 const source = join(WORK, 'source');
 const content = join(WORK, 'content');
 rmSync(WORK, { recursive: true, force: true });
-const files = demoSource(site, DEMO, { now: new Date(DEMO_MOMENT) });
+// The seed says each mark of a publishing set it reads as none; the demo content holds none such.
+const said = [];
+const files = demoSource(site, DEMO, { now: new Date(DEMO_MOMENT), warn: (line) => said.push(line) });
+if (said.length > 0) fail(`the seed read a publishing set of demo-content/ otherwise than it says:\n  ${said.join('\n  ')}`);
+// Each publishing set of demo-content/, a post's `publishedWith`, as the seed's publishing-sets.json, each member by
+// the ID of its source file.
+const marks = filesIn(DEMO).filter((path) => path.endsWith('.md')).flatMap((path) => {
+  const listed = /^publishedWith: (.+)$/m.exec(/^---\n([\s\S]*?)\n---\n/.exec(readFileSync(join(DEMO, path), 'utf8'))?.[1] ?? '')?.[1];
+  return listed ? [[path, ...JSON.parse(listed)].length] : [];
+});
+const setsFile = files.find(({ path }) => path === 'publishing-sets.json');
+const seededSets = setsFile ? JSON.parse(setsFile.content).sets : [];
+if (JSON.stringify(seededSets.map((set) => set.members.length)) !== JSON.stringify(marks)) fail(`demo-content/ says publishing sets of ${JSON.stringify(marks)} posts, and the seed wrote sets of ${JSON.stringify(seededSets.map((set) => set.members.length))}`);
 for (const { path, content: contents } of files) {
   mkdirSync(dirname(join(source, path)), { recursive: true });
   writeFileSync(join(source, path), contents);
@@ -89,4 +101,5 @@ const sameNames = mastersAfter.filter((path) => mastersBefore.includes(path)).le
 rmSync(WORK, { recursive: true, force: true });
 const live = report.posts.filter((post) => post.state === 'live').length;
 console.log(`check:seed: ${files.length} source files seeded from demo-content/; the intake made ${live} posts live (${countsOf(report)})${ahead.length > 0 ? `, kept ${ahead.length} scheduled (${seededAhead.map(({ content: contents }) => dateOf(contents)).join(', ')})` : ''}${drafts.length > 0 ? ` and ${drafts.length} a draft (${drafts.join(', ')})` : ''} in ${seconds} s, with 0 refusals and 0 warnings`);
+if (marks.length > 0) console.log(`check:seed: the seed wrote ${marks.length} publishing set${marks.length === 1 ? '' : 's'} of ${marks.join(', ')} posts, as demo-content/ says ${marks.length === 1 ? 'it' : 'them'}`);
 console.log(`check:seed: all ${before.size - ahead.length - drafts.length} content files of live posts come back as demo-content/ holds them, but for the hashes in the masters' names; ${mastersAfter.length} masters, ${sameNames} under the same name; ${ahead.length > 0 ? `${ahead.join(', ')} waits for its moment` : 'no post waits'}${drafts.length > 0 ? `, ${drafts.join(', ')} stays a draft` : ''}, with ${theirMasters.size} master${theirMasters.size === 1 ? '' : 's'} of ${ahead.length + drafts.length === 1 ? 'its' : 'their'} own`);

@@ -209,20 +209,17 @@ If you pay per kilowatt-hour, the agreement runs for 8 to 12 years. At its end y
 
 ::::section
 
-![A long distribution centre seen from above, its roof covered with solar panels and lorries at its loading docks](image:case-norrvik)
-
 ::eyebrow[Charging at work]
 
-## Six roofs that give a logistics company 38% of its electricity
-
-Norrvik Logistics runs six distribution centres in Sweden around the clock. We put 9.4 MWp of solar on their roofs and 212 charge points in their yards without closing a single dock.
+## Fleets we charge
 
 :::list{type="actions"}
 
-- [Read the case study](/customers/norrvik-logistics/)
 - [All case studies](/customers/)
 
 :::
+
+::post-list{type="case-study" include="solutions:fleet-charging" presentation="cards"}
 
 ::::
 

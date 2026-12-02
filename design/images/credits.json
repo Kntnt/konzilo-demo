@@ -1273,5 +1273,14 @@
     "licence": "Made for this project; no rights of others",
     "made": "2026-11-12",
     "shows": "A plain round badge in the brand's green, light green in dark mode, that reads \"ISO 45001\" inside a double ring; no certification body's mark. Drawn by hand as SVG text and circles, from no other picture."
+  },
+  {
+    "id": "cover-sample-site-assessment-report",
+    "file": "cover-sample-site-assessment-report.png",
+    "source": "Own drawing",
+    "author": "An AI agent in the build phase, for this demo",
+    "licence": "Made for this project; no rights of others",
+    "made": "2026-12-02",
+    "shows": "The first page of the sample site assessment report, design/documents/sample-site-assessment-report.pdf: Ampfield's logo, the eyebrow \"Site assessment report · Sample\" and the heading \"A distribution warehouse in western Sweden\" on a deep green band, and under it the report's facts and a note that the site and its figures are an example. Printed from the report's source by scripts/print-document.mjs, as the cover an editor's upload makes of a document's first page."
   }
 ]

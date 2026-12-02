@@ -57,7 +57,7 @@ Every page that names a customer keeps to these facts.
 | Westerport Retail Parks | Eleven retail parks in the north of England | 6.8 MWp of rooftop solar and 340 charge points for visitors | Solar covers the parks' landlord supply in daytime | James Holroyd, Head of Sustainability |
 | Kessel Packaging | Packaging plant in Dordrecht | A 5 MWh battery for peak shaving | Grid fees cut by 22 %, and a larger grid connection avoided | Marieke de Wit, Plant Manager |
 
-Four have a case study: Norrvik Logistics, Brantevik Foods, Lindhagen Furniture and Westerport Retail Parks.
+Four have a case study: Norrvik Logistics, Brantevik Foods, Lindhagen Furniture and Westerport Retail Parks. Kessel Packaging's is dated 15 December 2027, and is published together with the news article that announces it.
 
 ## The brand
 
@@ -85,9 +85,9 @@ The last column says which pages the design phase drew as mockups. The built sit
 | `/industries/manufacturing/` | Manufacturing | page | as Logistics and warehousing |
 | `/industries/retail/` | Retail and commercial property | page | as Logistics and warehousing |
 | `/customers/` | Customers, the list of all case studies, reached from the industry pages and the case studies' trails; not in the menu | page with a post list | yes |
-| `/customers/{slug}/` | A case study, four of them | the site's own type `case-study` | yes, Norrvik Logistics |
+| `/customers/{slug}/` | A case study, five of them: Kessel Packaging's dated 15 December 2027 and so scheduled, in a publishing set with the article that announces it | the site's own type `case-study` | yes, Norrvik Logistics |
 | `/insights/` | Insights | page with a post list | yes |
-| `/insights/{slug}/` | An article, twenty-two of them: one dated 1 December 2027 and so scheduled, which the site leaves out until then, and one a draft, which only the live preview shows | article | yes, one, and at phone width |
+| `/insights/{slug}/` | An article, twenty-three of them: one dated 1 December 2027 and so scheduled, which the site leaves out until then; one dated 15 December 2027, in a publishing set with Kessel Packaging's case study; and one a draft, which only the live preview shows | article | yes, one, and at phone width |
 | `/insights/category/{slug}/` | A category | term page | yes, one |
 | `/insights/topic/{slug}/` | A topic | term page | as a category |
 | `/insights/author/{slug}/` | An author | term page | yes, one |
@@ -102,7 +102,9 @@ The last column says which pages the design phase drew as mockups. The built sit
 | `/accessibility/` | Accessibility statement | page | as Privacy policy |
 | `/search/` | Search results | the core's search page | yes |
 | any other | Page not found | the 404 page | yes |
-| `/go/site-assessment/` | Book a site assessment, with the form `assessment` | canvas, with no header and footer | yes |
+| `/go/site-assessment/` | Book a site assessment, with the form `assessment`; kept from search engines and the site's own search | canvas, with no header and footer | yes |
+
+Two addresses are no page: `/references/`, which the site no longer uses, leads to Customers by a redirect rule of the site's own (`content/redirects.json`); and `/documents/sample-site-assessment-report.pdf` is a sample site assessment report (`documents/`), which the landing page links to, and the draft article on what to have ready for a site assessment.
 
 Also designed: the header with its menu open, with its search box open, and come back over a scrolled page, and the footer revealed at the end of a page, at desktop and phone width.
 

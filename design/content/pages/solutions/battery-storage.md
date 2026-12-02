@@ -197,20 +197,17 @@ By then the cells hold about 70% of their first capacity. You can keep using the
 
 ::::section
 
-![Workers in hairnets and green coats sorting fruit along conveyor lines in a food packing hall](image:case-brantevik)
+::eyebrow[Batteries at work]
 
-::eyebrow[A battery at work]
-
-## Cold stores that cool ahead on solar power
-
-Brantevik Foods makes and freezes food at two sites in Skåne. A 4 MWh battery and 3.1 MWp of solar cut its peak demand by 27%, and its cold stores now keep the sun's power as cold.
+## Batteries we have built
 
 :::list{type="actions"}
 
-- [Read the case study](/customers/brantevik-foods/)
 - [All case studies](/customers/)
 
 :::
+
+::post-list{type="case-study" include="solutions:battery-storage" presentation="cards"}
 
 ::::
 

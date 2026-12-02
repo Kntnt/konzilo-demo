@@ -190,20 +190,17 @@ Pilot on its own runs month by month, with three months' notice. When you leave,
 
 ::::section
 
-![An electric car charging in a green parking bay marked for electric vehicles](image:case-westerport)
-
 ::eyebrow[Pilot at work]
 
-## Eleven retail parks that run on their own roofs by day
-
-Westerport Retail Parks owns eleven parks in the north of England. Their roofs now cover the landlord supply in daylight, and their car parks hold 340 charge points for visitors.
+## Sites that Pilot runs
 
 :::list{type="actions"}
 
-- [Read the case study](/customers/westerport-retail-parks/)
 - [All case studies](/customers/)
 
 :::
+
+::post-list{type="case-study" include="solutions:ampfield-pilot" presentation="cards"}
 
 ::::
 

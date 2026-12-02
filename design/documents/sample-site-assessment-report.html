@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Site assessment report: a sample</title>
+<meta name="author" content="Ampfield Energy">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  /* The source of sample-site-assessment-report.pdf, printed by scripts/print-document.mjs. Each sheet is one A4 page,
+     drawn alike on screen and on paper, so that the cover is the first sheet as the PDF shows it. The colours are the
+     design's: primary 800 and 100, secondary 300, gray 900, 600 and 200 (design/site.design.json). */
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: #dadada; color: #222222; font: 400 10pt/1.45 "Mona Sans", sans-serif; }
+  .sheet { position: relative; width: 210mm; height: 297mm; margin: 0 auto; padding: 22mm 20mm 24mm; background: #ffffff; overflow: hidden; page-break-after: always; break-after: page; }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+  @media screen { .sheet { margin-bottom: 8mm; } }
+  h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0; }
+  h1 { font-size: 30pt; font-weight: 300; font-stretch: 90%; line-height: 1.1; }
+  h2 { font-size: 15pt; margin: 0 0 3mm; color: #004538; }
+  h3 { font-size: 10.5pt; margin: 5mm 0 1.5mm; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  section + section { margin-top: 8mm; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; }
+  th, td { padding: 1.6mm 2mm; border-bottom: 0.3mm solid #dadada; text-align: left; vertical-align: top; }
+  thead th { border-bottom: 0.5mm solid #636363; font-weight: 600; }
+  tfoot td { border-top: 0.5mm solid #636363; border-bottom: 0; font-weight: 600; }
+  .num { text-align: right; white-space: nowrap; }
+  .muted { color: #636363; }
+  .source { font-size: 8pt; color: #636363; margin-top: -1mm; }
+
+  .running { position: absolute; left: 20mm; right: 20mm; top: 10mm; display: flex; justify-content: space-between; font-size: 8pt; color: #636363; }
+  .folio { position: absolute; left: 20mm; right: 20mm; bottom: 10mm; display: flex; justify-content: space-between; font-size: 8pt; color: #636363; border-top: 0.3mm solid #dadada; padding-top: 2mm; }
+
+  .cover { padding: 0; display: flex; flex-direction: column; }
+  .cover-band { background: #004538; color: #ffffff; padding: 20mm 20mm 18mm; flex: 0 0 auto; }
+  .cover-band img { height: 12mm; display: block; margin-bottom: 52mm; }
+  .cover-band .eyebrow { color: #f2a93b; font-size: 10pt; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4mm; }
+  .cover-band p.deck { font-size: 13pt; margin: 6mm 0 0; max-width: 140mm; color: #dcf6ee; }
+  .cover-body { padding: 14mm 20mm 0; flex: 1 1 auto; }
+  .facts { display: grid; grid-template-columns: 38mm 1fr; gap: 2.2mm 6mm; margin: 0 0 10mm; }
+  .facts dt { color: #636363; }
+  .facts dd { margin: 0; }
+  .notice { border-left: 1.2mm solid #f2a93b; padding: 3mm 0 3mm 5mm; background: #fff0dd; max-width: 150mm; }
+  .cover-foot { padding: 0 20mm 14mm; font-size: 8pt; color: #636363; }
+
+  .figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 4mm 0 6mm; }
+  .figure { background: #dcf6ee; padding: 4mm; border-radius: 1mm; }
+  .figure b { display: block; font-size: 19pt; font-weight: 300; font-stretch: 90%; color: #004538; line-height: 1.1; margin-bottom: 1.5mm; }
+  .figure span { font-size: 8.5pt; }
+  .bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2mm; align-items: end; height: 38mm; margin: 4mm 0 1mm; }
+  .bars div { background: #286f5f; border-radius: 0.6mm 0.6mm 0 0; }
+  .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2mm; font-size: 7.5pt; color: #636363; text-align: center; }
+  .steps { counter-reset: step; list-style: none; padding: 0; }
+  .steps li { counter-increment: step; position: relative; padding-left: 9mm; margin-bottom: 3mm; }
+  .steps li::before { content: counter(step); position: absolute; left: 0; top: -0.3mm; width: 6mm; height: 6mm; border-radius: 50%; background: #004538; color: #ffffff; font-size: 8pt; font-weight: 600; text-align: center; line-height: 6mm; }
+</style>
+</head>
+<body>
+
+<div class="sheet cover">
+  <div class="cover-band">
+    <img src="../logo/ampfield-logo-dark.svg" alt="Ampfield Energy">
+    <div class="eyebrow">Site assessment report · Sample</div>
+    <h1>A distribution warehouse in western Sweden</h1>
+    <p class="deck">Rooftop solar, a battery and depot charging: what fits the site, what it would produce and save, and what it costs bought outright and under a power purchase agreement.</p>
+  </div>
+  <div class="cover-body">
+    <dl class="facts">
+      <dt>Site</dt><dd>Warehouse and offices, 14,200 m² under one roof</dd>
+      <dt>Visit</dt><dd>16 September 2026, half a day</dd>
+      <dt>Report</dt><dd>30 September 2026</dd>
+      <dt>Prepared by</dt><dd>Ampfield Energy, Engineering and Delivery, Gothenburg</dd>
+      <dt>Valid until</dt><dd>29 December 2026, 90 days</dd>
+    </dl>
+    <p class="notice">This is a sample. The site, its owner and every figure here are an example of what an assessment gives, made for this purpose. Your own report is made from your own site, your meter data and the prices of the month it is written in.</p>
+  </div>
+  <div class="cover-foot">Ampfield Energy AB · Organisation number 559214-3871 · Fältverksgatan 6, 417 64 Gothenburg, Sweden · hello@ampfield.example<br>Ampfield Energy is a fictional company. This document demonstrates Konzilo.</div>
+</div>
+
+<div class="sheet">
+  <div class="running"><span>Site assessment report · Sample</span><span>Ampfield Energy</span></div>
+
+  <section>
+    <h2>1 Summary</h2>
+    <p>The warehouse can carry 1.1 MWp of solar on its roof, a battery of 0.5 MW and 1 MWh in the yard, and 24 charge points for the electric vans it plans to run from next year. Together they would cover 34% of the site's electricity and keep its peak within the present grid connection after the vans arrive.</p>
+    <div class="figures">
+      <div class="figure"><b>34%</b><span>of the site's electricity from its own roof</span></div>
+      <div class="figure"><b>€104,000</b><span>saved in the first year, at this autumn's prices</span></div>
+      <div class="figure"><b>8.9 years</b><span>to pay back the solar roof bought outright</span></div>
+    </div>
+    <p>We recommend all three systems, built in one project in the spring of 2027. The vans decide the order: without the battery, charging them in the evening would raise the site's peak above its connection on cold weekdays.</p>
+  </section>
+
+  <section>
+    <h2>2 The site</h2>
+    <h3>The roof</h3>
+    <p>A steel deck with a bitumen membrane, laid in 2017, at a pitch of 3°. The structural drawings give a reserve of 0.35 kN/m² across the whole roof. A ballasted east–west system weighs about 0.15 kN/m², so no strengthening is needed. Walkways, fire breaks and the rooflights leave 9,600 m² for panels.</p>
+    <h3>The connection</h3>
+    <p>A subscribed capacity of 1,000 kW, with room in the switchboard for a 1,250 A feeder. The network operator answered our capacity enquiry on 24 September: the site may export up to 600 kW without changes to the connection.</p>
+    <h3>The use</h3>
+    <p>2.38 GWh in the twelve months to August 2026, two shifts on weekdays from 06:00 to 22:00, with heating and the sprinkler pumps the largest loads outside them. The highest hourly peak was 780 kW, at 07:00 on a Monday in January.</p>
+    <h3>The vans</h3>
+    <p>24 electric vans from April 2027, each driving about 110 km a day and standing in the yard from 17:00 to 06:00. Charged as they arrive, they would add up to 480 kW at 17:00, when the warehouse still draws 600 kW in winter.</p>
+  </section>
+
+  <div class="folio"><span>Ampfield Energy is a fictional company. This document demonstrates Konzilo.</span><span>2</span></div>
+</div>
+
+<div class="sheet">
+  <div class="running"><span>Site assessment report · Sample</span><span>Ampfield Energy</span></div>
+
+  <section>
+    <h2>3 What fits</h2>
+    <table>
+      <thead><tr><th>System</th><th>Size</th><th class="num">Bought outright</th></tr></thead>
+      <tbody>
+        <tr><td>Rooftop solar, east–west at 10°, ballasted</td><td>1.1 MWp, about 2,500 panels</td><td class="num">€740,000</td></tr>
+        <tr><td>Battery, one container on a concrete pad</td><td>0.5 MW and 1 MWh</td><td class="num">€390,000</td></tr>
+        <tr><td>Depot charging, 22 kW each, with load control</td><td>24 charge points</td><td class="num">€150,000</td></tr>
+        <tr><td>Ampfield Pilot, commissioning and training</td><td>One site</td><td class="num">€30,000</td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="2">The whole project</td><td class="num">€1,310,000</td></tr></tfoot>
+    </table>
+    <p class="source">Prices of September 2026, before any grant, including the structural check, the grid application and project management.</p>
+  </section>
+
+  <section>
+    <h2>4 What the roof would produce</h2>
+    <p>950 MWh a year, of which 86% is used on site, because the warehouse runs through the day. The rest, mostly on summer weekends, goes to the grid.</p>
+    <div class="bars" aria-hidden="true">
+      <div style="height: 8%"></div><div style="height: 20%"></div><div style="height: 50%"></div><div style="height: 77%"></div><div style="height: 97%"></div><div style="height: 100%"></div><div style="height: 97%"></div><div style="height: 80%"></div><div style="height: 57%"></div><div style="height: 33%"></div><div style="height: 12%"></div><div style="height: 5%"></div>
+    </div>
+    <div class="months"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+    <p class="source" style="margin-top: 2mm">Production by month, from 12 MWh in January to 150 MWh in June, on ten years of the site's weather.</p>
+  </section>
+
+  <section>
+    <h2>5 What it would save</h2>
+    <table>
+      <thead><tr><th>In the first year</th><th class="num">Saved</th></tr></thead>
+      <tbody>
+        <tr><td>Electricity not bought, 817 MWh</td><td class="num">€78,000</td></tr>
+        <tr><td>Electricity sold, 133 MWh</td><td class="num">€5,000</td></tr>
+        <tr><td>Grid fees, the peak held at 780 kW with the vans charging</td><td class="num">€21,000</td></tr>
+      </tbody>
+      <tfoot><tr><td>Saved in the first year</td><td class="num">€104,000</td></tr></tfoot>
+    </table>
+    <p>Without the battery, the vans would raise the peak to about 1,080 kW, above the connection, and the next size of connection would cost about €160,000 and take the operator eighteen months.</p>
+  </section>
+
+  <div class="folio"><span>Ampfield Energy is a fictional company. This document demonstrates Konzilo.</span><span>3</span></div>
+</div>
+
+<div class="sheet">
+  <div class="running"><span>Site assessment report · Sample</span><span>Ampfield Energy</span></div>
+
+  <section>
+    <h2>6 Bought outright, or under a power purchase agreement</h2>
+    <table>
+      <thead><tr><th></th><th>Bought outright</th><th>Power purchase agreement</th></tr></thead>
+      <tbody>
+        <tr><td>Paid up front</td><td>€1,310,000</td><td>€570,000, for the battery, the chargers and Pilot</td></tr>
+        <tr><td>The roof's power</td><td>Yours, at no further cost</td><td>€0.068 per kWh, fixed for 15 years</td></tr>
+        <tr><td>Who owns, insures and maintains the solar system</td><td>You, with our service agreement at €9,500 a year</td><td>We do</td></tr>
+        <tr><td>Saved in the first year</td><td>€104,000</td><td>€40,000</td></tr>
+        <tr><td>After 15 years</td><td>The system is yours</td><td>You may buy the system at its value, renew, or have us take it away</td></tr>
+      </tbody>
+    </table>
+    <p>Both are sound for this site. Bought outright, the solar roof pays back in about nine years, and its power is free for the twenty or more after that. Under the agreement, the solar costs nothing up front and you never pay more for its power than the fixed price.</p>
+  </section>
+
+  <section>
+    <h2>7 What happens next</h2>
+    <ol class="steps">
+      <li><b>Going through the report.</b> An hour with the engineer who visited, on site or on a call, to answer what this report leaves open.</li>
+      <li><b>The offer.</b> Within a week of your answer: a fixed price for the systems you choose, the agreement to sign, and the dates.</li>
+      <li><b>The grid.</b> We apply to the network operator in your name for the solar and the battery. The answer takes six to ten weeks.</li>
+      <li><b>The build.</b> Ten weeks on site from the first crane to the handover, with the warehouse working throughout.</li>
+    </ol>
+    <p class="muted">Questions about this report: hello@ampfield.example, or +46 31 390 06 00.</p>
+  </section>
+
+  <div class="folio"><span>Ampfield Energy is a fictional company. This document demonstrates Konzilo.</span><span>4</span></div>
+</div>
+
+</body>
+</html>

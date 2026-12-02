@@ -221,20 +221,17 @@ You choose. Extend it at a lower price, since the system is paid for by then; bu
 
 ::::section
 
-![Stacks of planed timber and wooden workpieces on trestles in a large wood workshop](image:case-lindhagen)
+::eyebrow[Rooftop solar at work]
 
-::eyebrow[A rooftop system at work]
-
-## Almost a third of a factory's power, with nothing paid up front
-
-Lindhagen Furniture wanted solar on its factory in Värnamo and a new machining line in the same two years. A 15-year power purchase agreement let it have both.
+## Roofs we have put to work
 
 :::list{type="actions"}
 
-- [Read the case study](/customers/lindhagen-furniture/)
 - [All case studies](/customers/)
 
 :::
+
+::post-list{type="case-study" include="solutions:rooftop-solar" presentation="cards"}
 
 ::::
 

@@ -5,9 +5,10 @@ title: "Find out what your site can produce, store and charge"
 breadcrumb: "Book a site assessment"
 teaser: {"headline":"Book a free site assessment","text":"An engineer visits your site for half a day. Within two weeks you have a report with the systems that fit and what they cost."}
 description: "Book a free site assessment from Ampfield Energy: an engineer visits for half a day, and within two weeks you have a report on solar, storage and charging for your site."
+noindex: true
 ---
 
-::::hero{surface="raised"}
+::::hero{surface="brand"}
 
 ![Ampfield Energy](logo:ampfield-logo-dark)
 
@@ -23,13 +24,11 @@ An engineer spends half a day at your site. Within two weeks you have a report w
 
 ::small[Free, with no obligation to buy. In Sweden, Denmark, the Netherlands and the United Kingdom.]
 
-![Two people in hard hats on a flat roof by its guard rail, looking at a tablet together](image:site-assessment)
-
 ::::
 
 ::::section
 
-![A large flat roof with a grey membrane, ventilation units and other plant, before any panels are fitted](image:article-roof-survey)
+![Two people in hard hats on a flat roof by its guard rail, looking at a tablet together](image:site-assessment)
 
 ## What the engineer looks at
 
@@ -78,6 +77,8 @@ Within two weeks: the systems that fit your site, what each would produce and sa
 The engineer spends an hour going through the report with you, on site or on a call. What you do next is up to you.
 
 :::
+
+To see what the two weeks give, read [a sample report](/documents/sample-site-assessment-report.pdf) on a warehouse in western Sweden.
 
 ::::
 

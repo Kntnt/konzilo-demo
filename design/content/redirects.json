@@ -1,0 +1,9 @@
+{
+  "rules": [
+    {
+      "from": "/references/",
+      "to": "/customers/",
+      "status": 301
+    }
+  ]
+}

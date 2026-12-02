@@ -12,7 +12,7 @@ topics: ["solar","grid"]
 teaser: {"headline":"Before the engineer comes","text":"Twelve months of meter data, the roof's drawings and the connection agreement: what to gather before a site assessment, and who should be there."}
 ---
 
-When a report is late, it is rarely the visit that held it up. It is the week spent waiting for a meter export or a roof drawing that nobody could find. These are the five things our engineers ask for, in the order they need them.
+When a report is late, it is rarely the visit that held it up. It is the week spent waiting for a meter export or a roof drawing that nobody could find. These are the five things our engineers ask for, in the order they need them. What the two weeks give is in [a sample site assessment report](/documents/sample-site-assessment-report.pdf).
 
 ## Twelve months of meter data
 

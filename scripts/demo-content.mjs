@@ -104,7 +104,7 @@ const POST_FOLDERS = { pages: 'page', canvases: 'canvas', articles: 'article', '
 // show the customer as a value of its own.
 const EYEBROW_FROM = { 'case-study': 'customer' };
 // The files in design/content/ that are no post or term: what describes the content, and the search page's words.
-const NOT_POSTS = new Set(['README.md', 'editorial.md', 'site.json', 'system/search.md']);
+const NOT_POSTS = new Set(['README.md', 'editorial.md', 'site.json', 'system/search.md', 'redirects.json']);
 // The post an Admin chooses for addresses not found.
 const NOT_FOUND = 'system/not-found.md';
 
@@ -112,6 +112,7 @@ const DESIGN = join(ROOT, 'design');
 const SOURCE = join(DESIGN, 'content');
 const IMAGES = join(DESIGN, 'images');
 const LOGOS = join(DESIGN, 'logo');
+const DOCUMENTS = join(DESIGN, 'documents');
 const DEMO = join(ROOT, 'demo-content');
 const CONTENT = resolve(ROOT, process.env.KONZILO_CONTENT ?? 'content');
 const CACHE = join(ROOT, 'node_modules/.cache/konzilo-demo');
@@ -121,7 +122,7 @@ const MADE = join(CACHE, 'demo-content.json');
 // package-lock.json stands for the packages, the core and Konzilo Design, whose intake and directive checks run; the
 // core's own code is read too, which an install without saving, such as of a pack of an unreleased core, changes
 // while the lock stays as it was.
-const INPUTS = ['design/content', 'design/images', 'design/logo', 'design/site.design.json', 'site-description.json', 'scripts/demo-content.mjs', 'scripts/lib', 'package-lock.json', 'node_modules/@kntnt/konzilo/src'];
+const INPUTS = ['design/content', 'design/documents', 'design/images', 'design/logo', 'design/site.design.json', 'site-description.json', 'scripts/demo-content.mjs', 'scripts/lib', 'package-lock.json', 'node_modules/@kntnt/konzilo/src'];
 
 // One digest of everything demo-content/ is made from.
 function inputsDigest() {
@@ -248,7 +249,37 @@ async function makeSource(site, out) {
     posts.push({ path, type, fields, body, place, address, id: idOf(type.collection, place), notFound });
   }
 
-  // What a link may lead to: a post by its address, a term's page, and the site's own pages that are no post.
+  // The documents, each design/documents/<slug>.pdf with its facts beside it, <slug>.json, its title, its page count and
+  // its cover, as an editor's upload leaves one in the source, as Compose's seed makes one of demo content (the core's
+  // content-format.md, Source files): its original, documents/<slug>-<ten hex digits of its SHA-256>.pdf, and its entry
+  // in the document library, document-library/<ID>.json, the ID made from its slug as the seed makes it. A link to its
+  // address, /documents/<slug>.pdf, names it by that ID. The source it is printed from, <slug>.html, stays out.
+  const documentAt = new Map();
+  for (const name of existsSync(DOCUMENTS) ? filesIn(DOCUMENTS) : []) {
+    if (name.endsWith('.html')) continue;
+    const slug = /^([a-z0-9-]+)\.(pdf|json)$/.exec(name)?.[1] ?? stop(`design/documents/${name} is no document, <slug>.pdf with <slug>.json beside it`);
+    if (name.endsWith('.json')) {
+      if (!existsSync(join(DOCUMENTS, `${slug}.pdf`))) stop(`design/documents/${name} has no ${slug}.pdf beside it`);
+      continue;
+    }
+    if (!existsSync(join(DOCUMENTS, `${slug}.json`))) stop(`design/documents/${name} has no facts, ${slug}.json, beside it`);
+    const { title, pages, cover, ...rest } = JSON.parse(readFileSync(join(DOCUMENTS, `${slug}.json`), 'utf8'));
+    if (Object.keys(rest).length > 0) stop(`design/documents/${slug}.json: holds a title, a page count and a cover, not ${Object.keys(rest).join(', ')}`);
+    const bytes = readFileSync(join(DOCUMENTS, name));
+    const original = `documents/${slug}-${createHash('sha256').update(bytes).digest('hex').slice(0, 10)}.pdf`;
+    const id = idOf('document-library', slug);
+    mkdirSync(join(out, 'documents'), { recursive: true });
+    writeFileSync(join(out, original), bytes);
+    names.set(original, `design/documents/${name}`);
+    const entry = { title, slug, file: `/${original}`, pages, ...(cover ? { cover: { src: picture(cover.src, `design/documents/${slug}.json`), alt: cover.alt ?? '' } } : {}) };
+    mkdirSync(join(out, 'document-library'), { recursive: true });
+    writeFileSync(join(out, `document-library/${id}.json`), jsonFile(entry));
+    names.set(`document-library/${id}.json`, `design/documents/${slug}.json`);
+    documentAt.set(`/documents/${slug}.pdf`, id);
+  }
+
+  // What a link may lead to: a post by its address, a term's page, a document, and the site's own pages that are no
+  // post.
   const postAt = new Map(posts.filter((post) => post.address).map((post) => [post.address, post]));
   const termAt = new Map();
   for (const taxonomy of Object.values(site.taxonomies)) {
@@ -266,6 +297,7 @@ async function makeSource(site, out) {
     }
     const [address, fragment] = href.split('#');
     if (!address.startsWith('/')) stop(`${where}: links to ${href}, which is no address on the site, http, https, mailto or tel`);
+    if (documentAt.has(address)) return fragment === undefined ? `konzilo:${documentAt.get(address)}` : stop(`${where}: links to ${href}, and a link to a document takes no fragment`);
     const fragmentPart = fragment === undefined ? '' : `#${fragment}`;
     const post = postAt.get(address);
     if (post) return `konzilo:${post.id}${fragmentPart}`;
@@ -316,8 +348,26 @@ async function makeSource(site, out) {
         if (value !== date) left.modified.push(path);
         continue;
       }
+      // The search and sharing fields, by the content file's own keys in its `seo` (the core's content-format.md):
+      // `description` and `noindex` in the source's group `search`, `socialImage`, with its alt text and focal point,
+      // in its group `sharing`.
       if (key === 'description' && fieldsOf.has('seo')) {
-        written.search = { description: value };
+        written.search = { ...written.search, description: value };
+        continue;
+      }
+      if (key === 'noindex' && fieldsOf.has('seo')) {
+        if (value !== true) stop(`${path}: noindex is true where it is set`);
+        written.search = { ...written.search, noindex: true };
+        continue;
+      }
+      if (key === 'socialImage' && fieldsOf.has('seo')) {
+        written.sharing = { image: { ...value, src: picture(value.src, path) } };
+        continue;
+      }
+      // The posts it is set to be published with, by their files in design/content/, which the source keeps in
+      // publishing-sets.json and never in a post's file (the core's content-format.md, Publishing sets).
+      if (key === 'publishedWith') {
+        post.publishedWith = Array.isArray(value) ? value : stop(`${path}: publishedWith is a list of the files of the posts it is published with`);
         continue;
       }
       const field = fieldsOf.get(key) ?? stop(`${path}: ${key} is no field of a ${type.name}`);
@@ -331,6 +381,17 @@ async function makeSource(site, out) {
     if (eyebrowFrom && written.eyebrow === undefined && written[eyebrowFrom] !== undefined) written.eyebrow = written[eyebrowFrom];
     write(`${type.collection}/${post.id}.md`, postFile(written, bodyOf(post)), path);
   }
+
+  // The publishing sets, as an Editor's save of a post's form leaves them: each post that names others, with them, by
+  // their IDs. Only a post not yet published can be a member, a scheduled post or a draft.
+  const sets = [];
+  for (const post of posts.filter((one) => one.publishedWith)) {
+    const members = [post, ...post.publishedWith.map((other) => posts.find((one) => one.path === other) ?? stop(`${post.path}: publishedWith names ${other}, which is no post of design/content/`))];
+    const published = members.filter((one) => !one.scheduled && !one.draft);
+    if (published.length > 0) stop(`${post.path}: a publishing set holds posts not yet published alone, and ${published.map((one) => one.path).join(', ')} is published`);
+    sets.push({ members: members.map((one) => ({ post: one.id })) });
+  }
+  if (sets.length > 0) write('publishing-sets.json', jsonFile({ sets }), posts.filter((one) => one.publishedWith).map((one) => one.path).join(', '));
 
   for (const taxonomy of Object.values(site.taxonomies)) {
     for (const [slug, { name, description, parent, id, path }] of terms.get(taxonomy.name)) {
@@ -410,13 +471,27 @@ async function makeSource(site, out) {
   };
   write('settings.json', jsonFile(settings), 'site.json');
 
+  // The site's own redirect rules, design/content/redirects.json, as the Redirects page saves them: a rule whose target
+  // is a post's address leads to the post by its ID, which the intake writes into the post's file as an address of its
+  // own; any other keeps its target.
+  if (existsSync(join(SOURCE, 'redirects.json'))) {
+    const { rules, ...rest } = JSON.parse(read('redirects.json'));
+    if (Object.keys(rest).length > 0 || !Array.isArray(rules)) stop(`redirects.json: holds rules alone, not ${Object.keys(rest).join(', ')}`);
+    const saved = rules.map(({ from, to, status, ...other }, at) => {
+      if (Object.keys(other).length > 0) stop(`redirects.json: rule ${at + 1} holds ${Object.keys(other).join(', ')}`);
+      const post = typeof to === 'string' ? postAt.get(to) : undefined;
+      return post ? { from, post: post.id, status } : { from, ...(to === undefined ? {} : { to }), status };
+    });
+    write('redirects.json', jsonFile({ rules: saved }), 'redirects.json');
+  }
+
   for (const [name, file] of originals) {
     mkdirSync(join(out, 'media'), { recursive: true });
     cpSync(file, join(out, 'media', name));
   }
 
   const addresses = new Map(posts.filter((post) => !post.notFound).map((post) => [`${post.type.collection}/${post.id}.md`, { path: post.path, address: post.address }]));
-  return { left, posts, scheduled: posts.filter((post) => post.scheduled), drafts: posts.filter((post) => post.draft), originals: originals.size, addresses, names };
+  return { left, posts, scheduled: posts.filter((post) => post.scheduled), drafts: posts.filter((post) => post.draft), sets: posts.filter((post) => post.publishedWith), originals: originals.size, addresses, names };
 }
 
 // Whether content/ is a copy of the demo content, as a build fills it: every file of it as demo-content/ holds it, and
@@ -527,6 +602,17 @@ async function main() {
         if (!existsSync(join(content, 'media', name))) cpSync(join(drafted, 'media', name), join(content, 'media', name));
       }
     }
+  }
+  // The publishing sets, as demo content says them: each post that names others lists them under `publishedWith`, by
+  // their files in the demo content, at the end of its frontmatter, a key no other content file holds, from which
+  // Compose's seed writes the sets, and which a build without it leaves out (the core's content-format.md, Source
+  // files).
+  for (const post of made.sets) {
+    const file = `${post.type.collection}/${post.place}.md`;
+    const others = post.publishedWith.map((path) => made.posts.find((one) => one.path === path)).map((one) => `${one.type.collection}/${one.place}.md`);
+    const text = existsSync(join(content, file)) ? readFileSync(join(content, file), 'utf8') : stop(`${post.path}: the demo content has no ${file} to say its publishing set in`);
+    const match = /^---\n([\s\S]*?)\n---\n/.exec(text) ?? stop(`${file}: has no frontmatter`);
+    writeFileSync(join(content, file), `---\n${match[1]}\npublishedWith: ${JSON.stringify(others)}\n---\n${text.slice(match[0].length)}`);
   }
   if (problems.length > 0) stop(`the intake did not take the demo content as it is (its folders are kept in ${WORK}):\n  ${problems.join('\n  ')}`);
 

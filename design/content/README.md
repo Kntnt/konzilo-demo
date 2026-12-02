@@ -12,6 +12,7 @@ The text of every page of the demo site, in Konzilo's Markdown with Konzilo Desi
 | `system/not-found.md` | The 404 page, as the post an Admin chooses for it | the pages' agent |
 | `system/search.md` | The search page's words, by the core's keys, and an example query with what it should find | the pages' agent |
 | `articles/`, `case-studies/`, `jobs/`, `authors/`, `categories/`, `topics/`, `solutions/`, `editorial.md` | The articles, case studies, vacancies and their terms | the posts' agent |
+| `redirects.json` | The site's own redirect rules, as the core's `redirects.json` holds them, each `from`, `to` and `status`; a rule to a post's address leads to the post | the build |
 
 ## A file's form
 
@@ -23,6 +24,9 @@ Front matter, then the body.
 - `breadcrumb`: the page's name in breadcrumbs, menus and the hero's eyebrow, where the title is a statement.
 - `teaser`: `headline` and `text`, as a JSON object on one line, as the exact form writes it.
 - `description`: the meta description, which the exact form writes as `seo.description`.
+- `noindex`: `true` to keep the post from search engines and the site's own search, `seo.noindex`.
+- `socialImage`: the picture a shared link shows, where it is not the post's own, `{"src":"image:<id>","alt":"…","focalPoint":{"x":…,"y":…}}`, which the exact form writes as `seo.socialImage` with its alt text and focal point.
+- `publishedWith`: the files of the posts, here, that a scheduled post or a draft is published together with, a publishing set, as a JSON list: `["case-studies/kessel-packaging.md"]`.
 
 `date` and `modified` are left to the build. The 404 page has a title alone, as `not-found.md` does.
 
@@ -35,6 +39,8 @@ Front matter, then the body.
 | `pilot-controller` | An open electrical cabinet with energy meters, a small industrial computer and network cabling on DIN rails; no readable brand | Ampfield Pilot, the section beside "What you get" |
 | `icon-solar`, `icon-battery`, `icon-charging`, `icon-pilot` | One-colour line symbols, SVG on a square `viewBox`: a solar panel, a battery, a charging plug, a line chart | Solutions, Logistics, Manufacturing and Retail, each as the cards' symbols, `symbol="item"` |
 | `badge-iso-9001`, `badge-iso-14001`, `badge-iso-45001` | Plain round badges of Ampfield's own making that read "ISO 9001 certified" and so on; no certification body's mark | About us, the badges of "What we hold to" |
+
+**Documents** are PDFs in `../documents/`, each `<slug>.pdf` with its title, page count and cover in `<slug>.json` beside it, and the source it is printed from by `scripts/print-document.mjs`, `<slug>.html`; a link to `/documents/<slug>.pdf` names it.
 
 **Links** are the addresses in `../README.md`. Anchors are a section's `anchor` or a heading's `<a id>`. Links into the other agent's posts: the author pages `/insights/author/priya-raman/`, `/insights/author/elias-forsberg/`, `/insights/author/hannah-whitcombe/` and `/insights/author/lena-bergqvist/` (Team), the category pages `/insights/category/guides/`, `/insights/category/market-and-policy/` and `/insights/category/company-news/` (menu, Insights), the case studies `/customers/norrvik-logistics/`, `/customers/brantevik-foods/`, `/customers/lindhagen-furniture/` and `/customers/westerport-retail-parks/` (the Customers page, the list on the industry page it belongs to, and the solution it belongs to), and the feed `/insights/feed/` (footer).
 

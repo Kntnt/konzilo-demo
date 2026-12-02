@@ -87,7 +87,7 @@ Structured data types: none of the core's fits a vacancy (see Wishes). Body elem
 | 2026-05-26 | Kessel Packaging's battery after its first year | article | Lena Bergqvist | Company news | financing, storage |
 | 2026-06-02 | When the power price goes below zero | article | Elias Forsberg | Market and policy | grid, solar |
 | 2026-06-16 | On-site solar in your sustainability report | article | Lena Bergqvist | Market and policy | reporting, solar |
-| 2026-07-14 | Who carries what in a power purchase agreement | article | Elias Forsberg | Guides | financing, solar |
+| 2026-07-14 | Who carries what in a power purchase agreement | article | Elias Forsberg, Lena Bergqvist | Guides | financing, solar |
 | 2026-07-28 | Selling a building with solar on the roof | article | Hannah Whitcombe | Guides | financing, solar |
 | 2026-08-18 | What fire safety a battery needs | article | Priya Raman | Guides | storage |
 | 2026-08-25 | Norrvik Logistics | case study | | | charging, reporting, solar |
@@ -97,14 +97,16 @@ Structured data types: none of the core's fits a vacancy (see Wishes). Body elem
 | 2026-10-20 | Westerport Retail Parks | case study | | | charging, reporting, solar |
 | 2026-10-21 | Field Service Technician, Leeds, closes 2027-11-30 | job | | | |
 | 2026-10-28 | Ampfield Pilot now steers the loads that can wait | article | Elias Forsberg | Company news | grid, storage |
-| 2026-11-02 | Electrical Design Engineer, Gothenburg, closes 2027-12-06 | job | | | |
+| 2026-11-02 | Electrical Design Engineer, Gothenburg, closes 2027-12-06; at 23:30 UTC, so the site shows 3 November | job | | | |
 | 2026-11-04 | Does solar pay in a northern winter? | article | Lena Bergqvist | Market and policy | financing, solar |
 | 2026-11-09 | Project Manager, Rotterdam, closes 2027-12-13 | job | | | |
 | 2026-11-10 | Fast chargers are outgrowing their connections | article | Hannah Whitcombe | Market and policy | charging, storage |
 | 2027-12-01 | Grid capacity is now the scarce resource (scheduled) | article | Lena Bergqvist | Market and policy | grid, storage |
+| 2027-12-15 | Kessel Packaging (scheduled, published with the next) | case study | | | grid, storage |
+| 2027-12-15 | Kessel Packaging joins our case studies (scheduled, published with the case study) | article | Lena Bergqvist | Company news | grid, storage |
 | none | What to have ready for a site assessment (a draft) | article | Priya Raman | Guides | grid, solar |
 
-Twenty of the twenty-two articles are published by 12 November, the newest three on 10 November, 4 November and 28 October. Among those twenty, each author has five; Guides has nine, Market and policy six and Company news five; Solar is on ten, Charging on seven, Financing on six, and Grid, Reporting and Storage on five each. Every pair of choices across the filters, an author with a category, an author with a topic, or a category with a topic, finds at least one published article. The scheduled article adds a sixth to Lena Bergqvist and to Grid and Storage, and a seventh to Market and policy. The draft, by Priya Raman in Guides, on Solar and Grid, counts in none of these, since it is published nowhere but in the live preview.
+Twenty of the twenty-three articles are published by 12 November, the newest three on 10 November, 4 November and 28 October. Among those twenty, each author has five, and Lena Bergqvist a sixth as the second author of the guide to power purchase agreements; Guides has nine, Market and policy six and Company news five; Solar is on ten, Charging on seven, Financing on six, and Grid, Reporting and Storage on five each. Every pair of choices across the filters, an author with a category, an author with a topic, or a category with a topic, finds at least one published article. The scheduled article adds a seventh to Lena Bergqvist, a sixth to Grid and Storage, and a seventh to Market and policy; the news article published with Kessel Packaging's case study on 15 December 2027 adds one more to each of Lena Bergqvist, Company news, Grid and Storage. The draft, by Priya Raman in Guides, on Solar and Grid, counts in none of these, since it is published nowhere but in the live preview.
 
 ## Facts added to `design/README.md`
 
