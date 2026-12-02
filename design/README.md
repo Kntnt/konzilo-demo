@@ -121,7 +121,7 @@ Customers is no section of its own: each industry page lists the case studies of
 
 ### The footer
 
-Konzilo Design's own arrangement and sample content, with Ampfield's words: the brand, the social links, one sentence about the company, the top level of the menu, the address, the legal pages, and the consent links. Beside the address stand three lines: "Registered office: Gothenburg", "Ampfield Energy is a fictional company." and "This site demonstrates Konzilo.", the word Konzilo a link to Konzilo's site, `https://www.konzilo.com/`. On a wide screen they end at the column's end, flush with the consent links under them. The registration and VAT numbers are not shown.
+Konzilo Design's own arrangement and sample content, with Ampfield's words: the brand, the social links, one sentence about the company, the top level of the menu, the publisher's details, the legal pages, and the consent links. The publisher's details are written as Konzilo Design's `wire` writes them, from the publisher of the core's settings: the name, the organisation number, the postal address, the e-mail address, the VAT number and the trade register. Beside them stand three lines: "Registered office: Gothenburg", "Ampfield Energy is a fictional company." and "This site demonstrates Konzilo.", the word Konzilo a link to Konzilo's site, `https://www.konzilo.com/`. On a wide screen they end at the column's end, flush with the consent links under them.
 
 The footer lies still at the window's bottom edge, under the page, which scrolls off it and casts its shadow on it; scrolled to the end, it stands where a footer at the page's end would.
 

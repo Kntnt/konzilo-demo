@@ -50,7 +50,8 @@ export function frameProps({ design, settings, menus, legal, current, base, home
       b2: { links: menu.filter((entry) => entry.href).map(({ label, href, current: here }) => ({ label, href, ...(here ? { current: true } : {}) })) },
     },
     lower: {
-      a1: { content: lines(settings.footerAddress ?? '') },
+      // A1 is the publisher's details, from the publisher of the core's search and sharing settings, in the
+      // footer's slot lower-a1 (src/layouts/Site.astro).
       b1: { content: lines(settings.footerNote ?? '') },
       a2: { links: legal.map(({ title, url }) => ({ label: title, href: based(url) })) },
       // B2 is the core's consent controls, in the footer's slot lower-b2.

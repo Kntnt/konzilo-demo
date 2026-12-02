@@ -49,9 +49,9 @@ export const LEFT_OUT = {
 //  - `slogan`: the design file's `project.slogan` holds it, and Konzilo Design's header reads it from there.
 //  - `header.search.label`: the search texts' `label` (design/content/system/search.md, read by astro.config.mjs),
 //    which the core's search box and the header's both take; this script holds the two to the same words.
-//  - `footer.upper.a1`, `footer.upper.b2` and `footer.lower.b2` describe cells the frame fills from the design,
-//    the main menu and the core's consent controls.
-const FRAME_ONLY = ['slogan', 'header.search.label', 'footer.upper.a1', 'footer.upper.b2', 'footer.lower.b2'];
+//  - `footer.upper.a1`, `footer.upper.b2`, `footer.lower.a1` and `footer.lower.b2` describe cells the frame fills
+//    from the design, the main menu, the publisher above and the core's consent controls.
+const FRAME_ONLY = ['slogan', 'header.search.label', 'footer.upper.a1', 'footer.upper.b2', 'footer.lower.a1', 'footer.lower.b2'];
 
 // The legal pages the core's settings choose, by their addresses; the footer's legal links must be these.
 const LEGAL_PAGES = { privacyPolicy: '/privacy-policy/', cookiePolicy: '/cookie-policy/', accessibilityStatement: '/accessibility/' };
@@ -343,7 +343,7 @@ async function makeSource(site, out) {
   const given = JSON.parse(read('site.json'));
   const known = ['title', 'description', 'publisher', 'header', 'menu', 'footer', 'forms', 'cookieDeclaration', 'templates', ...FRAME_ONLY.filter((one) => !one.includes('.'))];
   const unknown = Object.keys(given).filter((key) => !known.includes(key));
-  const carried = new Set(['cookieDeclaration.note', 'header.cta', 'header.menuWord', 'header.search', 'header.search.word', 'header.search.links', 'footer.upper.b1', 'footer.upper.a2', 'footer.lower.a1', 'footer.lower.b1', 'footer.lower.a2']);
+  const carried = new Set(['cookieDeclaration.note', 'header.cta', 'header.menuWord', 'header.search', 'header.search.word', 'header.search.links', 'footer.upper.b1', 'footer.upper.a2', 'footer.lower.b1', 'footer.lower.a2']);
   for (const [at, part] of Object.entries({ header: given.header, 'header.search': given.header.search ?? {}, 'footer.upper': given.footer.upper, 'footer.lower': given.footer.lower, cookieDeclaration: given.cookieDeclaration ?? {} })) {
     unknown.push(...Object.keys(part).map((key) => `${at}.${key}`).filter((key) => !carried.has(key) && !FRAME_ONLY.includes(key)));
   }
@@ -397,7 +397,6 @@ async function makeSource(site, out) {
     headerMenuWord: given.header.menuWord,
     headerSearchWord: given.header.search?.word,
     footerAbout: given.footer.upper.a2.text,
-    footerAddress: given.footer.lower.a1.text,
     footerNote: given.footer.lower.b1.text,
     // The words after the cookie policy's declaration, where site.json gives them (design/content/README.md asks for them).
     cookieDeclarationNote: given.cookieDeclaration?.note,

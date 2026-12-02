@@ -7,7 +7,7 @@
     "name": "Ampfield Energy AB",
     "organisationNumber": "559214-3871",
     "vatNumber": "SE559214387101",
-    "tradeRegister": "Bolagsverket's trade register",
+    "tradeRegister": "Bolagsverket",
     "street": "Fältverksgatan 6",
     "postalCode": "417 64",
     "locality": "Gothenburg",
@@ -153,7 +153,7 @@
     },
     "lower": {
       "a1": {
-        "text": "Ampfield Energy AB\nFältverksgatan 6, 417 64 Gothenburg, Sweden\n+46 31 390 06 00 · hello@ampfield.example"
+        "publisher": "The publisher's details, from the publisher above, as Konzilo Design's wire writes them: the name, the organisation number, the postal address, the e-mail address, the VAT number and the trade register."
       },
       "b1": {
         "text": "Registered office: Gothenburg\nAmpfield Energy is a fictional company.\nThis site demonstrates [Konzilo](https://www.konzilo.com/)."

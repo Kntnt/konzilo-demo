@@ -3,8 +3,11 @@
 // layout, with what the core writes on every page placed in them: its head (Head), its consent banner, first in the
 // body, and its consent controls, in the footer's lower B2. The header holds the logo and slogan, the search, the menu
 // button with the megamenu, and the call to action; the footer the brand, the social links, the words about the
-// company, the menu's top level, the address, the note, the legal pages and the consent controls. Their props come
-// from src/lib/frame.js. A canvas, the core's blank page, has neither header nor footer.
+// company, the menu's top level, the publisher's details, the note, the legal pages and the consent controls. Their
+// props come from src/lib/frame.js. The publisher's details stand in the lower A1, written as Konzilo Design's `wire`
+// writes them: those Sweden's e-handelslagen asks a site that offers services to give, from the publisher of the
+// core's search and sharing settings, labelled with the core's frame texts in the page's language. A canvas, the
+// core's blank page, has neither header nor footer.
 //
 // Page holds the page's one <main>, so a template writes none.
 import design from '../../design/site.design.json';
@@ -13,7 +16,7 @@ import { publicSite } from '@kntnt/konzilo/astro';
 import ConsentBanner from '@kntnt/konzilo/astro/ConsentBanner.astro';
 import ConsentControls from '@kntnt/konzilo/astro/ConsentControls.astro';
 import Head from '@kntnt/konzilo/astro/Head.astro';
-import { builtInType, legalPages } from '@kntnt/konzilo/astro/helpers';
+import { builtInType, legalPages, oneLine, postalAddress as postalAddressOf } from '@kntnt/konzilo/astro/helpers';
 import { pageTexts, startPage } from '@kntnt/konzilo/astro/languages';
 import { siteMenu, siteSettings } from '@kntnt/konzilo/astro/site-settings';
 import Footer from '@kntnt/konzilo-design/components/Footer.astro';
@@ -40,6 +43,11 @@ const frame = frameProps({
   home: startPage(),
   search: { address: description.search.address, label: pageTexts(Astro.url).search.label },
 });
+// The publisher's details, each line, where the publisher has a name.
+const words = pageTexts(Astro.url).frame;
+const publisher = settings.search?.publisher ?? {};
+const postalAddress = postalAddressOf(publisher);
+const supervisoryAuthority = oneLine(publisher.supervisoryAuthority);
 ---
 <html lang={publicSite(Astro.url).languageTag}>
   <head>
@@ -54,6 +62,17 @@ const frame = frameProps({
       <slot />
       {framed && (
         <Footer {...frame.footer} slot="footer">
+          {publisher.name && (
+            <address slot="lower-a1" class="kn-footer-muted">
+              {publisher.name}
+              {publisher.organisationNumber && <><br />{words.organisationNumber} {publisher.organisationNumber}</>}
+              {postalAddress && <><br />{postalAddress}</>}
+              {publisher.email && <><br /><a href={`mailto:${publisher.email}`}>{publisher.email}</a></>}
+              {publisher.vatNumber && <><br />{words.vatNumber} {publisher.vatNumber}</>}
+              {publisher.tradeRegister && <><br />{words.tradeRegister} {publisher.tradeRegister}</>}
+              {supervisoryAuthority && <><br />{words.supervisoryAuthority} {supervisoryAuthority}</>}
+            </address>
+          )}
           <ConsentControls slot="lower-b2" links={false} />
         </Footer>
       )}
