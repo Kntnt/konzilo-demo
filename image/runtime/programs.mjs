@@ -79,8 +79,41 @@ const answers = (url, ok = (answer) => answer.ok) => async () => {
   }
 };
 
+// That search answers as a visitor's search page asks it, through the web server on the site's host: `url`
+// answers 200 with a list of results that is not empty, within `timeoutMs`. `lastAnswer()` says what it got
+// last when it did not, short enough for the terminal.
+export function searchCheck(url, { timeoutMs = 2000 } = {}) {
+  let last = null;
+  return {
+    async ready() {
+      try {
+        const answer = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(timeoutMs) });
+        const text = await answer.text();
+        if (!answer.ok) {
+          last = `status ${answer.status}: ${text.replace(/\s+/g, ' ').trim().slice(0, 60)}`;
+          return false;
+        }
+        let hits = null;
+        try {
+          hits = JSON.parse(text).hits;
+        } catch {
+          // not JSON: no results
+        }
+        if (Array.isArray(hits) && hits.length > 0) return true;
+        last = `status ${answer.status} with no results`;
+        return false;
+      } catch (error) {
+        last = `no answer: ${error.cause?.code ?? error.message}`;
+        return false;
+      }
+    },
+    lastAnswer: () => last,
+  };
+}
+
 // Each program: who it is to a visitor reading the terminal, its command, its own environment, and what says
-// that it answers. A program with `background` is not waited for before the site is ready.
+// that it answers. A program with `background` is not waited for before the site is ready. One without a command
+// is a check, which nothing starts.
 export const PROGRAMS = {
   forgejo: {
     label: 'Forgejo',
@@ -143,15 +176,23 @@ export const PROGRAMS = {
     ready: async () => existsSync(BUILT),
     background: true,
   },
+  // The site's own search, through the web server on the site's host, finding something for the search page's
+  // example: Typesense's health alone says nothing of the site's index or the web server's route to it.
+  search: {
+    label: 'search',
+    ...searchCheck(`${origin(PORTS.site)}/_konzilo/search?q=battery`),
+  },
 };
 
 // The order of a start: Forgejo, search, the web server and the visitors' service at once; and, once they
 // answer, what reaches Forgejo and search: the editors' service, the preview, the purge and the builder; and then
-// the accounts, which only the editors' service asks. The site is ready when all but the builder answer; the
-// release the image holds is served while the builder's first build after the start runs on.
+// the accounts, which only the editors' service asks. With the second stage, once the web server and Typesense
+// answer, a search through the web server is asked too. The site is ready when all but the builder answer, that
+// search among them; the release the image holds is served while the builder's first build after the start runs
+// on.
 export const START = [
   ['forgejo', 'typesense', 'web', 'visitors'],
-  ['editors', 'preview', 'purge', 'builder'],
+  ['editors', 'preview', 'purge', 'builder', 'search'],
   ['accounts'],
 ];
 

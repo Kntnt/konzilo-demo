@@ -159,6 +159,45 @@ describe('supervise', () => {
     assert.deepEqual(control.said.slice(1, 3), ['The last lines it wrote:', '  waiting']);
   });
 
+  test('asks a check, which has no command, once the stage before answers, and is ready only once it answers too, its limit counted from then', async () => {
+    const t0 = Date.now();
+    let askedAt = null;
+    const control = await run({
+      programs: {
+        slow: program('the slow one', '', { ready: async () => Date.now() - t0 > 300 }),
+        found: {
+          label: 'search',
+          ready: async () => {
+            askedAt ??= Date.now();
+            return Date.now() - t0 > 600;
+          },
+        },
+      },
+      order: [['slow'], ['found']],
+      readyWithinMs: 450,
+      then: async ({ signals }) => signals.emit('SIGINT'),
+    });
+    assert.equal(control.status, 0);
+    assert.ok(control.ready, 'ready once the check answered, more than the limit after the start');
+    assert.ok(askedAt - t0 >= 300, 'the check was first asked once the stage before answered');
+    assert.match(readFileSync(join(control.logs, 'supervisor.log'), 'utf8'), /found answers/);
+    assert.doesNotMatch(readFileSync(join(control.logs, 'supervisor.log'), 'utf8'), /found started/);
+  });
+
+  test('says which check did not answer in time, with its last answer, prints no ready line, and ends with status 1', async () => {
+    const control = await run({
+      programs: {
+        front: program('the front', ''),
+        found: { label: 'search', ready: async () => false, lastAnswer: () => 'status 503: Not Ready or Lagging' },
+      },
+      order: [['front'], ['found']],
+      readyWithinMs: 300,
+    });
+    assert.equal(control.status, 1);
+    assert.equal(control.ready, false);
+    assert.deepEqual(control.said, ['Search did not answer within 0 seconds.', 'Its last answer: status 503: Not Ready or Lagging', 'Stopping everything ...']);
+  });
+
   test('is ready without waiting for a program in the background, and still stops when it fails later', async () => {
     const control = await run({
       programs: {

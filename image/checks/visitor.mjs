@@ -9,7 +9,9 @@
 //   npm run image:check -- --limits              also run it within --memory 2g --cpus 2
 //
 // What it does: the build, with its time and the image's sizes; the notices' own check in the image; a start,
-// timed to the printed addresses, whose lines it holds to plain ASCII with the version and the day; the Admin
+// timed to the printed addresses, whose lines it holds to plain ASCII with the version and the day; a search for
+// "battery" on the public site, again and again from the ready line until the builder's first build after the
+// start is done, each finding results; the Admin
 // signed in to the editor, and the same person again within the same half minute, which Forgejo refuses until the
 // button has waited for the next code, and a save of the Admin's live on the public site with its release's policy; the Editor signed in,
 // the live preview opened in a tab of its own, and a save, timed until it is live on the public site; a post
@@ -29,7 +31,7 @@
 import { parseArgs } from 'node:util';
 
 import { buildImage, DEFAULT_TAG } from '../build.mjs';
-import { addColleague, docker, draftPosts, firstBuildDone, hostsAndService, installedNothing, memory, openBrowser, origin, pause, person, previewTab, quietly, reviewerWrites, codeOf, save, say, scheduledPosts, shareDraft, signInToEditor, startImage, throughForgejo } from './lib.mjs';
+import { addColleague, docker, draftPosts, hostsAndService, installedNothing, memory, openBrowser, origin, pause, person, previewTab, quietly, reviewerWrites, codeOf, save, say, scheduledPosts, searchesUntilFirstBuild, shareDraft, signInToEditor, startImage, throughForgejo } from './lib.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -97,10 +99,11 @@ async function visiting(run, { label, full }) {
   say(`${label}: ready ${run.readySeconds.toFixed(1)} s after the command (the supervisor's own clock: ${own} s). It printed:\n${printed}`);
   printedLines(printed);
   const result = { readySeconds: Number(run.readySeconds.toFixed(1)), supervisorSeconds: Number(own) };
+  result.searches = await searchesUntilFirstBuild(NAME);
+  say(`${label}: a search for "battery" on the public site found results ${result.searches.searches} times in a row, from the ready line until the builder's first build after the start was done, ${result.searches.seconds.toFixed(1)} s later`);
 
   const { browser, context, errors } = await openBrowser(values.engine);
   try {
-    await firstBuildDone(NAME);
     await pause(5000);
     result.idle = memory(NAME);
     installedNothing(NAME);

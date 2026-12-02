@@ -15,9 +15,12 @@ const KEPT = 64 * 1024;
 const capitalised = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// `programs`: by name, { label, command, environment, ready, background }. `order`: the stages, each a list of
-// names. `say`: prints a line. `onStarting(names)`: before each stage. `onReady()`: when every program but those
-// in the background answers. Resolves to the exit status: 0 for a stop that was asked for, 1 for a failure.
+// `programs`: by name, { label, command, environment, ready, background }; one without a command is a check,
+// which nothing starts and which is only asked, such as whether search answers through the web server, with
+// `lastAnswer()` saying what it got last when it does not answer in time. `order`: the stages, each a list of
+// names. `say`: prints a line. `onStarting(names)`: before each stage, with the programs it starts. `onReady()`:
+// when every program and check but those in the background answers, each within `readyWithinMs` of when it is
+// first asked. Resolves to the exit status: 0 for a stop that was asked for, 1 for a failure.
 export async function supervise({
   programs,
   order,
@@ -137,8 +140,9 @@ export async function supervise({
   (async () => {
     for (const stage of order) {
       if (decided) return;
-      onStarting(stage);
-      for (const name of stage) launch(name);
+      const started = stage.filter((name) => programs[name].command);
+      onStarting(started);
+      for (const name of started) launch(name);
       await Promise.all(stage.filter((name) => !programs[name].background).map(answering));
     }
     if (!decided) onReady();
@@ -156,7 +160,10 @@ export async function supervise({
     say(`The supervisor broke: ${plain(what.broke.message)}`);
   }
   const named = what.failed ?? what.timedOut;
-  if (named) {
+  if (named && !programs[named].command) {
+    const last = programs[named].lastAnswer?.();
+    if (last) say(`Its last answer: ${plain(last)}`);
+  } else if (named) {
     // What it wrote last may still be on its way.
     if (what.failed) await Promise.race([launched.get(named).closed, pause(500)]);
     const last = lines(named);

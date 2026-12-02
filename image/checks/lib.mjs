@@ -104,6 +104,41 @@ export async function firstBuildDone(name, withinMs = 900_000) {
   }
 }
 
+// A visitor's search on the public site, for the search page's example, again and again from the ready line until
+// the builder's first build after the start is done, while that build indexes search anew and writes the web
+// server's route to it again: every search must answer with results. Gives how many searches were made and over
+// how long.
+export async function searchesUntilFirstBuild(name, withinMs = 900_000) {
+  const t0 = Date.now();
+  const until = t0 + withinMs;
+  let searches = 0;
+  let checked = 0;
+  for (;;) {
+    let what;
+    try {
+      const answer = await fetch(`${origin('site')}/_konzilo/search?q=battery`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(5000) });
+      const text = await answer.text();
+      let hits = null;
+      try {
+        hits = JSON.parse(text).hits;
+      } catch {
+        // not JSON
+      }
+      if (!answer.ok || !Array.isArray(hits) || hits.length === 0) what = `status ${answer.status}: ${text.slice(0, 200)}`;
+    } catch (error) {
+      what = `no answer: ${error.cause?.code ?? error.message}`;
+    }
+    searches += 1;
+    if (what) throw new Error(`search ${searches}, ${((Date.now() - t0) / 1000).toFixed(1)} s after the ready line and before the first build was done, found nothing for "battery": ${what}`);
+    if (Date.now() - checked > 500) {
+      checked = Date.now();
+      if (quietly('exec', name, 'test', '-f', '/tmp/built') !== null) return { searches, seconds: (Date.now() - t0) / 1000 };
+    }
+    if (Date.now() > until) throw new Error('the builder\'s first build after the start took too long');
+    await pause(50);
+  }
+}
+
 // That a start installed nothing: npm keeps its cache in a program's home, which the image holds none of, so a
 // start that ran npm in the builder's or the preview's copy of the site leaves one.
 export function installedNothing(name) {

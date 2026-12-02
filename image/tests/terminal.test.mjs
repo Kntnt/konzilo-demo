@@ -19,7 +19,7 @@ describe('the terminal', () => {
   test('every line from the first to the addresses is plain ASCII, no wider than 80 columns', () => {
     const lines = [
       ...bannerLines(release),
-      ...START.map((stage) => startingLine(stage.map((name) => PROGRAMS[name].label))),
+      ...START.map((stage) => startingLine(stage.filter((name) => PROGRAMS[name].command).map((name) => PROGRAMS[name].label))),
       ...readyLines({ seconds: 3.62, ports: PORTS, people: PEOPLE, release }),
     ];
     for (const line of lines) {
