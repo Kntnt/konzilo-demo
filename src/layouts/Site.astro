@@ -69,7 +69,7 @@ const supervisoryAuthority = oneLine(publisher.supervisoryAuthority);
               {postalAddress && <><br />{postalAddress}</>}
               {publisher.email && <><br /><a href={`mailto:${publisher.email}`}>{publisher.email}</a></>}
               {publisher.vatNumber && <><br />{words.vatNumber} {publisher.vatNumber}</>}
-              {publisher.tradeRegister && <><br />{words.tradeRegister} {publisher.tradeRegister}</>}
+              {publisher.tradeRegister && <><br />{words.tradeRegister.replace('{register}', () => publisher.tradeRegister)}</>}
               {supervisoryAuthority && <><br />{words.supervisoryAuthority} {supervisoryAuthority}</>}
             </address>
           )}
