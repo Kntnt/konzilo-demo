@@ -298,9 +298,14 @@ async function notPublic(post, kind) {
     const answer = await fetch(`${origin('site')}${post.address}`, { redirect: 'manual' });
     if (answer.status !== 404) failed(`the ${kind} post ${post.path} answers ${answer.status} at ${post.address} on the public site`);
   }
+  // A post is in a list or the feed by its address, or by its title as the whole text of an element, so that a
+  // title that is part of another post's, such as a customer's name, is not taken for it.
+  const html = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   for (const listing of [`${origin('site')}/insights/feed/`, `${origin('site')}/insights/`]) {
     const text = await (await fetch(listing)).text();
-    if (post.title && text.includes(post.title)) failed(`the ${kind} post "${post.title}" is in ${listing}`);
+    const named = post.title && [post.title, html(post.title)].some((title) => text.includes(`>${title}<`) || text.includes(`<![CDATA[${title}]]>`));
+    const linked = post.address && (text.includes(`"${post.address}"`) || text.includes(`${origin('site')}${post.address}<`) || text.includes(`${post.address}]]>`));
+    if (named || linked) failed(`the ${kind} post "${post.title}" is in ${listing}`);
   }
   const search = await (await fetch(`${origin('site')}/_konzilo/search?q=${encodeURIComponent(post.title)}`)).json();
   if (!Array.isArray(search.hits)) failed(`search did not answer: ${JSON.stringify(search).slice(0, 200)}`);
@@ -597,7 +602,8 @@ export async function scheduledPosts(name, page) {
     await notPublic(post, 'scheduled');
     await page.goto(`${origin('admin')}/#/collections/${post.collection}`);
     await page.getByRole('radio', { name: 'Publishing' }).click({ timeout: 60_000 });
-    await page.getByRole('row', { name: new RegExp(post.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).getByText(/Scheduled: goes live/).waitFor({ timeout: 60_000 });
+    // The post's own row, by its title as the whole of a text in it, since another post's title may hold this one's.
+    await page.getByRole('row').filter({ has: page.getByText(post.title, { exact: true }) }).getByText(/Scheduled: goes live/).waitFor({ timeout: 60_000 });
   }
   return { built, scheduled: scheduled.map((post) => `${post.title} (${post.date})`), posts: posts.length };
 }
