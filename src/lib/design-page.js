@@ -1,8 +1,10 @@
 // The page's context that Konzilo Design's directive components and presentations read (its docs/spec/konzilo.md,
 // The directives and the presentations), given once by every template that renders a body or a presentation, in its
 // frontmatter, before <Body>: the design file, the post's title, which a hero shows as the page's H1, and the trail's
-// levels as the core gives them. What a filtered list is of, its count, its terms and the search page it sends to, the
-// core gives the presentation itself, as `list`.
+// levels as the core gives them, and the site's time zone, which a row's date and the rows' year groups are reckoned in.
+// What a filtered list is of, its count, its terms and the search page it sends to, the core gives the presentation
+// itself, as `list`.
+import { publicSite } from '@kntnt/konzilo/astro';
 import { breadcrumbs } from '@kntnt/konzilo/astro/breadcrumbs';
 import { designPage } from '@kntnt/konzilo-design/design-props';
 import design from '../../design/site.design.json';
@@ -37,6 +39,7 @@ export async function givePageContext(Astro, { entry, title = entry?.data?.title
     design,
     title,
     breadcrumbs: trail && entry ? await breadcrumbs(entry, Astro.url) : [],
+    timeZone: publicSite(Astro.url).timeZone,
     words,
   });
 }

@@ -4,6 +4,7 @@
 // band, its head the trail and the page's title as its H1, its body the core's Search, its form, its results and its
 // messages, in a Reading Area. Its words are the core's search texts in the site's words, from
 // design/content/system/search.md (astro.config.mjs).
+import { publicSite } from '@kntnt/konzilo/astro';
 import { breadcrumbs } from '@kntnt/konzilo/astro/breadcrumbs';
 import { pageTexts } from '@kntnt/konzilo/astro/languages';
 import Search from '@kntnt/konzilo/astro/Search.astro';
@@ -14,7 +15,7 @@ import design from '../../design/site.design.json';
 import Site from '../layouts/Site.astro';
 
 const { title } = pageTexts(Astro.url).search;
-designPage(Astro, { design, title, breadcrumbs: await breadcrumbs(null, Astro.url, { title }) });
+designPage(Astro, { design, title, breadcrumbs: await breadcrumbs(null, Astro.url, { title }), timeZone: publicSite(Astro.url).timeZone });
 ---
 <Site title={title}>
   <TitleBand><ReadingArea side="end"><Search /></ReadingArea></TitleBand>
