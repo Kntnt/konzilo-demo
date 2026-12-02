@@ -324,6 +324,125 @@ export async function draftPosts(name, tab) {
   return drafts.map((post) => `${post.title} (${post.address})`);
 }
 
+// The files of the source repository below `prefix`, or the one file at it, as the image's seed made them, read in
+// the container through Forgejo: each { path, text }.
+export function sourceFiles(name, prefix) {
+  const script = `
+    import { readFileSync } from 'node:fs';
+    const token = readFileSync('/state/instance-token', 'utf8').trim();
+    const repository = process.env.KONZILO_REPOSITORY ?? 'ampfield/source';
+    const api = async (path) => (await fetch('http://127.0.0.1:3000/api/v1/repos/' + repository + path, { headers: { authorization: 'token ' + token } })).json();
+    const { tree } = await api('/git/trees/main?recursive=true&per_page=10000');
+    const prefix = process.env.PREFIX;
+    const files = [];
+    for (const { path, type } of tree) {
+      if (type !== 'blob' || !(path === prefix || path.startsWith(prefix))) continue;
+      const file = await api('/contents/' + path.split('/').map(encodeURIComponent).join('/'));
+      files.push({ path, text: Buffer.from(file.content, 'base64').toString('utf8') });
+    }
+    process.stdout.write(JSON.stringify(files));
+  `;
+  return JSON.parse(docker('exec', '--env', 'KONZILO_REPOSITORY=ampfield/source', '--env', `PREFIX=${prefix}`, name, 'node', '--input-type=module', '-e', script));
+}
+
+const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// The words a page writes after its link to the document at `address`, its type and size, or null where it links
+// to it without them, or not at all.
+function documentWords(html, address) {
+  const link = new RegExp(`<a [^>]*href="(?:[^"]*)?${escaped(address)}"[^>]*>[\\s\\S]*?</a>(?:<span class="konzilo-link-note"[^>]*>[^<]*</span>)?\\s*<span class="kn-content-file">([^<]+)</span>`).exec(html);
+  return link ? link[1] : null;
+}
+
+// What the image holds of its documents: the seed made an entry of the document library for each, with its cover,
+// and the public site serves each at its address as the PDF it is, with a document's own headers, while `page`, a
+// published page of the site that names it, links to it with its type and size. Gives each address with its size
+// and the words after its link.
+export async function publishedDocuments(name, page) {
+  const entries = sourceFiles(name, 'document-library/').map(({ path, text }) => ({ path, ...JSON.parse(text) }));
+  if (entries.length === 0) failed('the seed made no entry of the document library, though the demo content holds a document');
+  const html = await (await fetch(`${origin('site')}${page}`)).text();
+  const found = [];
+  for (const entry of entries) {
+    if (!entry.cover?.src) failed(`the document library's entry "${entry.title}" (${entry.path}) has no cover`);
+    const address = `/documents/${entry.slug}.pdf`;
+    const answer = await fetch(`${origin('site')}${address}`);
+    const bytes = Buffer.from(await answer.arrayBuffer());
+    if (answer.status !== 200) failed(`${address} answers ${answer.status} on the public site`);
+    const wanted = { 'content-type': 'application/pdf', 'x-content-type-options': 'nosniff', 'content-security-policy': 'sandbox', 'content-disposition': `inline; filename="${entry.slug}.pdf"`, 'cache-control': 'public, no-cache' };
+    for (const [header, value] of Object.entries(wanted)) {
+      if (answer.headers.get(header) !== value) failed(`${address} answers with ${header}: ${JSON.stringify(answer.headers.get(header))}, not ${JSON.stringify(value)}`);
+    }
+    if (!answer.headers.get('etag')) failed(`${address} answers with no ETag`);
+    if (bytes.subarray(0, 5).toString('latin1') !== '%PDF-') failed(`${address} is no PDF by its first bytes`);
+    const words = documentWords(html, address);
+    if (!words) failed(`${page} does not link to ${address} with its type and size after the link`);
+    found.push(`${address}, ${bytes.length} bytes, linked from ${page} with "${words}"`);
+  }
+  return found;
+}
+
+// That each draft's link to a document shows, in the live preview's `tab`, its type and size after it, as the
+// published page's does: the demo's draft names one. Gives each draft's address and the words.
+export async function draftDocumentLinks(name, tab) {
+  const found = [];
+  for (const post of sourcePosts(name).filter((one) => one.status === 'draft' && one.address)) {
+    await tab.goto(`${origin('preview')}${post.address}`, { timeout: 240_000 });
+    const html = await tab.content();
+    for (const [address] of html.matchAll(/\/documents\/[a-z0-9_-]+\.pdf(?=")/g)) {
+      const words = documentWords(html, address);
+      if (!words) failed(`the live preview shows the draft at ${post.address} with a link to ${address} without its type and size`);
+      found.push(`${post.address} links to ${address} with "${words}"`);
+    }
+  }
+  if (found.length === 0) failed('no draft in the live preview links to a document, though the demo content\'s draft names one');
+  return [...new Set(found)];
+}
+
+// What the image holds of a publishing set: the seed wrote the sets of the demo content into the source's
+// publishing-sets.json, each member is scheduled, and each member's form in the editor, on `page`, signed in,
+// names every other member under "Published with". Gives each set as its members' titles.
+export async function publishingSets(name, page) {
+  const [file] = sourceFiles(name, 'publishing-sets.json');
+  if (!file) failed('the seed wrote no publishing-sets.json, though the demo content says a publishing set');
+  const sets = JSON.parse(file.text).sets ?? [];
+  if (sets.length === 0) failed('the source\'s publishing-sets.json holds no set');
+  const posts = sourcePosts(name);
+  const shown = [];
+  for (const set of sets) {
+    const members = set.members.map(({ post }) => ({ id: post, ...(posts.find((one) => one.path.endsWith(`/${post}.md`)) ?? failed(`a publishing set names ${post}, which no post of the source is`)) }));
+    for (const member of members) {
+      if (member.status !== 'scheduled') failed(`"${member.title}", a member of a publishing set, is ${member.status}, not scheduled`);
+      await page.goto(`${origin('admin')}/#/collections/${member.collection}/entries/${member.id}`);
+      const box = page.locator('.konzilo-published-with');
+      for (const other of members.filter((one) => one !== member)) {
+        await box.getByRole('link', { name: other.title, exact: true }).waitFor({ timeout: 60_000 }).catch(() => failed(`the form of "${member.title}" does not name "${other.title}" under Published with`));
+      }
+    }
+    shown.push(members.map((member) => `"${member.title}"`).join(' with '));
+  }
+  return shown;
+}
+
+// The site's own redirect rule, an address it no longer uses, `from`, answering with a permanent redirect to `to`;
+// and its page kept from search engines, `hidden`, saying so, left out of the sitemap and not found by the site's
+// own search for `words`, which finds other pages. Gives what each answered.
+export async function redirectAndHidden({ from, to, hidden, words }) {
+  const moved = await fetch(`${origin('site')}${from}`, { redirect: 'manual' });
+  const location = moved.headers.get('location') ?? '';
+  if (moved.status !== 301 || new URL(location, origin('site')).pathname !== to) failed(`${from} answers ${moved.status} to ${JSON.stringify(location)}, not a 301 to ${to}`);
+  const page = await fetch(`${origin('site')}${hidden}`);
+  const html = await page.text();
+  if (page.status !== 200) failed(`${hidden} answers ${page.status}`);
+  if (!/<meta name="robots" content="[^"]*\bnoindex\b[^"]*">/.test(html)) failed(`${hidden} does not say noindex`);
+  const sitemap = await (await fetch(`${origin('site')}/sitemap.xml`)).text();
+  if (sitemap.includes(hidden)) failed(`the sitemap names ${hidden}, which is noindex`);
+  const search = await (await fetch(`${origin('site')}/_konzilo/search?q=${encodeURIComponent(words)}`, { headers: { Accept: 'application/json' } })).json();
+  if (!Array.isArray(search.hits) || search.hits.length === 0) failed(`a search for "${words}" found nothing, so it proves nothing of ${hidden}: ${JSON.stringify(search).slice(0, 200)}`);
+  if (search.hits.some((hit) => hit.document?.address === hidden)) failed(`a search for "${words}" finds ${hidden}, which is noindex`);
+  return { redirect: `${moved.status} to ${location}`, hits: search.hits.length };
+}
+
 // An HTTP request to one of the four ports, naming `host` as its host, as no fetch() may: { status, type, body }.
 export function ask({ port, method = 'GET', path = '/', host = 'localhost', headers = {}, body }) {
   return new Promise((resolve, reject) => {

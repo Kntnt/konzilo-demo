@@ -16,22 +16,25 @@
 // button has waited for the next code, and a save of the Admin's live on the public site with its release's policy; the Editor signed in,
 // the live preview opened in a tab of its own, and a save, timed until it is live on the public site; a post
 // dated after the build scheduled, absent from the public site, its list, its feed and its search, and shown so
-// in the editor; every host refusing a foreign name with 421, and the visitors' service taking a policy's violation
+// in the editor, and each member of a publishing set naming the others under "Published with"; every host refusing a foreign name with 421, and the visitors' service taking a policy's violation
 // report and refusing a consent record it cannot read, and the web server logging an address not found where the
 // editors' service folds it from, and the admin host serving the body field's styles and refusing the list of
 // titles and the people with a role to one not signed in, Forgejo's root leading on to the editor, and a share
 // link's address on the preview's host answered by the editors' service, the content repository's LFS let through to
-// Forgejo; the Admin's Users page listing the three
+// Forgejo; the site's own redirect rule, the landing page kept from search engines, its sitemap and its search, and
+// the document the seed made an entry of the document library, served with its own headers and linked from the
+// landing page with its type and size; the Admin's Users page listing the three
 // people and adding a colleague, whose mail Forgejo writes to its log; the Editor's share link to the draft, read
 // in a browser with no session; the Reviewer signed in to the live preview, shown the demo's
-// draft there, which the public site, its list, its feed and its search leave out, refused by the editor, and
+// draft there, its link to the document with its type and size, which the public site, its list, its feed and its
+// search leave out, refused by the editor, and
 // refused by Forgejo when writing to the source through its API; the memory idle and with the preview and a build running; Ctrl-C, timed; and a start in which a
 // program dies, which the supervisor must name and stop at. The ports 8080-8083 must be free.
 
 import { parseArgs } from 'node:util';
 
 import { buildImage, DEFAULT_TAG } from '../build.mjs';
-import { addColleague, docker, draftPosts, hostsAndService, installedNothing, memory, openBrowser, origin, pause, person, previewTab, quietly, reviewerWrites, codeOf, save, say, scheduledPosts, searchesUntilFirstBuild, shareDraft, signInToEditor, startImage, throughForgejo } from './lib.mjs';
+import { addColleague, docker, draftDocumentLinks, draftPosts, hostsAndService, installedNothing, memory, openBrowser, origin, pause, person, previewTab, publishedDocuments, publishingSets, quietly, redirectAndHidden, reviewerWrites, codeOf, save, say, scheduledPosts, searchesUntilFirstBuild, shareDraft, signInToEditor, startImage, throughForgejo } from './lib.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -44,6 +47,9 @@ const { values } = parseArgs({
 });
 const tag = values.tag;
 const NAME = 'kdemo-img-check';
+// The site's own redirect rule, from an address it no longer uses, and its landing page, kept from search engines and
+// its own search, which a search for its words would otherwise find, and which links to the demo's document.
+const LANDING = { from: '/references/', to: '/customers/', hidden: '/go/site-assessment/', words: 'site assessment' };
 const results = {};
 const fail = (message) => {
   throw new Error(message);
@@ -111,6 +117,11 @@ async function visiting(run, { label, full }) {
     result.answers = await hostsAndService(NAME);
     say(`${label}: each host refused a foreign name with an empty 421, /_konzilo/violations took a report with ${result.answers.violations}, /_konzilo/consent refused an unreadable record with ${result.answers.consent}, the log of addresses not found holds ${result.answers.notFoundLogged}, the admin host serves the body field's styles, ${result.answers.bodyStyles} bytes, /_konzilo/titles and /_konzilo/users refused one not signed in with ${result.answers.titles} and ${result.answers.users}, Forgejo's root led on to the editor with ${result.answers.forgejoRoot}, a share link's address with no cookie answered ${result.answers.share} from the editors' service, and the content repository's LFS answered ${result.answers.contentLfs} from Forgejo`);
 
+    result.redirectAndHidden = await redirectAndHidden(LANDING);
+    say(`${label}: ${LANDING.from} answered ${result.redirectAndHidden.redirect}; ${LANDING.hidden} says noindex, is not in the sitemap, and a search for "${LANDING.words}" found ${result.redirectAndHidden.hits} results without it`);
+    result.documents = await publishedDocuments(NAME, LANDING.hidden);
+    say(`${label}: the seed made an entry of the document library, with its cover, for each document, and the public site serves each as a PDF with a document's headers: ${result.documents.join('; ')}`);
+
     if (full) {
       // The Admin, at the start of a half minute, and at once again in another browser: Forgejo has taken the
       // code, refuses it, and the button waits for the next.
@@ -152,6 +163,8 @@ async function visiting(run, { label, full }) {
     if (full) {
       const scheduled = await scheduledPosts(NAME, signedIn.page);
       result.scheduled = scheduled.scheduled;
+      result.sets = await publishingSets(NAME, signedIn.page);
+      say(`${label}: each member of a publishing set is scheduled, and its form names the others under Published with: ${result.sets.join('; ')}`);
       say(`${label}: ${scheduled.scheduled.length === 0 ? `of the ${scheduled.posts} posts the seed made, none is dated after the image was built (${scheduled.built}), so none is scheduled` : `scheduled, absent from the public site, its list, its feed and its search, and shown so on the editor's Publishing page: ${scheduled.scheduled.join('; ')}`}`);
     }
 
@@ -175,6 +188,8 @@ async function visiting(run, { label, full }) {
       say(`${label}: the Reviewer, ${reviewer.name}, reads the live preview ("${await shown.tab.title()}"), with no link to edit`);
       result.drafts = await draftPosts(NAME, shown.tab);
       say(`${label}: the Reviewer finds the draft in the live preview, which the public site, its list, its feed and its search leave out: ${result.drafts.join('; ')}`);
+      result.draftDocuments = await draftDocumentLinks(NAME, shown.tab);
+      say(`${label}: in the live preview, ${result.draftDocuments.join('; ')}`);
       const editorPage = await reviewerContext.newPage();
       await editorPage.goto(`${origin('admin')}/`);
       const button = editorPage.getByRole('button', { name: /Forgejo/ });
