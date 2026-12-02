@@ -57,6 +57,7 @@
         },
         "heading-1": {
           "weight": 300,
+          "line-height-shift": -0.15,
           "axes": {
             "wdth": 90
           }
@@ -2304,7 +2305,7 @@
           "css": "clamp(1.6875rem, 1.3161rem + 1.5238vw, 2.6875rem)"
         },
         "step": 7,
-        "line-height": 1.3,
+        "line-height": 1.15,
         "weight": 300,
         "letter-spacing": -0.01,
         "stretch": 90,
@@ -7915,6 +7916,6 @@
         }
       }
     },
-    "inputs-fingerprint": "cc9d7be57988a81609fb766248034d0ba18f64577cef81a6d8d1101119c584dc"
+    "inputs-fingerprint": "56bba1c5ff0e0e7676bf2d3780e2942c69c2f0e30c3e7a4ae8363619078a9f7d"
   }
 }

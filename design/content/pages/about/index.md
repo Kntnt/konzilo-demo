@@ -76,30 +76,49 @@ Our own installers build, and our own technicians service. We run most systems f
 
 ## Since 2014
 
-:::list{type="description"}
+:::cards{markers="heading"}
 
 How we got here
 
-- 2014
-  - Ingrid Sandell and Mattias Lönn found Ampfield in Gothenburg. The first roof, 180 kWp on a warehouse, produces power in October.
-- 2016
-  - The first power purchase agreement, in which we own the system and the customer buys its power. 10 MWp in operation.
-- 2017
-  - The office in Malmö opens, and with it the first systems in Denmark.
-- 2018
-  - The first battery, 1 MWh, beside a cold store in Skåne.
-- 2019
-  - The first charging depot, for 40 delivery vans. 100 sites in operation.
-- 2020
-  - Ampfield Pilot, our own software, takes over the control of every site.
-- 2021
-  - Joost van der Heiden opens the office in Rotterdam, for customers in the Netherlands.
-- 2022
-  - Hannah Whitcombe opens the office in Leeds, for customers in the United Kingdom.
-- 2024
-  - 300 MWp of solar in operation.
-- 2026
-  - 610 sites, 420 MWp of solar, 95 MWh of storage and 3,800 charge points, run by 140 people.
+### 2014
+
+Ingrid Sandell and Mattias Lönn found Ampfield in Gothenburg. The first roof, 180 kWp on a warehouse, produces power in October.
+
+### 2016
+
+The first power purchase agreement, in which we own the system and the customer buys its power. 10 MWp in operation.
+
+### 2017
+
+The office in Malmö opens, and with it the first systems in Denmark.
+
+### 2018
+
+The first battery, 1 MWh, beside a cold store in Skåne.
+
+### 2019
+
+The first charging depot, for 40 delivery vans. 100 sites in operation.
+
+### 2020
+
+Ampfield Pilot, our own software, takes over the control of every site.
+
+### 2021
+
+Joost van der Heiden opens the office in Rotterdam, for customers in the Netherlands.
+
+### 2022
+
+Hannah Whitcombe opens the office in Leeds, for customers in the United Kingdom.
+
+### 2024
+
+300 MWp of solar in operation.
+
+### 2026
+
+610 sites, 420 MWp of solar, 95 MWh of storage and 3,800 charge points, run by 140 people.
 
 :::
 
@@ -111,16 +130,12 @@ How we got here
 
 140 people in four countries. As of November 2026.
 
-:::list{type="values"}
+:::list{type="figures"}
 
-- Sites in operation
-  - 610
-- Solar power installed
-  - 420 MWp
-- Battery storage
-  - 95 MWh
-- Charge points
-  - 3,800
+- **610** sites in operation
+- **420 MWp** of solar power installed
+- **95 MWh** of battery storage
+- **3,800** charge points
 
 :::
 

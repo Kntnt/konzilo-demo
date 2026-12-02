@@ -204,7 +204,7 @@ Pilot on its own runs month by month, with three months' notice. When you leave,
 
 ::::
 
-::::section{surface="accent"}
+::::section{type="cta" surface="accent"}
 
 ## See your own site in Pilot
 

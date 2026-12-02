@@ -72,16 +72,12 @@ Energy and emissions per park and per unit, ready for your tenants' reports.
 
 What we usually find at a park of ten to fifteen stores.
 
-:::list{type="values"}
+:::list{type="figures"}
 
-- Roof the landlord can use
-  - 15,000 to 40,000 m²
-- Share of the landlord supply from the roof
-  - 60% to 90% in daylight
-- Charge points for visitors
-  - 20 to 40
-- Time a visitor's car stands still
-  - 1 to 2 hours
+- **15,000 to 40,000 m²** of roof the landlord can use
+- **60% to 90%** of the landlord supply from the roof in daylight
+- **20 to 40** charge points for visitors
+- **1 to 2 hours** that a visitor's car stands still
 
 :::
 
@@ -107,7 +103,7 @@ What we usually find at a park of ten to fifteen stores.
 
 ::::
 
-::::section{surface="accent"}
+::::section{type="cta" surface="accent"}
 
 ## Find out what your property can do
 

@@ -82,7 +82,7 @@ Each also has someone who must report its energy use and emissions, and someone 
 
 :::
 
-::::section{surface="accent"}
+::::section{type="cta" surface="accent"}
 
 ## Find out what your building can do
 

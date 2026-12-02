@@ -72,16 +72,12 @@ Shows use per line and per hour, and finds the waste in nights and weekends.
 
 What we usually find at a factory with 20,000 m² of roof.
 
-:::list{type="values"}
+:::list{type="figures"}
 
-- Room on the roof
-  - About 3 MWp
-- Share of yearly electricity from the roof
-  - 20% to 35%
-- Peak cut by a battery
-  - 20% to 30%
-- Waste Pilot finds in the first three months
-  - 3% to 8% of use
+- **About 3 MWp** of room on the roof
+- **20% to 35%** of the yearly electricity from the roof
+- **20% to 30%** off the peak with a battery
+- **3% to 8%** of use found as waste by Pilot in the first three months
 
 :::
 
@@ -111,7 +107,7 @@ What we usually find at a factory with 20,000 m² of roof.
 
 :::
 
-::::section{surface="accent"}
+::::section{type="cta" surface="accent"}
 
 ## Find out what your factory can do
 

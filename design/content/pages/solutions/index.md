@@ -153,7 +153,7 @@ Pilot reads the meters you already have, shows use and peaks per building and pe
 
 :::::
 
-::::section{surface="accent"}
+::::section{type="cta" surface="accent"}
 
 ## Find out what your site can do
 

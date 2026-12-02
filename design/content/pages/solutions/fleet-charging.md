@@ -223,7 +223,7 @@ If you pay per kilowatt-hour, the agreement runs for 8 to 12 years. At its end y
 
 ::::
 
-::::section{surface="accent"}
+::::section{type="cta" surface="accent"}
 
 ## Find out what your fleet needs
 

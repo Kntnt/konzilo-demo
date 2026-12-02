@@ -1,11 +1,11 @@
 ---
 // An article at its address, /insights/<slug>/ (site-description.json), as Konzilo Design's docs/spec/konzilo.md (The
 // templates, An article) places it: its opening from its fields, with the meta line the core writes by the format the
-// site settings give articles and its topics as pills linked to their pages; its body with the following menu; and
+// site settings give articles, each author's portrait in its byline, and its topics as pills linked to their pages; its body with the following menu; and
 // "Read more", the posts the core's relatedPosts() ranks, with a link to the rest whose words and page are the site's
 // settings. The category over the headline and the menu's label and "Read more" are the package's own.
 import Body from '@kntnt/konzilo/astro/Body.astro';
-import { metaLine } from '@kntnt/konzilo/astro/helpers';
+import { authorsOf, metaLine } from '@kntnt/konzilo/astro/helpers';
 import { entryPages } from '@kntnt/konzilo/astro/languages';
 import { relatedPosts } from '@kntnt/konzilo/astro/post-lists';
 import { siteSettings } from '@kntnt/konzilo/astro/site-settings';
@@ -29,7 +29,7 @@ const topics = (await getEntries(entry.data.topics ?? [])).map((topic) => ({ nam
 const more = settings.articleMoreLabel && settings.articleMorePage ? { label: settings.articleMoreLabel, href: settings.articleMorePage.url } : undefined;
 ---
 <Site entry={entry} page={page}>
-  <ArticleOpening entry={entry} metaLine={await metaLine(entry, Astro.url)} topics={topics} />
+  <ArticleOpening entry={entry} metaLine={await metaLine(entry, Astro.url)} authors={await authorsOf(entry)} topics={topics} />
   <ArticleBody><Body post={entry} page={page}><Content /></Body></ArticleBody>
   <ReadMore posts={await relatedPosts(entry)} more={more} surface="raised" />
 </Site>

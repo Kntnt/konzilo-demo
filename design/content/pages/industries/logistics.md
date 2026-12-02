@@ -78,16 +78,12 @@ Shares the connection between building and vehicles, minute by minute.
 
 What we usually find at a warehouse of 30,000 m² in Sweden, Denmark, the Netherlands or the UK.
 
-:::list{type="values"}
+:::list{type="figures"}
 
-- Room on the roof
-  - About 4.5 MWp
-- Share of yearly electricity from the roof
-  - 30% to 45%
-- Share of the roof's output used on site
-  - 85% to 95%
-- Charge points in the depot
-  - 20 to 80
+- **About 4.5 MWp** of room on the roof
+- **30% to 45%** of the yearly electricity from the roof
+- **85% to 95%** of the roof's output used on site
+- **20 to 80** charge points in the depot
 
 :::
 
@@ -113,7 +109,7 @@ What we usually find at a warehouse of 30,000 m² in Sweden, Denmark, the Nether
 
 ::::
 
-::::section{surface="accent"}
+::::section{type="cta" surface="accent"}
 
 ## Find out what your warehouse can do
 

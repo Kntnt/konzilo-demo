@@ -6,8 +6,9 @@ The text of every page of the demo site, in Konzilo's Markdown with Konzilo Desi
 
 | Path | Holds | Written by |
 |---|---|---|
-| `site.json` | The site's title, slogan and description, the publisher, the header's call to action and search box, the menu with a line per second-level entry (Customers is not in it), the footer cell by cell, the forms `contact`, `assessment`, with a button text of its own, and `newsletter`, each with its confirmation, the note after the cookie declaration, and `templates`, the words the templates show that no post holds: an article's link under Read more; a case study's heading over its facts, "More case studies" with its link, and its closing band; a vacancy's action to how to apply, its menu's label, "Other vacancies" with its link, and the words before its last day to apply in a list of vacancies; and a term page's newsletter band. An acceptance field's label writes its link to the privacy policy as Markdown, `[privacy policy](/privacy-policy/)`, as a link anywhere in `site.json` is written | the pages' agent |
+| `site.json` | The site's title, slogan and description, the publisher, the header's call to action and search box, the menu with a line per second-level entry (Customers is not in it), the footer cell by cell, the forms `contact`, `assessment`, with a button text of its own, and `newsletter`, each with its confirmation, the note after the cookie declaration, and `templates`, the words the templates show that no post holds: an article's link under Read more; a case study's heading over its facts, "More case studies" with its link, and its closing band, by the file in `bands/` that holds it; a vacancy's action to how to apply, its menu's label, "Other vacancies" with its link, and the words before its last day to apply in a list of vacancies; and a term page's newsletter band, by the file in `bands/` that holds it. An acceptance field's label writes its link to the privacy policy as Markdown, `[privacy policy](/privacy-policy/)`, as a link anywhere in `site.json` is written | the pages' agent |
 | `pages/` | Every page but the term pages, at the path of its address: `pages/index.md` is `/`, `pages/solutions/index.md` is `/solutions/`, `pages/solutions/rooftop-solar.md` is `/solutions/rooftop-solar/` | the pages' agent |
+| `bands/` | The bands a template places, each an insert a setting chooses: a case study's closing band and a term page's newsletter band | the build |
 | `canvases/site-assessment.md` | The landing page at `/go/site-assessment/`, with no header and footer | the pages' agent |
 | `system/not-found.md` | The 404 page, as the post an Admin chooses for it | the pages' agent |
 | `system/search.md` | The search page's words, by the core's keys, and an example query with what it should find | the pages' agent |
@@ -57,10 +58,10 @@ Konzilo Design declares its directives, with each attribute and the values it ta
 | Directive | Attributes, as written here |
 |---|---|
 | `hero` | `surface`: `page`, `raised`, `inverse`, `tint`, `brand` or `accent`; left out, the design's default |
-| `section` | `surface`, the same values, `page` the default; `anchor`, the section's `id` |
+| `section` | `type="cta"`, a call-to-action band; `surface`, the same values, `page` the default; `anchor`, the section's `id` |
 | `aside` | `anchor` |
-| `list` | `type`: `description`, `values`, `logos` or `actions`; `markers`, as `markerAttributes` reads it (`v`, `x`, `1.`, `1./a)` and so on) |
-| `cards` | `type="navigation"`; `markers`, `1` for steps and `v` for reasons or signed cards; `picture="behind"`; `symbol`: `item` or `heading` |
+| `list` | `type`: `description`, `values`, `logos`, `actions` or `figures`; `markers`, as `markerAttributes` reads it (`v`, `x`, `1.`, `1./a)` and so on) |
+| `cards` | `type`: `navigation` or `people`; `markers`, `1` for steps, `heading` for steps marked by their headings, such as years, and `v` for reasons or signed cards; `picture="behind"`; `symbol`: `item` or `heading` |
 | `accordion` | `first`: `open` or `closed`; `expand`: `one` or `many` |
 | `tabs`, `toc`, `choice` | none |
 
@@ -71,7 +72,7 @@ Konzilo Design declares its directives, with each attribute and the values it ta
 - **Items** of cards, accordion, tabs, toc and choice begin at their headings, `###` in a section with a heading and `##` in one without. What stands before the first heading is the intro: the label of navigation cards, tabs and toc, the question of a choice. Since an item begins at its heading, a card's picture and eyebrow are written **after** its heading, and the design places them first.
 - **A card that is a link as a whole** has a link as its whole heading, `### [Rooftop solar](/solutions/rooftop-solar/)`, and no other link.
 - **The main action** is the link in bold, `- **[Book a site assessment](/go/site-assessment/)**`: the strong around the link, not inside it.
-- **A value list** item is the label, its one sub-item the value; a description list the same with the term and its descriptions.
+- **A value list** item is the label, its one sub-item the value; a description list the same with the term and its descriptions. **Key figures** begin each item with its value in bold, the label after it.
 - **Headings under a tab or an answer** are written one level below the item's, `####` under `###`, and the design raises them.
 - **Fences** are in the exact form: a container's fence is one colon longer than the longest inside it, three where none is.
 - **Rule 2 of `../README.md`** (tabs, accordions and cards hold only text, lists and pictures) is read with a `:::list` as a list, so actions in cards and choices, a value list in a tab, and a list in a card are allowed. A `toc` and a `choice` are not named by the rule; the FAQ's `toc` holds accordions and a description list, and a choice's answers hold text and actions.

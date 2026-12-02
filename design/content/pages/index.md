@@ -132,16 +132,12 @@ What we built, what it cost up front, and what it gives back each year.
 
 Twelve years of work by 140 people in four countries. Figures as of November 2026.
 
-:::list{type="values"}
+:::list{type="figures"}
 
-- Sites in operation
-  - 610
-- Solar power installed
-  - 420 MWp
-- Battery storage
-  - 95 MWh
-- Charge points
-  - 3,800
+- **610** sites in operation
+- **420 MWp** of solar power installed
+- **95 MWh** of battery storage
+- **3,800** charge points
 
 :::
 
@@ -186,7 +182,7 @@ What we have learned about prices, grids and building on roofs, written by the p
 
 ::::
 
-::::section{surface="accent"}
+::::section{type="cta" surface="accent"}
 
 ## Find out what your site can do
 

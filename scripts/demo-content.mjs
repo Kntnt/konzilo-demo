@@ -63,13 +63,13 @@ const IDENTITY = { logo: 'ampfield-logo', icon: 'ampfield-mark' };
 const META_LINE_FORMAT = 'By {authors} • Published {date} in {category}';
 
 // The words the templates show that no post holds, `templates` in design/content/site.json, as the settings of the
-// site's own that hold them (site-description.json): each text as it is, and each link as its words and the post at
-// its address, set by the post's ID, with the section it leads to, after #, where a setting holds it.
-function templateSettings(templates, postId) {
+// site's own that hold them (site-description.json): each text as it is, each link as its words and the post at its
+// address, set by the post's ID, with the section it leads to, after #, where a setting holds it, and each band a
+// template places as the insert that holds it, by its file in design/content/bands/.
+function templateSettings(templates, postId, insertId) {
   const words = (value, where) => (typeof value === 'string' && value.trim() !== '' ? value : stop(`site.json: templates.${where} is no text`));
   const page = (link, where) => postId(words(link?.href, `${where}.href`).split('#')[0], `site.json: templates.${where}`);
   const { article, caseStudy, vacancy, termPage } = templates ?? stop('site.json: has no templates, the words the templates show');
-  const [main, other] = caseStudy?.closing?.actions ?? [];
   return {
     articleMoreLabel: words(article?.more?.label, 'article.more.label'),
     articleMorePage: page(article?.more, 'article.more'),
@@ -77,27 +77,20 @@ function templateSettings(templates, postId) {
     caseStudyMoreHeading: words(caseStudy?.moreHeading, 'caseStudy.moreHeading'),
     caseStudyMoreLabel: words(caseStudy?.more?.label, 'caseStudy.more.label'),
     caseStudyMorePage: page(caseStudy?.more, 'caseStudy.more'),
-    caseStudyClosingHeading: words(caseStudy?.closing?.heading, 'caseStudy.closing.heading'),
-    caseStudyClosingText: words(caseStudy?.closing?.text, 'caseStudy.closing.text'),
-    caseStudyClosingAction: words(main?.label, 'caseStudy.closing.actions.1.label'),
-    caseStudyClosingActionPage: page(main, 'caseStudy.closing.actions.1'),
-    caseStudyClosingOtherAction: words(other?.label, 'caseStudy.closing.actions.2.label'),
-    caseStudyClosingOtherActionPage: page(other, 'caseStudy.closing.actions.2'),
+    caseStudyClosing: insertId(words(caseStudy?.closing, 'caseStudy.closing'), 'site.json: templates.caseStudy.closing'),
     vacancyApplyLabel: words(vacancy?.apply, 'vacancy.apply'),
     vacancyMenuLabel: words(vacancy?.menuLabel, 'vacancy.menuLabel'),
     vacancyOthersHeading: words(vacancy?.othersHeading, 'vacancy.othersHeading'),
     vacancyAllLabel: words(vacancy?.all?.label, 'vacancy.all.label'),
     vacancyAllPage: page(vacancy?.all, 'vacancy.all'),
     vacancyAllAnchor: vacancy.all.href.split('#')[1],
-    termNewsletterHeading: words(termPage?.newsletter?.heading, 'termPage.newsletter.heading'),
-    termNewsletterText: words(termPage?.newsletter?.text, 'termPage.newsletter.text'),
-    termNewsletterNote: words(termPage?.newsletter?.note, 'termPage.newsletter.note'),
+    termNewsletter: insertId(words(termPage?.newsletter, 'termPage.newsletter'), 'site.json: templates.termPage.newsletter'),
   };
 }
 
 
 // Where a post of each kind is in design/content/, by the folder, and the post type it is.
-const POST_FOLDERS = { pages: 'page', canvases: 'canvas', articles: 'article', 'case-studies': 'case-study', jobs: 'job' };
+const POST_FOLDERS = { pages: 'page', canvases: 'canvas', articles: 'article', 'case-studies': 'case-study', jobs: 'job', bands: 'band' };
 // A type whose eyebrow, the label its teaser shows where it has no category (Konzilo Design's teaserOf()), is a field
 // of its own where design/content/ leaves the eyebrow out: a case study's customer, as the design shows it. The field
 // stays, since the core lets a site neither label its eyebrow for an editor nor require it, and the case study's facts
@@ -215,9 +208,9 @@ async function makeSource(site, out) {
     const taxonomy = Object.values(site.taxonomies).find((one) => one.collection === folder);
     if (taxonomy) {
       const slug = /^[^/]+\/([a-z0-9_-]+)\.json$/.exec(path)?.[1] ?? stop(`${path}: a term is <collection>/<slug>.json`);
-      const { name, description, parent, ...rest } = JSON.parse(read(path));
-      if (Object.keys(rest).length > 0) stop(`${path}: a term holds a name, a description and a parent, not ${Object.keys(rest).join(', ')}`);
-      terms.get(taxonomy.name).set(slug, { name, description, parent, path, id: idOf(taxonomy.collection, slug) });
+      const { name, description, image, parent, ...rest } = JSON.parse(read(path));
+      if (Object.keys(rest).length > 0) stop(`${path}: a term holds a name, a description, an image and a parent, not ${Object.keys(rest).join(', ')}`);
+      terms.get(taxonomy.name).set(slug, { name, description, image, parent, path, id: idOf(taxonomy.collection, slug) });
       continue;
     }
     const notFound = path === NOT_FOUND;
@@ -244,7 +237,8 @@ async function makeSource(site, out) {
     } else {
       if (type.name === 'page' || type.name === 'canvas') stop(`${path}: a ${type.name} says its address`);
       place = /^[^/]+\/([a-z0-9_-]+)\.md$/.exec(path)?.[1] ?? stop(`${path}: a ${type.name} is ${folder}/<slug>.md`);
-      address = fill(type.address, place);
+      // An insert, a post of a type without an address, has none; a template places it.
+      address = type.address ? fill(type.address, place) : null;
     }
     posts.push({ path, type, fields, body, place, address, id: idOf(type.collection, place), notFound });
   }
@@ -335,7 +329,7 @@ async function makeSource(site, out) {
     if (fields.status !== undefined && fields.status !== 'draft') stop(`${path}: its status is ${fields.status}; design/content/ marks a draft alone, by status: draft`);
     post.draft = fields.status === 'draft';
     if (post.draft && fields.date !== undefined) stop(`${path}: a draft has no date, since it has not been published`);
-    const date = post.draft ? null : fields.date ?? (type.name === 'page' || type.name === 'canvas' ? DEMO_MOMENT : stop(`${path}: a ${type.name} has its date`));
+    const date = post.draft ? null : fields.date ?? (type.name === 'page' || type.name === 'canvas' || !type.address ? DEMO_MOMENT : stop(`${path}: a ${type.name} has its date`));
     // A post dated after the moment the content is made at is scheduled for its date, as an editor's save of it says;
     // every other post but a draft is published.
     post.scheduled = date !== null && new Date(date) > new Date(DEMO_MOMENT) ? date : null;
@@ -394,9 +388,12 @@ async function makeSource(site, out) {
   if (sets.length > 0) write('publishing-sets.json', jsonFile({ sets }), posts.filter((one) => one.publishedWith).map((one) => one.path).join(', '));
 
   for (const taxonomy of Object.values(site.taxonomies)) {
-    for (const [slug, { name, description, parent, id, path }] of terms.get(taxonomy.name)) {
+    for (const [slug, { name, description, image, parent, id, path }] of terms.get(taxonomy.name)) {
       const parentId = parent === undefined ? undefined : termId(taxonomy, parent, `${taxonomy.collection}/${slug}.json`);
-      write(`${taxonomy.collection}/${id}.json`, jsonFile({ name, slug, ...(description === undefined ? {} : { description }), ...(parentId === undefined ? {} : { parent: parentId }) }), path);
+      // A term's image, an author's portrait, as a featured image is held: its original in media/, its alt text and its
+      // focal point.
+      const picked = image === undefined ? {} : { image: { ...image, src: picture(image.src, path) } };
+      write(`${taxonomy.collection}/${id}.json`, jsonFile({ name, slug, ...(description === undefined ? {} : { description }), ...picked, ...(parentId === undefined ? {} : { parent: parentId }) }), path);
     }
   }
 
@@ -413,6 +410,11 @@ async function makeSource(site, out) {
   const { label: searchLabel } = searchTexts();
   if (given.header.search?.label !== undefined && given.header.search.label !== searchLabel) stop(`site.json: header.search.label is "${given.header.search.label}", and design/content/system/search.md gives site.search.label as "${searchLabel}"; the header's search field takes the latter`);
   const postId = (address, where) => (postAt.get(address) ?? stop(`${where}: names ${address}, which no post is at`)).id;
+  // An insert, by its file in design/content/: the ID of a post of a type without an address.
+  const insertId = (file, where) => {
+    const post = posts.find((one) => one.path === file) ?? stop(`${where}: names ${file}, which is no file of design/content/`);
+    return post.address === null && !post.notFound ? post.id : stop(`${where}: names ${file}, which is no insert, a post of a type without an address`);
+  };
   const notFound = posts.find((post) => post.notFound) ?? stop(`${NOT_FOUND} is missing`);
 
   const entries = (items, where) => items.map(({ title, url, items: under, description, ...rest }, at) => {
@@ -461,7 +463,7 @@ async function makeSource(site, out) {
     footerNote: given.footer.lower.b1.text,
     // The words after the cookie policy's declaration, where site.json gives them (design/content/README.md asks for them).
     cookieDeclarationNote: given.cookieDeclaration?.note,
-    ...templateSettings(given.templates, postId),
+    ...templateSettings(given.templates, postId, insertId),
     search: { description: given.description, publisher: given.publisher },
     metaLine: { types: { article: { format: META_LINE_FORMAT } } },
     legalPages,

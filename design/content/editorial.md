@@ -143,8 +143,6 @@ When the texts were written, Konzilo Design's `docs/spec/directives.md` recorded
 
 Each used the nearest element that exists. They belong in `design/gaps.md`.
 
-- **Key figures in a case study.** Large numbers such as 9.4 MWp, 212 and 38% have no directive; directives.md names a Key Figures component but gives it no directive. Instead the figures are typed fields, `solarCapacity`, `storageCapacity` and `chargePoints`, which a template can show as key figures, and the fact box lists the first year's results.
 - **A vacancy as `JobPosting`.** A type of the site's own may only offer the seven structured data types the core knows, and none of them describes a vacancy. `closingDate`, `location` and `employment` would fill `validThrough`, `jobLocation` and `employmentType`.
-- **An author's portrait.** An author term holds a name and a biography only, so neither the byline nor the author's page can take `portrait-<slug>` from the content. A template could find it by the author's slug.
 - **A source under a table.** A footnote mark may not stand in a table, and a simple table has no caption, so each table's source is a footnote on the paragraph before it. The Norrvik table is a structured table, so its caption says what it holds.
 - **A dedicated picture for the showpiece's body.** It uses `rooftop-detail`, which the Rooftop solar page also uses. A picture of its own would be better: `article-roof-ballast`, a close view of an east–west system's mounting rails, protective pads and ballast blocks on a membrane roof.

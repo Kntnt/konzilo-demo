@@ -211,7 +211,7 @@ By then the cells hold about 70% of their first capacity. You can keep using the
 
 ::::
 
-::::section{surface="accent"}
+::::section{type="cta" surface="accent"}
 
 ## Find out what a battery would save you
 

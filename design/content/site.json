@@ -272,14 +272,7 @@
       "factsHeading": "The project",
       "moreHeading": "More case studies",
       "more": { "label": "All case studies", "href": "/customers/" },
-      "closing": {
-        "heading": "Find out what your site can do",
-        "text": "An engineer visits, measures the roof, looks at the switch room and reads a year of your meter data. Within two weeks you have a report with the systems that fit, what they would give and what they cost.",
-        "actions": [
-          { "label": "Book a site assessment", "href": "/go/site-assessment/" },
-          { "label": "Ask for a reference", "href": "/contact/" }
-        ]
-      }
+      "closing": "bands/case-study-closing.md"
     },
     "vacancy": {
       "apply": "How to apply",
@@ -288,11 +281,7 @@
       "all": { "label": "All vacancies", "href": "/about/careers/#open-positions" }
     },
     "termPage": {
-      "newsletter": {
-        "heading": "One e-mail a month",
-        "text": "The month's articles, one chart from our analyst on prices and grid fees, and nothing else. Every issue has a link to unsubscribe.",
-        "note": "We keep your address only to send the newsletter. Read [how we handle personal data](/privacy-policy/)."
-      }
+      "newsletter": "bands/newsletter.md"
     }
   }
 }

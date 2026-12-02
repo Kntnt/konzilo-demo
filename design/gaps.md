@@ -6,17 +6,11 @@ What the design phase wanted and could not have, and the faults it found on the 
 
 | Wish | Where | Used instead |
 |---|---|---|
-| Key figures as large numbers | Home, About us, the industries | The value list, `:::list{type="values"}`; konzilo/konzilo-design#15 |
-| A history marked by years | About us | A description list with the years as terms; the timeline only numbers its steps; konzilo/konzilo-design#15 |
-| A call-to-action band | Every marketing page | A section on the `accent` Surface with a heading and actions; the CTA Band component has no directive; konzilo/konzilo-design#15 |
 | Related case studies on a page | The industries | `where="industry=…"` on each industry; a page carries no terms, so `order="related"` has nothing to go by; konzilo/konzilo#78. The solutions list theirs by `include="solutions:…"` |
 | A featured post on the first page of a paged list only | Insights | The featured list repeats on every page. Konzilo 0.11.0 gives `firstPage="true"`, which hides the list alone, so the section's heading "Latest" would stand over nothing on page 2 and on; not taken up until a section can go with its list |
-| Key figures at the top of a case study | The case studies | Number fields of the type, as a value list in a fact box beside the body; konzilo/konzilo-design#15 |
 | A vacancy marked up as a job posting for search engines | The vacancies | Nothing: a site's own type may offer only the structured data types the core knows; konzilo/konzilo#80 |
-| An author's portrait | The author's page, an article's byline | Nothing from content: an author term holds a name and a biography; konzilo/konzilo#79 |
-| A source under a simple table | The articles | A footnote on the paragraph before the table, or a structured table with a caption; konzilo/konzilo#93 |
-| A person's card with a portrait | Team | Ordinary cards with pictures cut to their wide format; the Card's `person` variant has no directive; konzilo/konzilo-design#15 |
-| A list of one teaser that fills its row, such as a wide card with its picture beside the text | Logistics and warehousing, Retail and commercial property: each lists the one case study of its industry | The ordinary card fills its column beside the quotation; a wide card with its picture beside the text is still missing; konzilo/konzilo-design#17 |
+| A source under a simple table | The articles | A footnote on the paragraph before the table; konzilo/konzilo#93 settled on a table's caption for its own line, and Konzilo Design draws the caption above the table, as its title, so a source cannot stand under it |
+| A list of one teaser that fills its row, such as a wide card with its picture beside the text | Battery storage, which lists the one case study with its solution; Logistics and warehousing and Retail and commercial property, each the one case study of its industry | Konzilo Design draws one teaser across its row only where the list asks for one post (konzilo/konzilo-design#17); a list that asks for every case study of a solution and finds one keeps its column, and beside the quotation the card fills its column as the brief has it |
 
 ## Faults and shortcomings in Konzilo Design
 
@@ -29,7 +23,6 @@ What the design phase wanted and could not have, and the faults it found on the 
 | A design resolved by an older generator passes `design-check` and `fromDesign` | A file resolved by 0.2.0 passes under 0.3.0, though 0.3.0 changed the dark-mode values; 0.11.0 says the same of its own warning colour; konzilo/konzilo-design#7 |
 | The Logos list shows each logo as it is, in both modes | A one-colour logo must be a grey that holds on every ground, and is weak on `brand`, `accent` and `inverse`; konzilo/konzilo-design#9 |
 | The client's own footer words cannot carry a link | `project.footer` holds words or lists of words, so the tool's preview and the presentation show "This site demonstrates Konzilo." without its link; konzilo/konzilo-design#11 |
-| A type role cannot set its line height | A light first heading over two lines keeps `heading-1`'s 1.3, set for a heavy heading, and looks loose; `display` has 1.1; konzilo/konzilo-design#13 |
 | No output shows every component in the design's own colours and type | The presentation leaves out the directive components; the gallery shows them in the example design; konzilo/konzilo-design#14 |
 | Nothing turns a new Konzilo site into a designed one | Wiring the design into a site that `new-site` made is hand work after `konzilo.md`; the core's site template stays plain on purpose, so the way is Konzilo Design's to offer; konzilo/konzilo-design#18 |
 

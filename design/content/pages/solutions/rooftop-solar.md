@@ -235,7 +235,7 @@ You choose. Extend it at a lower price, since the system is paid for by then; bu
 
 ::::
 
-::::section{surface="accent"}
+::::section{type="cta" surface="accent"}
 
 ## Find out what your roof can produce
 
