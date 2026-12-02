@@ -17,14 +17,20 @@ Every November someone asks us whether solar makes sense this far north. It is a
 
 ## The year, month by month
 
-This is what one kWp of panels gives on a flat roof, east–west at 10°, after losses:[^1]
+This is what one kWp of panels gives on a flat roof, east–west at 10°, after losses:
 
-| City | A year | December | June |
-| --- | ---: | ---: | ---: |
-| Gothenburg | 870 kWh | 8 kWh | 124 kWh |
-| Malmö | 910 kWh | 10 kWh | 128 kWh |
-| Rotterdam | 900 kWh | 14 kWh | 122 kWh |
-| Leeds | 850 kWh | 13 kWh | 116 kWh |
+<table>
+<caption>Source: Ampfield's yield model for east–west systems at 10°, run on long-term satellite measurements of sunlight for each city, after losses in cables, inverters, dirt and snow. The measured yields of our own systems in each region fall within 5% of it.</caption>
+<thead>
+<tr><th>City</th><th style="text-align: right">A year</th><th style="text-align: right">December</th><th style="text-align: right">June</th></tr>
+</thead>
+<tbody>
+<tr><td>Gothenburg</td><td style="text-align: right">870 kWh</td><td style="text-align: right">8 kWh</td><td style="text-align: right">124 kWh</td></tr>
+<tr><td>Malmö</td><td style="text-align: right">910 kWh</td><td style="text-align: right">10 kWh</td><td style="text-align: right">128 kWh</td></tr>
+<tr><td>Rotterdam</td><td style="text-align: right">900 kWh</td><td style="text-align: right">14 kWh</td><td style="text-align: right">122 kWh</td></tr>
+<tr><td>Leeds</td><td style="text-align: right">850 kWh</td><td style="text-align: right">13 kWh</td><td style="text-align: right">116 kWh</td></tr>
+</tbody>
+</table>
 
 In Gothenburg, the six months from April to September give 77% of the year. The four darkest, November to February, give about 8%. A summer that is duller than usual can cost as much as the whole dark season gives.
 
@@ -38,7 +44,7 @@ Snow on a low east–west roof slides off or melts within days. We do not clear 
 
 The yield matters less than what each kilowatt-hour replaces. A kilowatt-hour you use on site saves the whole price of a bought one: the energy, the part of the network charge paid per kilowatt-hour, and the taxes. A kilowatt-hour you export earns the market price of that hour, less fees, and on a sunny day in May the market price at noon is often the lowest of the day, because every roof in the region is producing at once.
 
-In 2025, the hours when solar produced were on average 15 to 30% cheaper than the year's average price in the four markets we work in.[^2] For power you use yourself, that hardly matters. For power you export, it matters a great deal.
+In 2025, the hours when solar produced were on average 15 to 30% cheaper than the year's average price in the four markets we work in.[^1] For power you use yourself, that hardly matters. For power you export, it matters a great deal.
 
 ## What decides the payback
 
@@ -53,6 +59,4 @@ At the prices of the last three years, systems that use 80% or more of their out
 
 Winter is when solar does least, and it is also when many industrial sites set their highest peaks: heating, lights on all day, and the morning start-up in the dark. If your problem is the peak on your network bill, solar will not solve it in January. That is [a battery's](/solutions/battery-storage/) work, and the two together cover more of the year than either does alone.
 
-[^1]: Ampfield's yield model for east–west systems at 10°, run on long-term satellite measurements of sunlight for each city, after losses in cables, inverters, dirt and snow. The measured yields of our own systems in each region fall within 5% of it.
-
-[^2]: Ampfield's analysis of hourly day-ahead prices in the price areas of southern Sweden, Denmark, the Netherlands and Great Britain for 2025, weighted by the output of a typical east–west system.
+[^1]: Ampfield's analysis of hourly day-ahead prices in the price areas of southern Sweden, Denmark, the Netherlands and Great Britain for 2025, weighted by the output of a typical east–west system.

@@ -28,14 +28,20 @@ Solar you use yourself lowers both, because it lowers the amount you buy.
 
 ## What it is worth, in tonnes
 
-How much depends on the grid you would otherwise draw from. The figures below are for a site that uses 4 GWh a year and gets 1.2 GWh of it from its own roof, with illustrative grid factors for each country.[^1]
+How much depends on the grid you would otherwise draw from. The figures below are for a site that uses 4 GWh a year and gets 1.2 GWh of it from its own roof, with illustrative grid factors for each country.
 
-| Country | Grid factor, kg CO<sub>2</sub>e per kWh | Scope 2 cut by solar, location-based |
-| --- | ---: | ---: |
-| Sweden | 0.03 | 36 tonnes |
-| Denmark | 0.12 | 144 tonnes |
-| United Kingdom | 0.20 | 240 tonnes |
-| Netherlands | 0.30 | 360 tonnes |
+<table>
+<caption>The grid factors are rounded from recent national averages and are given only to show the range. Use the factors your reporting year and your auditor call for.</caption>
+<thead>
+<tr><th>Country</th><th style="text-align: right">Grid factor, kg CO<sub>2</sub>e per kWh</th><th style="text-align: right">Scope 2 cut by solar, location-based</th></tr>
+</thead>
+<tbody>
+<tr><td>Sweden</td><td style="text-align: right">0.03</td><td style="text-align: right">36 tonnes</td></tr>
+<tr><td>Denmark</td><td style="text-align: right">0.12</td><td style="text-align: right">144 tonnes</td></tr>
+<tr><td>United Kingdom</td><td style="text-align: right">0.20</td><td style="text-align: right">240 tonnes</td></tr>
+<tr><td>Netherlands</td><td style="text-align: right">0.30</td><td style="text-align: right">360 tonnes</td></tr>
+</tbody>
+</table>
 
 In Sweden, where the grid is already low in carbon, the location-based cut is small. Under the market-based method it can be several times larger, since the residual mix, the power left over once every certified renewable megawatt-hour has been claimed, carries far more carbon than the grid average in all four of our markets.
 
@@ -64,5 +70,3 @@ Exported power does not lower your emissions. It lowers someone else's, and the 
 A site that gets 31% of its electricity from its roof is not solar-powered, even on a sunny afternoon when it exports. Say what the share is.
 
 Last, a reporting year is long enough for a system to break. A month's outage in June can cost 15% of the year's output, so report what the meters measured, never the forecast in the offer.
-
-[^1]: The grid factors are rounded from recent national averages and are given only to show the range. Use the factors your reporting year and your auditor call for.

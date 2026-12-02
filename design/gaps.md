@@ -9,8 +9,6 @@ What the design phase wanted and could not have, and the faults it found on the 
 | Related case studies on a page | The industries | `where="industry=…"` on each industry; a page carries no terms, so `order="related"` has nothing to go by; konzilo/konzilo#78. The solutions list theirs by `include="solutions:…"` |
 | A featured post on the first page of a paged list only | Insights | The featured list repeats on every page. Konzilo 0.11.0 gives `firstPage="true"`, which hides the list alone, so the section's heading "Latest" would stand over nothing on page 2 and on; not taken up until a section can go with its list |
 | A vacancy marked up as a job posting for search engines | The vacancies | Nothing: a site's own type may offer only the structured data types the core knows; konzilo/konzilo#80 |
-| A source under a simple table | The articles | A footnote on the paragraph before the table; konzilo/konzilo#93 settled on a table's caption for its own line, and Konzilo Design draws the caption above the table, as its title, so a source cannot stand under it |
-| A list of one teaser that fills its row, such as a wide card with its picture beside the text | Battery storage, which lists the one case study with its solution; Logistics and warehousing and Retail and commercial property, each the one case study of its industry | Konzilo Design draws one teaser across its row only where the list asks for one post (konzilo/konzilo-design#17); a list that asks for every case study of a solution and finds one keeps its column, and beside the quotation the card fills its column as the brief has it |
 
 ## Faults and shortcomings in Konzilo Design
 

@@ -17,14 +17,20 @@ A solar system on a flat roof adds 12 to 20 kg per m², about the weight of five
 
 ## What the panels weigh
 
-The weight depends mostly on how the system is held down. On a membrane roof we prefer not to drill: the system rests on the roof and is held against the wind by concrete ballast, more of it near the edges and corners, where the wind lifts hardest.[^2]
+The weight depends mostly on how the system is held down. On a membrane roof we prefer not to drill: the system rests on the roof and is held against the wind by concrete ballast, more of it near the edges and corners, where the wind lifts hardest.
 
-| Mounting | kg per m² | Holes in the membrane | Suits |
-| --- | ---: | --- | --- |
-| Ballasted, east–west at 10° | 12–20 | None | Most membrane roofs |
-| Ballasted, south-facing at 15° | 18–30 | None | Low buildings in sheltered places |
-| Fixed to the deck, east–west | 9–13 | Several hundred, each sealed | Roofs with little spare capacity |
-| Clamped to metal sheeting | 9–12 | None, the clamps grip the seams | Standing-seam and profiled sheet roofs |
+<table>
+<caption>Source: the data sheets of the mounting systems Ampfield used in 2025, with panels of about 2 m² and 22 kg. The ballast needed depends on the wind zone, the building's height and the distance to the roof's edge.</caption>
+<thead>
+<tr><th>Mounting</th><th style="text-align: right">kg per m²</th><th>Holes in the membrane</th><th>Suits</th></tr>
+</thead>
+<tbody>
+<tr><td>Ballasted, east–west at 10°</td><td style="text-align: right">12–20</td><td>None</td><td>Most membrane roofs</td></tr>
+<tr><td>Ballasted, south-facing at 15°</td><td style="text-align: right">18–30</td><td>None</td><td>Low buildings in sheltered places</td></tr>
+<tr><td>Fixed to the deck, east–west</td><td style="text-align: right">9–13</td><td>Several hundred, each sealed</td><td>Roofs with little spare capacity</td></tr>
+<tr><td>Clamped to metal sheeting</td><td style="text-align: right">9–12</td><td>None, the clamps grip the seams</td><td>Standing-seam and profiled sheet roofs</td></tr>
+</tbody>
+</table>
 
 East–west rows lean against each other, catch less wind and need less ballast, and they spread the day's output over the morning and the afternoon. A south-facing row gives about a tenth more per panel, but fewer panels fit, and each needs more weight.
 
@@ -48,7 +54,7 @@ Panels change the snow load too, as snow drifts between the rows, and the engine
 
 ### Will the membrane outlast the panels?
 
-Panels stay on a roof for 30 years. A membrane that must be replaced in ten means lifting the whole array: on a 1 MWp roof, some 2,300 panels and around 50 tonnes of ballast. We take core samples, check the membrane's age and type against its expected life,[^3] and look for wet insulation. If it has less than ten years left, we advise replacing it first, as part of the same job.
+Panels stay on a roof for 30 years. A membrane that must be replaced in ten means lifting the whole array: on a 1 MWp roof, some 2,300 panels and around 50 tonnes of ballast. We take core samples, check the membrane's age and type against its expected life,[^2] and look for wet insulation. If it has less than ten years left, we advise replacing it first, as part of the same job.
 
 ### Where can panels not go?
 
@@ -103,6 +109,4 @@ If you plan to re-roof in the next few years, have the roof surveyed first, so t
 
 [^1]: Ampfield's own survey records: 214 roof surveys in Sweden, Denmark, the Netherlands and the United Kingdom, January to December 2025.
 
-[^2]: From the data sheets of the mounting systems Ampfield used in 2025, with panels of about 2 m² and 22 kg. The ballast needed depends on the wind zone, the building's height and the distance to the roof's edge.
-
-[^3]: As membrane makers state it in their warranties: most bituminous and PVC membranes are made to last 25 to 30 years.
+[^2]: As membrane makers state it in their warranties: most bituminous and PVC membranes are made to last 25 to 30 years.

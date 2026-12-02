@@ -70,15 +70,13 @@ Half a day on site. The engineer needs someone who can open the roof hatch and t
 
 ### The report
 
-Within two weeks: the systems that fit your site, what each would produce and save month by month, and its price bought outright and per kilowatt-hour under a power purchase agreement.
+Within two weeks: the systems that fit your site, what each would produce and save month by month, and its price bought outright and per kilowatt-hour under a power purchase agreement. [See a sample report](/documents/sample-site-assessment-report.pdf).
 
 ### Going through it
 
 The engineer spends an hour going through the report with you, on site or on a call. What you do next is up to you.
 
 :::
-
-To see what the two weeks give, read [a sample report](/documents/sample-site-assessment-report.pdf) on a warehouse in western Sweden.
 
 ::::
 

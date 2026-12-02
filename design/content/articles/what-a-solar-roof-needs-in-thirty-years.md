@@ -17,16 +17,22 @@ Our first roof, 180 kWp on a warehouse in Gothenburg's harbour, has produced pow
 
 ## What stopped our roofs in 2025
 
-Across every roof we run, faults and outages cost 1.6% of the output the panels could have given. This is where it went:[^1]
+Across every roof we run, faults and outages cost 1.6% of the output the panels could have given. This is where it went:
 
-| Cause | Share of the output lost |
-| --- | ---: |
-| Inverters that stopped or tripped | 52% |
-| Faults in strings: connectors, cables and fuses | 18% |
-| Outages and limits on the grid | 12% |
-| Storms, birds, and work by others on the roof | 9% |
-| Dirt, moss and lichen on the panels | 6% |
-| Everything else | 3% |
+<table>
+<caption>Source: Ampfield's operations centre's log of faults and outages on every roof it ran in 2025, weighted by the output each one cost, as Pilot calculated it from the neighbouring strings and inverters.</caption>
+<thead>
+<tr><th>Cause</th><th style="text-align: right">Share of the output lost</th></tr>
+</thead>
+<tbody>
+<tr><td>Inverters that stopped or tripped</td><td style="text-align: right">52%</td></tr>
+<tr><td>Faults in strings: connectors, cables and fuses</td><td style="text-align: right">18%</td></tr>
+<tr><td>Outages and limits on the grid</td><td style="text-align: right">12%</td></tr>
+<tr><td>Storms, birds, and work by others on the roof</td><td style="text-align: right">9%</td></tr>
+<tr><td>Dirt, moss and lichen on the panels</td><td style="text-align: right">6%</td></tr>
+<tr><td>Everything else</td><td style="text-align: right">3%</td></tr>
+</tbody>
+</table>
 
 The panels themselves were almost never the problem. We replaced about one panel in 2,500, most of them cracked by hail or by a foot.
 
@@ -74,5 +80,3 @@ Over thirty years, the upkeep of a 1 MWp roof comes to €290,000 to €420,000 
 Some customers with their own maintenance staff take on the inspection, and the handover of every system includes a day's training for them. What we ask them not to do: work on the DC side without training for it, pull a connector under load, walk on panels, or clear snow, which costs more in damaged panels and membranes than it gains in power.
 
 The data is the part not to do without. A roof that nobody watches can lose a string for a summer, or an inverter for a month, and nobody notices until the year's figures come in.
-
-[^1]: Ampfield's operations centre's log of faults and outages on every roof it ran in 2025, weighted by the output each one cost, as Pilot calculated it from the neighbouring strings and inverters.
