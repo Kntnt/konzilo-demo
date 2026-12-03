@@ -12,7 +12,8 @@ export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 // `--now`), so that it writes the same bytes on any day, and it is the date of every post that has none of its own.
 export const DEMO_MOMENT = '2026-11-12T12:00:00Z';
 
-const CORE = join(ROOT, 'node_modules/@kntnt/konzilo');
+// The core the site pins, as the site has it installed.
+export const CORE = join(ROOT, 'node_modules/@kntnt/konzilo');
 
 // A module of the core's that its package does not export, by its path in the installed package.
 export const coreModule = (path) => import(pathToFileURL(join(CORE, path)).href);

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // When the image is built, in the Dockerfile's stage `prepare`: what a first start of the core's Compose project
 // does, done once, so that each start of the image takes seconds. Forgejo's setup (the core's init.sh), the seed
-// (the core's seed.js) with the demo's three people, the sign-in pages' buttons, the builder's first build with
-// its search index, and the preview's copy of the site; then everything stopped cleanly, and the state it left
-// written to one tar, which the Dockerfile copies into the image for each target.
+// (the core's seed.js) with the demo's three people, after the demo content is read as the seed reads it and found
+// to hold no mark of a publishing set the seed would read as none, the sign-in pages' buttons, the builder's first
+// build with its search index, and the preview's copy of the site; then everything stopped cleanly, and the state
+// it left written to one tar, which the Dockerfile copies into the image for each target.
 //
 //   node prepare.mjs <state tar to write>
 //
@@ -17,6 +18,8 @@ import { copyFileSync, createWriteStream, existsSync, mkdirSync, readdirSync, re
 
 import { writeAppIni } from './app-ini.mjs';
 import { ADMIN, BUILT, ENVIRONMENT, environmentOf, FORGEJO_ENVIRONMENT, FORGEJO_HOME, FORGEJO_INI, PEOPLE, PROGRAMS } from './programs.mjs';
+// The site's own, read where the Dockerfile's stage `site` put the site, as the seed reads it.
+import { readAsSeeded } from '/site/scripts/lib/seed-reading.mjs';
 
 // Every folder that holds state, as Compose has a volume for each; base.sh makes them, given to `node`.
 const STATE = ['/var/lib/gitea', '/typesense-data', '/typesense-secret', '/state', '/builder-secret', '/preview-secret',
@@ -29,6 +32,8 @@ const EMPTY = ['/purge-work', '/purge-control', '/accounts-control', '/not-found
 const LOGS = '/tmp/prepare-logs';
 const SECRETS = '/run/secrets';
 const FOOTER = `${FORGEJO_HOME}/custom/templates/custom/footer.tmpl`;
+// The site, where the core's seed reads it (its compose/seed/seed.js, `SITE`).
+const SITE_FOLDER = '/site';
 
 const out = process.argv[2];
 const started = Date.now();
@@ -129,6 +134,10 @@ async function prepare() {
   await Promise.all([answering('forgejo'), answering('web')]);
   say('Forgejo and the web server answer');
 
+  // The demo content as the seed is about to read it: the seed says each mark of a publishing set it reads as none
+  // and goes on, so the preparation stops here, naming each post and mark, as `npm run check:seed` does.
+  await readAsSeeded({ core: '/konzilo', site: SITE_FOLDER, now: new Date() });
+  say('the demo content holds no mark of a publishing set the seed reads as none');
   await run('seed', ['node', '/konzilo/compose/seed/seed.js'], environmentOf({}));
   say(`seeded, with ${PEOPLE.map((person) => `${person.user} as the ${person.role}`).join(', ')}`);
   // The demo's own: each person's full name, which the editor shows.

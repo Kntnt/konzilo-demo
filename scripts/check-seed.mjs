@@ -16,7 +16,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { filesIn } from './lib/files.mjs';
-import { coreModule, countsOf, DEMO_MOMENT, isDraftFile, ROOT, runIntake, shortfalls } from './lib/intake.mjs';
+import { CORE, countsOf, DEMO_MOMENT, isDraftFile, ROOT, runIntake, shortfalls } from './lib/intake.mjs';
+import { readAsSeeded } from './lib/seed-reading.mjs';
 
 const DEMO = join(ROOT, 'demo-content');
 const WORK = join(ROOT, 'node_modules/.cache/konzilo-demo/seed');
@@ -30,18 +31,13 @@ const made = spawnSync(process.execPath, ['scripts/demo-content.mjs'], { cwd: RO
 if (made.status !== 0) fail(`scripts/demo-content.mjs failed:\n${made.stdout}${made.stderr}`);
 if (!existsSync(DEMO)) fail(`there is no demo-content/ to seed from:\n${made.stdout}`);
 
-// The seed's source files, as compose/seed/seed.js writes them to the source repository, with the site
-// description read as the seed reads it.
-const { readSiteDescriptionWithoutTakenComponents } = await coreModule('src/site-description.js');
-const { demoSource } = await coreModule('src/demo-source.js');
-const site = readSiteDescriptionWithoutTakenComponents(join(ROOT, 'site-description.json'));
+// The seed's source files, as compose/seed/seed.js writes them to the source repository, read as the image's
+// preparation reads them before its seed (scripts/lib/seed-reading.mjs): it stops at each mark of a publishing set
+// the seed reads as none.
 const source = join(WORK, 'source');
 const content = join(WORK, 'content');
 rmSync(WORK, { recursive: true, force: true });
-// The seed says each mark of a publishing set it reads as none; the demo content holds none such.
-const said = [];
-const files = demoSource(site, DEMO, { now: new Date(DEMO_MOMENT), warn: (line) => said.push(line) });
-if (said.length > 0) fail(`the seed read a publishing set of demo-content/ otherwise than it says:\n  ${said.join('\n  ')}`);
+const files = await readAsSeeded({ core: CORE, site: ROOT, now: new Date(DEMO_MOMENT) }).catch((error) => fail(error.message));
 // Each publishing set of demo-content/, a post's `publishedWith`, as the seed's publishing-sets.json, each member by
 // the ID of its source file.
 const marks = filesIn(DEMO).filter((path) => path.endsWith('.md')).flatMap((path) => {

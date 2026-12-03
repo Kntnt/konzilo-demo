@@ -120,7 +120,8 @@ COPY --from=caddy-here /usr/bin/caddy /usr/local/bin/caddy
 COPY --from=typesense-here /opt/typesense-server /usr/local/bin/typesense-server
 COPY --from=core-here /konzilo /konzilo
 COPY --from=site /site /site
-# Only what the preparation runs, so that a change to the supervisor does not prepare again.
+# Only what the preparation runs, so that a change to the supervisor does not prepare again. It reads the demo
+# content as the seed reads it with the site's own scripts/lib/seed-reading.mjs, from /site.
 COPY --from=image runtime/prepare.mjs runtime/programs.mjs runtime/app-ini.mjs runtime/people.json /konzilo-demo/
 COPY --from=image runtime/buttons /konzilo-demo/buttons
 # The core's init.sh copies Forgejo's templates from where Compose mounts them.

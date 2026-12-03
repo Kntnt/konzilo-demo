@@ -17,6 +17,8 @@ The built site is the reference for the design: a release is judged by how the p
 
 The image follows the core's `compose/compose.yaml` by hand: a new container, volume, secret or setting there is a program in `image/runtime/programs.mjs`, a folder in `image/base.sh` and `image/runtime/prepare.mjs`, or a setting in `ENVIRONMENT`. Forgejo's settings are read from the core's file (`image/runtime/app-ini.mjs`). A program that renames a folder the image's layers hold fails with `EXDEV` on the engine's overlay file system, where a volume renames it; `image/runtime/layers.mjs` lists such folders, which each start makes again in the container's own layer.
 
+The core's seed says each mark of a publishing set it reads as none, a post's `publishedWith` on a post it seeds published or naming no post or a published one, and goes on. So before the seed, the image's preparation reads the demo content as the seed will, at the moment of the build, and stops the build on any such mark, naming each post and mark. `npm run check:seed` reads it through the same function, `scripts/lib/seed-reading.mjs`, at the demo's moment.
+
 Known upstream fault: since Konzilo Design 0.16.0 the build warns `[lightningcss minify] 'target-current' is not recognized as a valid pseudo-class`, from the following menu's `:target-current`. Lightning CSS 1.33.0 lags the CSS spec there: its own types know the pseudo-class and its parser does not, and it keeps the rule unchanged in the output. `npm run check` prints the warning and passes; it is neither worked around here nor reported.
 
 ## Publishing the image
