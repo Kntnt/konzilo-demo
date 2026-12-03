@@ -19,20 +19,14 @@ On the Sunday after Ascension Day this year, the day-ahead price of power in sou
 
 In the hours when every roof in a region produces and few people use power, on a sunny weekend or a holiday, more power is offered than is wanted. Some producers keep running even when the price is negative: plants that cannot stop and start in an hour, and generators that are paid per kilowatt-hour whatever the market price. The price falls until enough of the others stop.
 
-The hours have become common:
+The hours have become common:[^1]
 
-<table>
-<caption>Source: Ampfield's analysis of hourly day-ahead prices in the price areas of southern Sweden, Denmark, the Netherlands and Great Britain for 2025, rounded to the nearest ten hours.</caption>
-<thead>
-<tr><th>Market</th><th style="text-align: right">Hours below zero in 2025</th><th style="text-align: right">Of them, between 10:00 and 16:00 from April to August</th></tr>
-</thead>
-<tbody>
-<tr><td>Southern Sweden</td><td style="text-align: right">about 310</td><td style="text-align: right">78%</td></tr>
-<tr><td>Denmark</td><td style="text-align: right">about 380</td><td style="text-align: right">74%</td></tr>
-<tr><td>Netherlands</td><td style="text-align: right">about 520</td><td style="text-align: right">81%</td></tr>
-<tr><td>Great Britain</td><td style="text-align: right">about 190</td><td style="text-align: right">66%</td></tr>
-</tbody>
-</table>
+| Market | Hours below zero in 2025 | Of them, between 10:00 and 16:00 from April to August |
+| --- | ---: | ---: |
+| Southern Sweden | about 310 | 78% |
+| Denmark | about 380 | 74% |
+| Netherlands | about 520 | 81% |
+| Great Britain | about 190 | 66% |
 
 Most of them fall in the hours a solar roof produces most, and on the days a factory or warehouse uses least.
 
@@ -70,3 +64,5 @@ That is the strongest reason we size roofs to the building's daytime use, since 
 4. **Who sets the limit:** a limit that nobody updates each day does nothing on the day it is needed.
 
 If your roof was built by someone else and exports on sunny weekends, Pilot can read and control it. Send us last summer's meter data and your export contract, and we will show you how many of its hours cost you money.
+
+[^1]: Ampfield's analysis of hourly day-ahead prices in the price areas of southern Sweden, Denmark, the Netherlands and Great Britain for 2025, rounded to the nearest ten hours.

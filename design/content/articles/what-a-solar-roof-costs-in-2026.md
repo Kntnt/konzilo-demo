@@ -17,10 +17,10 @@ In 2022 the panels for a 1 MWp roof cost us about €270,000. This month the sam
 
 ## Where the money goes
 
-This is how we priced a typical system this month: 1 MWp, east–west at 10°, ballasted on a membrane roof in southern Sweden, connected to the building's main switchboard.
+This is how we priced a typical system this month: 1 MWp, east–west at 10°, ballasted on a membrane roof in southern Sweden, connected to the building's main switchboard.[^1]
 
 <table>
-<caption>A 1 MWp roof, priced in January 2026. Source: Ampfield's cost records for systems priced in January 2026, and its purchase prices for panels in 2022 and 2026. Prices in Denmark, the Netherlands and the United Kingdom differ by up to 8% from Sweden's, mostly in the cost of work.</caption>
+<caption>A 1 MWp roof, priced in January 2026</caption>
 <thead>
 <tr><th>Part</th><th style="text-align: right">Cost</th><th style="text-align: right">Share</th></tr>
 </thead>
@@ -74,3 +74,5 @@ Two offers that differ by €80,000 on the same roof seldom differ in the panels
 Panel prices have little left to fall, and makers have begun to raise them a little. Installation is the largest line, and it rises with wages. We expect system prices to move by a few percent a year rather than by halves, so a roof priced this spring should cost much the same next spring.
 
 Every report after a [site assessment](/go/site-assessment/) shows the price of your roof in the lines of the table above, with the yield month by month. If you have an offer from someone else, bring it, and we will put the two side by side.
+
+[^1]: Ampfield's cost records for systems priced in January 2026, and its purchase prices for panels in 2022 and 2026. Prices in Denmark, the Netherlands and the United Kingdom differ by up to 8% from Sweden's, mostly in the cost of work.

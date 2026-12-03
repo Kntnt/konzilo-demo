@@ -160,9 +160,6 @@
     "tabs": {
       "rule-place": "above"
     },
-    "table": {
-      "caption-place": "below"
-    },
     "corner-profile": 25,
     "density-profile": 75
   },
@@ -2553,9 +2550,6 @@
     },
     "logos": {
       "colors": "one"
-    },
-    "table": {
-      "caption-place": "below"
     },
     "layout": {
       "wide": 1200,
@@ -7922,6 +7916,6 @@
         }
       }
     },
-    "inputs-fingerprint": "7a4e8167a7cf3852340afd203c787343c5f9de5b39cfbb0cf7796ddadcd4bf22"
+    "inputs-fingerprint": "56bba1c5ff0e0e7676bf2d3780e2942c69c2f0e30c3e7a4ae8363619078a9f7d"
   }
 }
