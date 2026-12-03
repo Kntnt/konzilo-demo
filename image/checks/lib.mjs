@@ -513,6 +513,38 @@ export async function hostsAndService(name) {
   return { refused, violations: violations.status, consent: consent.status, notFoundLogged: missing, bodyStyles: bodyStyles.body.length, titles: titles.status, users: users.status, forgejoRoot: root.status, share: share.status, contentLfs: contentLfs.status };
 }
 
+// The log of searches without results, as the Admin signed in on `page` meets it: words that find nothing, searched
+// twice on the public site, written by the web server to its log in the folder the editors' service folds it from,
+// in the container `name`, and listed on the editor's *Searches without results* page as searched twice, where the
+// search page's example, "battery", which finds results and was searched from the ready line, is not. Gives the
+// words and what the page said of them.
+export async function searchesWithoutResults(page, name) {
+  const words = `zqxv${Array.from({ length: 8 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('')}`;
+  for (let time = 0; time < 2; time += 1) {
+    const answer = await fetch(`${origin('site')}/_konzilo/search?q=${encodeURIComponent(words)}`, { headers: { Accept: 'application/json' } });
+    const text = await answer.text();
+    let hits = null;
+    try {
+      hits = JSON.parse(text).hits;
+    } catch {
+      // not JSON
+    }
+    if (!answer.ok || !Array.isArray(hits) || hits.length !== 0) failed(`a search for "${words}" answered ${answer.status}, not 200 with no results: ${text.slice(0, 200)}`);
+  }
+  for (const until = Date.now() + 10_000; ; await pause(500)) {
+    const logged = (quietly('exec', name, 'cat', '/searches-log/searches.log') ?? '').split('\n').filter((line) => line.includes(words)).length;
+    if (logged === 2) break;
+    if (Date.now() > until) failed(`the web server's log of searches, /searches-log/searches.log, holds "${words}" ${logged} times, not twice`);
+  }
+  await page.goto(`${origin('admin')}/#/pages/searches-without-results`);
+  const row = page.locator(`tr[data-words="${words}"]`);
+  await row.waitFor({ timeout: 60_000 });
+  const count = (await row.locator('td').first().textContent()).trim();
+  if (count !== '2') failed(`the Searches without results page counts "${words}" ${count} times, not 2`);
+  if (await page.locator('tr[data-words="battery"]').count() > 0) failed('the Searches without results page lists "battery", which finds results');
+  return { words, count: Number(count) };
+}
+
 // Each mail Forgejo wrote to its log, as its writer of mail writes one, with its recipients, its subject and its
 // plain text undone from quoted-printable.
 const mailsIn = (log) => [...log.replace(/\r\n/g, '\n').matchAll(/Mail From: \S+ To: \[([^\]]*)\] Body: ([\s\S]*?)(?=\n\S*\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2} |$)/g)].map(([, to, body]) => {
