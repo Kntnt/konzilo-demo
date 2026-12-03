@@ -17,16 +17,25 @@ A battery that covers a factory's peaks works hard for a few hours a month. The 
 
 ## One battery, six jobs
 
-Take a factory in southern Sweden with a 2 MWh battery that can deliver 1 MW, bought for peak shaving at a price of around €725,000. Our model gives each job's earnings at 2025's prices:[^1]
+Take a factory in southern Sweden with a 2 MWh battery that can deliver 1 MW, bought for peak shaving at a price of around €725,000. Our model gives each job's earnings at 2025's prices:
 
-| Job | A year | How certain |
-| --- | ---: | --- |
-| Covering the peaks that set the network charge | €88,000 | Certain while the tariff charges for peaks |
-| Storing the roof's midday surplus for the evening | €9,000 | Certain, in summer only |
-| Moving power from cheap hours to dear ones | €14,000 | Varies with prices |
-| Holding power ready for the grid | €15,000–35,000 | Varies a great deal |
-| Keeping chosen loads running in a power cut | Not on an invoice | Worth what a lost batch costs |
-| Avoiding a larger grid connection | Once, not yearly | Can be the largest of all |
+<figure>
+<table>
+<caption>A 2 MWh, 1 MW battery's earnings at 2025's prices</caption>
+<thead>
+<tr><th>Job</th><th style="text-align: right">A year</th><th>How certain</th></tr>
+</thead>
+<tbody>
+<tr><td>Covering the peaks that set the network charge</td><td style="text-align: right">€88,000</td><td>Certain while the tariff charges for peaks</td></tr>
+<tr><td>Storing the roof's midday surplus for the evening</td><td style="text-align: right">€9,000</td><td>Certain, in summer only</td></tr>
+<tr><td>Moving power from cheap hours to dear ones</td><td style="text-align: right">€14,000</td><td>Varies with prices</td></tr>
+<tr><td>Holding power ready for the grid</td><td style="text-align: right">€15,000–35,000</td><td>Varies a great deal</td></tr>
+<tr><td>Keeping chosen loads running in a power cut</td><td style="text-align: right">Not on an invoice</td><td>Worth what a lost batch costs</td></tr>
+<tr><td>Avoiding a larger grid connection</td><td style="text-align: right">Once, not yearly</td><td>Can be the largest of all</td></tr>
+</tbody>
+</table>
+<figcaption>Source: Ampfield's model for a 2 MWh, 1 MW battery at a factory in southern Sweden, using the site's hourly meter data, its 2025 tariff, the hourly day-ahead prices of 2025 and the reserve prices of 2025. The roof on the site is sized for use on site.</figcaption>
+</figure>
 
 Peak shaving alone pays the battery back in about eight years. With the solar and the price shifting, in six and a half. With the grid's money too, in five to six. The first line does most of the work, and the rest shortens the wait.
 
@@ -46,7 +55,7 @@ Bought for this alone, the battery would take fifty years to pay back. And on a 
 
 The grid operator pays to have power held ready to steady the grid's frequency, whether it is used or not. A battery answers within a second, which makes it good at the job, and part of its capacity can be offered on the hours the site does not need it. Pilot offers our customers' batteries together, since a single site's is often smaller than the market's smallest bid.
 
-This is the income that has moved most. In 2023, a megawatt held ready in the fastest of the Nordic reserves earned more than €100,000 a year. By 2025, after hundreds of megawatts of new batteries had joined the market, it earned a fraction of that.[^2] Prices in the Netherlands and Great Britain followed the same path, a year or two later. We show this income apart from your savings in every offer, and model it at the low end of the last two years.
+This is the income that has moved most. In 2023, a megawatt held ready in the fastest of the Nordic reserves earned more than €100,000 a year. By 2025, after hundreds of megawatts of new batteries had joined the market, it earned a fraction of that.[^1] Prices in the Netherlands and Great Britain followed the same path, a year or two later. We show this income apart from your savings in every offer, and model it at the low end of the last two years.
 
 ## Backup and the connection
 
@@ -68,6 +77,4 @@ The jobs compete for the same charge. Peak shaving wants the battery full on win
 
 If a battery only pays with the grid's money, the offer should say so, and ours does. Send us 12 months of your meter data and your tariff, and we will show what a [battery](/solutions/battery-storage/) would have earned in each job, month by month.
 
-[^1]: Ampfield's model for a 2 MWh, 1 MW battery at a factory in southern Sweden, using the site's hourly meter data, its 2025 tariff, the hourly day-ahead prices of 2025 and the reserve prices of 2025. The roof on the site is sized for use on site.
-
-[^2]: Ampfield's analysis of the published prices for the fastest frequency reserves in the Nordic market, 2023 and 2025, per megawatt held ready for a whole year.
+[^1]: Ampfield's analysis of the published prices for the fastest frequency reserves in the Nordic market, 2023 and 2025, per megawatt held ready for a whole year.

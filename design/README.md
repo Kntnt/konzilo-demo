@@ -137,6 +137,7 @@ The footer lies still at the window's bottom edge, under the page, which scrolls
 - Term pages use the same filters and page size as Insights, without the row the page itself settles; a search includes the page's own term.
 - An article's meta line uses `By {authors} • Published {date} in {category}`, with the authors and category linked and topics as linked pills.
 - Contact and Book a site assessment link the words "privacy policy" in their acceptance labels to the privacy policy.
+- A table's title is its caption, above it. Where its figures have a source, the source is the table's note, under it, `Source: …`, never a footnote; a note on how to read them starts `Note: …`.
 
 ## Rules for every page
 
