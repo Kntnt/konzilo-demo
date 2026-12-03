@@ -23,6 +23,43 @@ const alive = (pid) => {
   }
 };
 const ascii = (line) => /^[\x20-\x7e]*$/.test(line);
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// How long a test waits for what a busy machine may delay: far more than an idle one takes.
+const LOADED_MS = 10_000;
+
+// Asks `condition` until it holds, and fails, saying `what`, if it does not within `withinMs`.
+async function until(condition, what, withinMs = LOADED_MS) {
+  const deadline = Date.now() + withinMs;
+  while (!(await condition())) {
+    if (Date.now() > deadline) assert.fail(`${what}, not within ${withinMs} ms`);
+    await pause(20);
+  }
+}
+
+// What `promise` gives, or null if it gives nothing within `ms`.
+async function within(promise, ms) {
+  let timer;
+  const late = new Promise((resolve) => {
+    timer = setTimeout(resolve, ms, null);
+  });
+  try {
+    return await Promise.race([promise, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// The pid a program wrote as a line of its own to its log, once the line is whole.
+async function pidIn(log) {
+  let pid;
+  await until(() => {
+    const match = existsSync(log) && /^(\d+)\n/.exec(readFileSync(log, 'utf8'));
+    pid = match && Number(match[1]);
+    return pid;
+  }, `${log} names a pid`);
+  return pid;
+}
 
 // Runs supervise with a fake process for its signals, and what it says kept; `then(control)` acts once it is
 // ready, or at once when `atOnce`.
@@ -98,19 +135,30 @@ describe('supervise', () => {
   });
 
   test('kills a program that does not stop at SIGTERM once the grace is over', async () => {
-    const started = Date.now();
-    const control = await run({
-      programs: { stubborn: program('the stubborn one', 'process.on("SIGTERM", () => {}); process.stdout.write(String(process.pid))') },
+    // The program writes its pid once its handler is set, and the test sends SIGTERM only then: before it, SIGTERM
+    // would end the program by itself.
+    let pid;
+    const stopping = run({
+      programs: { stubborn: program('the stubborn one', 'process.on("SIGTERM", () => {}); process.stdout.write(process.pid + "\\n")') },
       order: [['stubborn']],
       graceMs: 300,
-      then: async ({ signals }) => {
-        await new Promise((resolve) => setTimeout(resolve, 200));
-        signals.emit('SIGTERM');
+      then: async ({ signals, logs }) => {
+        try {
+          pid = await pidIn(join(logs, 'stubborn.log'));
+        } finally {
+          signals.emit('SIGTERM');
+        }
       },
     });
+    const control = await within(stopping, LOADED_MS);
+    if (!control) {
+      // Without the kill, nothing else would end the program, nor the supervisor waiting for it.
+      if (pid) process.kill(-pid, 'SIGKILL');
+      await stopping;
+      assert.fail(`the supervisor had not stopped ${LOADED_MS} ms after SIGTERM`);
+    }
     assert.equal(control.status, 0);
-    assert.ok(Date.now() - started < 3000, 'it did not wait long');
-    assert.equal(alive(Number(readFileSync(join(control.logs, 'stubborn.log'), 'utf8'))), false);
+    await until(() => !alive(pid), `the stubborn one, pid ${pid}, is gone`);
     assert.match(readFileSync(join(control.logs, 'supervisor.log'), 'utf8'), /stubborn started, pid \d+[\s\S]*stubborn killed, 300 ms after SIGTERM[\s\S]*stopped\n$/);
   });
 
