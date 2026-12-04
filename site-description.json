@@ -1,8 +1,8 @@
 {
-  "language": "en_GB",
+  "languages": ["en_GB", "sv_SE"],
   "timeZone": "Europe/Stockholm",
   "search": {
-    "address": "/search/"
+    "address": { "en_GB": "/search/", "sv_SE": "/sok/" }
   },
   "images": {
     "smallestWidth": 400,
@@ -23,7 +23,7 @@
     },
     "canvas": {
       "collection": "canvases",
-      "address": "/go/{slug}/",
+      "address": { "en_GB": "/go/{slug}/", "sv_SE": "/kampanj/{slug}/" },
       "editor": "structure",
       "elements": [
         "paragraph", "heading", "list", "image", "form",
@@ -32,18 +32,18 @@
     },
     "article": {
       "collection": "articles",
-      "address": "/insights/{slug}/",
-      "feed": "/insights/feed/",
+      "address": { "en_GB": "/insights/{slug}/", "sv_SE": "/insikter/{slug}/" },
+      "feed": { "en_GB": "/insights/feed/", "sv_SE": "/insikter/flode/" },
       "elements": [
         "paragraph", "heading", "list", "quote", "table", "footnotes", "embed", "image", "gallery",
         "aside", "eyebrow", "list-directive"
       ]
     },
     "case-study": {
-      "label": "Case study",
-      "plural": "Case studies",
+      "label": { "en": "Case study", "sv": "Referensprojekt" },
+      "plural": { "en": "Case studies", "sv": "Referensprojekt" },
       "collection": "case-studies",
-      "address": "/customers/{slug}/",
+      "address": { "en_GB": "/customers/{slug}/", "sv_SE": "/kunder/{slug}/" },
       "structuredDataTypes": ["Article"],
       "elements": [
         "paragraph", "heading", "list", "quote", "table", "footnotes", "image", "gallery",
@@ -57,70 +57,74 @@
         "headline": { "required": true },
         "standfirst": {},
         "excerpt": {},
-        "customer":{ "label": "Customer", "type": "string", "control": "text", "required": true },
+        "customer": { "label": { "en": "Customer", "sv": "Kund" }, "type": "string", "control": "text", "required": true, "translated": false },
         "industry": {
-          "label": "Industry",
+          "label": { "en": "Industry", "sv": "Bransch" },
           "type": "string",
           "control": "select",
-          "options": ["Logistics and warehousing", "Manufacturing", "Retail and commercial property"]
+          "options": ["Logistics and warehousing", "Manufacturing", "Retail and commercial property"],
+          "translated": false
         },
-        "location": { "label": "Location", "type": "string", "control": "text" },
-        "built": { "label": "What we built", "type": "string", "control": "text" },
-        "solarCapacity": { "label": "Solar capacity, MWp", "type": "number", "control": "number" },
-        "storageCapacity": { "label": "Storage capacity, MWh", "type": "number", "control": "number" },
-        "chargePoints": { "label": "Charge points", "type": "integer", "control": "number" },
+        "location": { "label": { "en": "Location", "sv": "Plats" }, "type": "string", "control": "text", "translated": true },
+        "built": { "label": { "en": "What we built", "sv": "Vad vi byggde" }, "type": "string", "control": "text", "translated": true },
+        "solarCapacity": { "label": { "en": "Solar capacity, MWp", "sv": "Solcellseffekt, MWp" }, "type": "number", "control": "number", "translated": false },
+        "storageCapacity": { "label": { "en": "Storage capacity, MWh", "sv": "Batterikapacitet, MWh" }, "type": "number", "control": "number", "translated": false },
+        "chargePoints": { "label": { "en": "Charge points", "sv": "Laddpunkter" }, "type": "integer", "control": "number", "translated": false },
         "contract": {
-          "label": "How it was paid for",
+          "label": { "en": "How it was paid for", "sv": "Betalning" },
           "type": "string",
           "control": "select",
-          "options": ["Bought outright", "Power purchase agreement"]
+          "options": ["Bought outright", "Power purchase agreement"],
+          "translated": false
         },
-        "inService": { "label": "In service since", "type": "date", "control": "date" },
-        "featured": { "label": "Featured", "type": "boolean", "control": "toggle" },
+        "inService": { "label": { "en": "In service since", "sv": "I drift sedan" }, "type": "date", "control": "date", "translated": false },
+        "featured": { "label": { "en": "Featured", "sv": "Utvald" }, "type": "boolean", "control": "toggle", "translated": false },
         "solutions": { "taxonomy": "solutions" },
         "topics": { "taxonomy": "topics" },
         "seo": {}
       }
     },
     "job": {
-      "label": "Vacancy",
-      "plural": "Vacancies",
+      "label": { "en": "Vacancy", "sv": "Ledig tjänst" },
+      "plural": { "en": "Vacancies", "sv": "Lediga tjänster" },
       "collection": "jobs",
-      "address": "/about/careers/{slug}/",
+      "address": { "en_GB": "/about/careers/{slug}/", "sv_SE": "/om-oss/karriar/{slug}/" },
       "elements": ["paragraph", "heading", "list", "list-directive"],
       "fields": {
         "date": {},
         "modified": {},
         "excerpt": {},
         "location": {
-          "label": "Office",
+          "label": { "en": "Office", "sv": "Kontor" },
           "type": "string",
           "control": "select",
-          "options": ["Gothenburg", "Malmö", "Rotterdam", "Leeds"]
+          "options": ["Gothenburg", "Malmö", "Rotterdam", "Leeds"],
+          "translated": false
         },
-        "team": { "label": "Team", "type": "string", "control": "text" },
+        "team": { "label": { "en": "Team", "sv": "Avdelning" }, "type": "string", "control": "text", "translated": true },
         "employment": {
-          "label": "Employment",
+          "label": { "en": "Employment", "sv": "Anställning" },
           "type": "string",
           "control": "select",
-          "options": ["Permanent, full time", "Permanent, part time", "Fixed term"]
+          "options": ["Permanent, full time", "Permanent, part time", "Fixed term"],
+          "translated": false
         },
-        "closingDate": { "label": "Last day to apply", "type": "date", "control": "date" },
+        "closingDate": { "label": { "en": "Last day to apply", "sv": "Sista ansökningsdag" }, "type": "date", "control": "date", "translated": false },
         "seo": {}
       }
     },
     "band": {
-      "label": "Band",
-      "plural": "Bands",
+      "label": { "en": "Band", "sv": "Band" },
+      "plural": { "en": "Bands", "sv": "Band" },
       "collection": "bands",
       "elements": ["paragraph", "heading", "list", "form", "section", "list-directive", "eyebrow", "small"]
     }
   },
   "taxonomies": {
-    "authors": { "address": "/insights/author/{slug}/" },
-    "category": { "address": "/insights/category/{path}/" },
-    "topics": { "address": "/insights/topic/{slug}/" },
-    "solutions": { "label": "Solution", "plural": "Solutions", "collection": "solutions" }
+    "authors": { "address": { "en_GB": "/insights/author/{slug}/", "sv_SE": "/insikter/skribent/{slug}/" } },
+    "category": { "address": { "en_GB": "/insights/category/{path}/", "sv_SE": "/insikter/kategori/{path}/" } },
+    "topics": { "address": { "en_GB": "/insights/topic/{slug}/", "sv_SE": "/insikter/amne/{slug}/" } },
+    "solutions": { "label": { "en": "Solution", "sv": "Lösning" }, "plural": { "en": "Solutions", "sv": "Lösningar" }, "collection": "solutions" }
   },
   "presentations": {
     "cards": { "label": "Cards", "options": {} },
@@ -145,87 +149,114 @@
     "search": { "label": "Links under the search box" }
   },
   "settings": {
-    "headerActionLabel": { "label": "Header: call to action", "type": "string", "control": "text" },
-    "headerActionPage": { "label": "Header: page the call to action leads to", "type": "post", "control": "post" },
-    "headerMenuWord": { "label": "Header: the menu button's word", "type": "string", "control": "text" },
-    "headerSearchWord": { "label": "Header: the word in the empty search field", "type": "string", "control": "text" },
-    "footerAbout": { "label": "Footer: about the company", "type": "string", "control": "textarea" },
-    "footerNote": { "label": "Footer: note beside the publisher's details", "type": "string", "control": "textarea" },
-    "cookieDeclarationNote": { "label": "Cookie policy: the note after the declaration", "type": "string", "control": "textarea" },
-    "articleMoreLabel": { "label": "Article: the link under Read more", "type": "string", "control": "text" },
-    "articleMorePage": { "label": "Article: the page that link leads to", "type": "post", "control": "post" },
-    "caseStudyFactsHeading": { "label": "Case study: the heading over the project's facts", "type": "string", "control": "text" },
-    "caseStudyMoreHeading": { "label": "Case study: the heading over the other case studies", "type": "string", "control": "text" },
-    "caseStudyMoreLabel": { "label": "Case study: the link under the other case studies", "type": "string", "control": "text" },
-    "caseStudyMorePage": { "label": "Case study: the page that link leads to", "type": "post", "control": "post" },
-    "caseStudyClosing": { "label": "Case study: the band that closes it", "type": "insert", "control": "insert", "postType": "band" },
-    "vacancyApplyLabel": { "label": "Vacancy: the action to the crosshead on how to apply, in that crosshead's words", "type": "string", "control": "text" },
-    "vacancyMenuLabel": { "label": "Vacancy: the label of the menu beside the text", "type": "string", "control": "text" },
-    "vacancyOthersHeading": { "label": "Vacancy: the heading over the other vacancies", "type": "string", "control": "text" },
-    "vacancyAllLabel": { "label": "Vacancy: the link under the other vacancies", "type": "string", "control": "text" },
-    "vacancyAllPage": { "label": "Vacancy: the page that link leads to", "type": "post", "control": "post" },
-    "vacancyAllAnchor": { "label": "Vacancy: the section of that page the link leads to, by its anchor", "type": "string", "control": "text" },
-    "termNewsletter": { "label": "Term page: the newsletter band", "type": "insert", "control": "insert", "postType": "band" }
+    "slogan": { "label": "Header: the slogan beside the logo", "type": "string", "control": "text", "translated": true },
+    "headerActionLabel": { "label": "Header: call to action", "type": "string", "control": "text", "translated": true },
+    "headerActionPage": { "label": "Header: page the call to action leads to", "type": "post", "control": "post", "translated": false },
+    "headerMenuWord": { "label": "Header: the menu button's word", "type": "string", "control": "text", "translated": true },
+    "headerSearchWord": { "label": "Header: the word in the empty search field", "type": "string", "control": "text", "translated": true },
+    "footerAbout": { "label": "Footer: about the company", "type": "string", "control": "textarea", "translated": true },
+    "footerNote": { "label": "Footer: note beside the publisher's details", "type": "string", "control": "textarea", "translated": true },
+    "cookieDeclarationNote": { "label": "Cookie policy: the note after the declaration", "type": "string", "control": "textarea", "translated": true },
+    "articleMoreLabel": { "label": "Article: the link under Read more", "type": "string", "control": "text", "translated": true },
+    "articleMorePage": { "label": "Article: the page that link leads to", "type": "post", "control": "post", "translated": false },
+    "caseStudyFactsHeading": { "label": "Case study: the heading over the project's facts", "type": "string", "control": "text", "translated": true },
+    "caseStudyMoreHeading": { "label": "Case study: the heading over the other case studies", "type": "string", "control": "text", "translated": true },
+    "caseStudyMoreLabel": { "label": "Case study: the link under the other case studies", "type": "string", "control": "text", "translated": true },
+    "caseStudyMorePage": { "label": "Case study: the page that link leads to", "type": "post", "control": "post", "translated": false },
+    "caseStudyClosing": { "label": "Case study: the band that closes it", "type": "insert", "control": "insert", "postType": "band", "translated": false },
+    "vacancyApplyLabel": { "label": "Vacancy: the action to the crosshead on how to apply, in that crosshead's words", "type": "string", "control": "text", "translated": true },
+    "vacancyMenuLabel": { "label": "Vacancy: the label of the menu beside the text", "type": "string", "control": "text", "translated": true },
+    "vacancyOthersHeading": { "label": "Vacancy: the heading over the other vacancies", "type": "string", "control": "text", "translated": true },
+    "vacancyAllLabel": { "label": "Vacancy: the link under the other vacancies", "type": "string", "control": "text", "translated": true },
+    "vacancyAllPage": { "label": "Vacancy: the page that link leads to", "type": "post", "control": "post", "translated": false },
+    "vacancyAllAnchor": { "label": "Vacancy: the section of that page the link leads to, by its anchor", "type": "string", "control": "text", "translated": true },
+    "termNewsletter": { "label": "Term page: the newsletter band", "type": "insert", "control": "insert", "postType": "band", "translated": false }
   },
   "forms": {
     "contact": {
-      "label": "Contact us",
+      "label": { "en_GB": "Contact us", "sv_SE": "Kontakta oss" },
       "fields": [
-        { "name": "name", "label": "Your name", "kind": "text", "required": true },
-        { "name": "company", "label": "Company", "kind": "text", "required": false },
-        { "name": "email", "label": "E-mail", "kind": "email", "required": true },
-        { "name": "telephone", "label": "Telephone", "kind": "tel", "required": false, "help": "If you would rather we call you." },
+        { "name": "name", "label": { "en_GB": "Your name", "sv_SE": "Ditt namn" }, "kind": "text", "required": true },
+        { "name": "company", "label": { "en_GB": "Company", "sv_SE": "Företag" }, "kind": "text", "required": false },
+        { "name": "email", "label": { "en_GB": "E-mail", "sv_SE": "E-post" }, "kind": "email", "required": true },
+        { "name": "telephone", "label": { "en_GB": "Telephone", "sv_SE": "Telefon" }, "kind": "tel", "required": false, "help": { "en_GB": "If you would rather we call you.", "sv_SE": "Om du hellre vill att vi ringer dig." } },
         {
           "name": "subject",
-          "label": "What it concerns",
+          "label": { "en_GB": "What it concerns", "sv_SE": "Vad det gäller" },
           "kind": "select",
           "required": true,
-          "options": ["A new system for our site", "A system you already run for us", "Ampfield Pilot", "Working at Ampfield", "Press", "Something else"]
+          "options": [
+            { "en_GB": "A new system for our site", "sv_SE": "En ny anläggning hos oss" },
+            { "en_GB": "A system you already run for us", "sv_SE": "En anläggning som ni redan driver åt oss" },
+            "Ampfield Pilot",
+            { "en_GB": "Working at Ampfield", "sv_SE": "Att arbeta på Ampfield" },
+            "Press",
+            { "en_GB": "Something else", "sv_SE": "Något annat" }
+          ]
         },
-        { "name": "message", "label": "Message", "kind": "textarea", "required": true, "maxLength": 3000, "help": "If it is about a site, tell us where it is, what the building is used for and roughly how much electricity it uses a year." },
-        { "name": "privacy", "label": "I have read the [privacy policy](/privacy-policy/)", "kind": "acceptance", "help": "It says what we keep of this message, and for how long." }
+        { "name": "message", "label": { "en_GB": "Message", "sv_SE": "Meddelande" }, "kind": "textarea", "required": true, "maxLength": 3000, "help": { "en_GB": "If it is about a site, tell us where it is, what the building is used for and roughly how much electricity it uses a year.", "sv_SE": "Gäller det en anläggning, berätta var den ligger, vad byggnaden används till och ungefär hur mycket el den förbrukar per år." } },
+        { "name": "privacy", "label": { "en_GB": "I have read the [privacy policy](/en/privacy-policy/)", "sv_SE": "Jag har läst [integritetspolicyn](/sv/integritetspolicy/)" }, "kind": "acceptance", "help": { "en_GB": "It says what we keep of this message, and for how long.", "sv_SE": "Där står vad vi sparar av meddelandet, och hur länge." } }
       ]
     },
     "assessment": {
-      "label": "Book a site assessment",
+      "label": { "en_GB": "Book a site assessment", "sv_SE": "Boka ett platsbesök" },
       "fields": [
-        { "name": "name", "label": "Your name", "kind": "text", "required": true },
-        { "name": "company", "label": "Company", "kind": "text", "required": true },
-        { "name": "email", "label": "E-mail", "kind": "email", "required": true },
-        { "name": "telephone", "label": "Telephone", "kind": "tel", "required": true, "help": "The engineer calls you to agree a day for the visit." },
+        { "name": "name", "label": { "en_GB": "Your name", "sv_SE": "Ditt namn" }, "kind": "text", "required": true },
+        { "name": "company", "label": { "en_GB": "Company", "sv_SE": "Företag" }, "kind": "text", "required": true },
+        { "name": "email", "label": { "en_GB": "E-mail", "sv_SE": "E-post" }, "kind": "email", "required": true },
+        { "name": "telephone", "label": { "en_GB": "Telephone", "sv_SE": "Telefon" }, "kind": "tel", "required": true, "help": { "en_GB": "The engineer calls you to agree a day for the visit.", "sv_SE": "Ingenjören ringer dig för att bestämma dag för besöket." } },
         {
           "name": "building",
-          "label": "Kind of building",
+          "label": { "en_GB": "Kind of building", "sv_SE": "Typ av byggnad" },
           "kind": "select",
           "required": true,
-          "options": ["Distribution centre or warehouse", "Factory", "Cold store or food production", "Retail park or shopping centre", "Office or other commercial building", "Something else"]
+          "options": [
+            { "en_GB": "Distribution centre or warehouse", "sv_SE": "Distributionscentral eller lager" },
+            { "en_GB": "Factory", "sv_SE": "Fabrik" },
+            { "en_GB": "Cold store or food production", "sv_SE": "Kyllager eller livsmedelsproduktion" },
+            { "en_GB": "Retail park or shopping centre", "sv_SE": "Handelsområde eller köpcentrum" },
+            { "en_GB": "Office or other commercial building", "sv_SE": "Kontor eller annan kommersiell fastighet" },
+            { "en_GB": "Something else", "sv_SE": "Något annat" }
+          ]
         },
         {
           "name": "roof",
-          "label": "Roughly how large is the roof?",
+          "label": { "en_GB": "Roughly how large is the roof?", "sv_SE": "Ungefär hur stort är taket?" },
           "kind": "radio",
           "required": true,
-          "options": ["Under 2,000 m²", "2,000 to 10,000 m²", "10,000 to 30,000 m²", "Over 30,000 m²", "I don't know"]
+          "options": [
+            { "en_GB": "Under 2,000 m²", "sv_SE": "Under 2 000 m²" },
+            { "en_GB": "2,000 to 10,000 m²", "sv_SE": "2 000–10 000 m²" },
+            { "en_GB": "10,000 to 30,000 m²", "sv_SE": "10 000–30 000 m²" },
+            { "en_GB": "Over 30,000 m²", "sv_SE": "Över 30 000 m²" },
+            { "en_GB": "I don't know", "sv_SE": "Vet inte" }
+          ]
         },
-        { "name": "consumption", "label": "Yearly electricity use", "kind": "text", "required": false, "maxLength": 100, "help": "In MWh, from your bills. A rough figure is enough, and you can leave it empty." },
+        { "name": "consumption", "label": { "en_GB": "Yearly electricity use", "sv_SE": "Elförbrukning per år" }, "kind": "text", "required": false, "maxLength": 100, "help": { "en_GB": "In MWh, from your bills. A rough figure is enough, and you can leave it empty.", "sv_SE": "I MWh, från dina elräkningar. En ungefärlig siffra räcker, och du kan lämna fältet tomt." } },
         {
           "name": "interests",
-          "label": "Which solutions interest you?",
+          "label": { "en_GB": "Which solutions interest you?", "sv_SE": "Vilka lösningar är du intresserad av?" },
           "kind": "checkboxes",
           "required": false,
-          "options": ["Rooftop solar", "Battery storage", "Fleet charging", "Ampfield Pilot", "Not sure yet"],
-          "help": "Tick as many as you like. The engineer looks at all four either way."
+          "options": [
+            { "en_GB": "Rooftop solar", "sv_SE": "Solceller på tak" },
+            { "en_GB": "Battery storage", "sv_SE": "Batterilager" },
+            { "en_GB": "Fleet charging", "sv_SE": "Laddning för fordonsflottor" },
+            "Ampfield Pilot",
+            { "en_GB": "Not sure yet", "sv_SE": "Vet inte än" }
+          ],
+          "help": { "en_GB": "Tick as many as you like. The engineer looks at all four either way.", "sv_SE": "Kryssa i så många du vill. Ingenjören tittar på alla fyra i alla fall." }
         },
-        { "name": "message", "label": "Anything we should know", "kind": "textarea", "required": false, "maxLength": 3000, "help": "Such as the roof's age, plans to extend the building, or a date you need power by." },
-        { "name": "privacy", "label": "I have read the [privacy policy](/privacy-policy/)", "kind": "acceptance", "help": "It says what we keep of this booking, and for how long." }
+        { "name": "message", "label": { "en_GB": "Anything we should know", "sv_SE": "Annat vi bör veta" }, "kind": "textarea", "required": false, "maxLength": 3000, "help": { "en_GB": "Such as the roof's age, plans to extend the building, or a date you need power by.", "sv_SE": "Till exempel takets ålder, planer på att bygga ut, eller ett datum då du måste ha el." } },
+        { "name": "privacy", "label": { "en_GB": "I have read the [privacy policy](/en/privacy-policy/)", "sv_SE": "Jag har läst [integritetspolicyn](/sv/integritetspolicy/)" }, "kind": "acceptance", "help": { "en_GB": "It says what we keep of this booking, and for how long.", "sv_SE": "Där står vad vi sparar av bokningen, och hur länge." } }
       ],
-      "button": "Book your assessment"
+      "button": { "en_GB": "Book your assessment", "sv_SE": "Boka platsbesöket" }
     },
     "newsletter": {
-      "label": "Newsletter",
+      "label": { "en_GB": "Newsletter", "sv_SE": "Nyhetsbrev" },
       "fields": [
-        { "name": "email", "label": "E-mail", "kind": "email", "required": true },
-        { "name": "privacy", "label": "Send me Ampfield's newsletter. I have read the [privacy policy](/privacy-policy/).", "kind": "acceptance", "help": "One e-mail at the start of each month. Every issue has a link to unsubscribe." }
+        { "name": "email", "label": { "en_GB": "E-mail", "sv_SE": "E-post" }, "kind": "email", "required": true },
+        { "name": "privacy", "label": { "en_GB": "Send me Ampfield's newsletter. I have read the [privacy policy](/en/privacy-policy/).", "sv_SE": "Skicka Ampfields nyhetsbrev till mig. Jag har läst [integritetspolicyn](/sv/integritetspolicy/)." }, "kind": "acceptance", "help": { "en_GB": "One e-mail at the start of each month. Every issue has a link to unsubscribe.", "sv_SE": "Ett utskick i början av varje månad. Varje utskick har en länk för att avsluta prenumerationen." } }
       ]
     }
   }

@@ -1,13 +1,15 @@
 ---
 // Every page's frame: Konzilo Design's Page, Header and Footer, as its docs/spec/konzilo.md shows a Konzilo site's
 // layout, with what the core writes on every page placed in them: its head (Head), its consent banner, first in the
-// body, and its consent controls, in the footer's lower B2. The header holds the logo and slogan, the search, the menu
-// button with the megamenu, and the call to action; the footer the brand, the social links, the words about the
-// company, the menu's top level, the publisher's details, the note, the legal pages and the consent controls. Their
-// props come from src/lib/frame.js. The publisher's details stand in the lower A1, written as Konzilo Design's `wire`
+// body, and its consent controls, in the footer's lower B2. The header holds the logo and slogan, the search, the
+// language switcher, the menu button with the megamenu, and the call to action; the footer the brand, the social
+// links, the words about the company, the menu's top level, the publisher's details, the note, the legal pages and
+// the consent controls. Their props come from src/lib/frame.js. The publisher's details stand in the lower A1, written as Konzilo Design's `wire`
 // writes them: those Sweden's e-handelslagen asks a site that offers services to give, from the publisher of the
-// core's search and sharing settings, labelled with the core's frame texts in the page's language. A canvas, the
-// core's blank page, has neither header nor footer.
+// core's search and sharing settings, labelled with the core's frame texts in the page's language, its place,
+// country, register and supervisory authority the page's language's. Every word is the page's language's: the
+// settings and menus of its language, and its search page, whose address is that language's (searchAddress()). A
+// canvas, the core's blank page, has neither header nor footer.
 //
 // Page holds the page's one <main>, so a template writes none.
 import design from '../../design/site.design.json';
@@ -17,13 +19,14 @@ import ConsentBanner from '@kntnt/konzilo/astro/ConsentBanner.astro';
 import ConsentControls from '@kntnt/konzilo/astro/ConsentControls.astro';
 import Head from '@kntnt/konzilo/astro/Head.astro';
 import { builtInType, legalPages, oneLine, postalAddress as postalAddressOf } from '@kntnt/konzilo/astro/helpers';
-import { pageTexts, startPage } from '@kntnt/konzilo/astro/languages';
+import { languageSwitcher, pageLanguage, pageTexts, startPage } from '@kntnt/konzilo/astro/languages';
 import { siteMenu, siteSettings } from '@kntnt/konzilo/astro/site-settings';
 import Footer from '@kntnt/konzilo-design/components/Footer.astro';
 import Header from '@kntnt/konzilo-design/components/Header.astro';
 import Page from '@kntnt/konzilo-design/components/Page.astro';
 import '@kntnt/konzilo-design/components.css';
 import { frameProps } from '../lib/frame.js';
+import { headerWords } from '../lib/words.js';
 
 const { entry, title, page } = Astro.props;
 const framed = builtInType(entry) !== 'canvas';
@@ -33,6 +36,15 @@ const menus = {
   social: (await siteMenu('social', Astro.url)) ?? [],
   search: (await siteMenu('search', Astro.url)) ?? [],
 };
+const language = pageLanguage(Astro.url);
+const texts = pageTexts(Astro.url);
+const switcher = await languageSwitcher(Astro.url, entry);
+// The search page's address in the page's language: the core's searchPage() gives it, but its package does not export
+// it (design/gaps.md), so it is read here as the core reads it, the language's address after its prefix.
+const searchAddress = (() => {
+  const { address } = description.search;
+  return `/${language.prefix}${typeof address === 'string' ? address : address[language.locale]}`;
+})();
 const frame = frameProps({
   design,
   settings,
@@ -40,11 +52,14 @@ const frame = frameProps({
   legal: legalPages(settings),
   current: Astro.url.pathname,
   base: import.meta.env.BASE_URL,
-  home: startPage(),
-  search: { address: description.search.address, label: pageTexts(Astro.url).search.label },
+  home: startPage(language),
+  search: { address: searchAddress, label: texts.search.label },
+  switcher,
+  // The header's words in the page's language: the core's texts where it has them, else the language's own.
+  words: { ...headerWords(language.locale), mainMenu: texts.frame.mainMenu, search: texts.search.submit, searchHeading: texts.search.title, ...(switcher ? { languages: switcher.label } : {}) },
 });
 // The publisher's details, each line, where the publisher has a name.
-const words = pageTexts(Astro.url).frame;
+const words = texts.frame;
 const publisher = settings.search?.publisher ?? {};
 const postalAddress = postalAddressOf(publisher);
 const supervisoryAuthority = oneLine(publisher.supervisoryAuthority);

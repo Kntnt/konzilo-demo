@@ -1,7 +1,11 @@
 import { defineConfig } from 'astro/config';
 import konzilo from '@kntnt/konzilo/astro';
 import { DESIGN_DIRECTIVES, DESIGN_PRESENTATIONS, fromDesign } from '@kntnt/konzilo-design/konzilo';
+import { readFileSync } from 'node:fs';
 import { searchTexts } from './src/lib/search-texts.js';
+
+// The site's languages, as site-description.json declares them, the main language first.
+const { languages } = JSON.parse(readFileSync(new URL('./site-description.json', import.meta.url), 'utf8'));
 
 // Every page is built for the site's public host, which the build's environment names. A local copy answers at
 // Astro's dev server.
@@ -19,8 +23,9 @@ export default defineConfig({
     presentations: DESIGN_PRESENTATIONS,
     searchPage: './src/components/SearchPage.astro',
     termPage: './src/components/TermPage.astro',
-    // The search page's and the search box's words, from design/content/system/search.md.
-    texts: { en_GB: { search: searchTexts() } },
+    // The search page's and the search box's words in each language, from design/content/system/search.md and each
+    // other language's translation of it.
+    texts: Object.fromEntries(languages.map((locale) => [locale, { search: searchTexts(locale) }])),
   })],
   // Code blocks take their colours from the custom properties konzilo.css gives them.
   markdown: {

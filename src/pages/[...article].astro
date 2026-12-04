@@ -1,7 +1,7 @@
 ---
 // An article at its address, /insights/<slug>/ (site-description.json), as Konzilo Design's docs/spec/konzilo.md (The
 // templates, An article) places it: its opening from its fields, with the meta line the core writes by the format the
-// site settings give articles, each author's portrait in its byline, and its topics as pills linked to their pages; its body with the following menu; and
+// site settings give articles, each author's portrait in its byline, and its topics as pills linked to their pages in its language; its body with the following menu; and
 // "Read more", the posts the core's relatedPosts() ranks, with a link to the rest whose words and page are the site's
 // settings. The category over the headline and the menu's label and "Read more" are the package's own.
 import Body from '@kntnt/konzilo/astro/Body.astro';
@@ -25,7 +25,7 @@ const { Content } = await render(entry);
 await givePageContext(Astro, { entry, title: entry.data.headline });
 const settings = (await siteSettings(Astro.url)) ?? {};
 // Each topic with the address of its page.
-const topics = (await getEntries(entry.data.topics ?? [])).map((topic) => ({ name: topic.data.name, url: termUrl('topics', topic) }));
+const topics = await Promise.all((await getEntries(entry.data.topics ?? [])).map(async (topic) => ({ name: topic.data.name, url: await termUrl(topic) })));
 const more = settings.articleMoreLabel && settings.articleMorePage ? { label: settings.articleMoreLabel, href: settings.articleMorePage.url } : undefined;
 ---
 <Site entry={entry} page={page}>

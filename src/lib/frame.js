@@ -1,7 +1,8 @@
 // The frame's props: Konzilo Design's Page, Header and Footer, wired as its docs/spec/konzilo.md shows a Konzilo site
-// wiring them, as the approved design had them. Every word comes from where an Admin changes it:
-// the menus (`main`, `social`, `search`), the site's settings, the core's search texts, or the design file.
-import { footerBrand, footerFromDesign, headerProps, logoAddresses, menuProps, pageProps } from '@kntnt/konzilo-design/design-props';
+// wiring them, as the approved design had them. Every word comes from where an Admin changes it, in the page's
+// language: the menus (`main`, `social`, `search`), the site's settings, the slogan among them, the core's texts, or
+// the language's site.json, for the header's words no setting gives (src/lib/words.js).
+import { footerBrand, footerFromDesign, headerProps, languageProps, logoAddresses, menuProps, pageProps } from '@kntnt/konzilo-design/design-props';
 import { iconHtml, serviceOf } from '@kntnt/konzilo-design/directives';
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -24,8 +25,9 @@ function socialRow(links) {
 // `menus`: the entries of the menus `main`, `social` and `search`. `legal`: the legal pages, each { title, url }.
 // `current`: the page's address, which marks the menu's current entry. `base`: the site's base. `home`: the start
 // page's address. `search`: { address, label }, the search page's address and its field's label from the core's
-// search texts.
-export function frameProps({ design, settings, menus, legal, current, base, home, search }) {
+// search texts. `switcher`: the page in each language it is in, as the core's languageSwitcher() gives it, or null.
+// `words`: the header's words in the page's language, as Header takes them.
+export function frameProps({ design, settings, menus, legal, current, base, home, search, switcher = null, words = {} }) {
   const { header, footer, page } = design.resolved;
   const based = (url) => (url.startsWith('/') && !url.startsWith('//') ? `${base.replace(/\/$/, '')}${url}` : url);
   const links = (entries = []) => entries.filter((entry) => entry.url).map(({ title, url }) => ({ label: title, href: based(url) }));
@@ -33,13 +35,18 @@ export function frameProps({ design, settings, menus, legal, current, base, home
   // Each entry with the line of description an Admin writes under it, which the large menu shows.
   const menu = menuProps(menus.main ?? [], { current, base });
   const action = settings.headerActionPage && settings.headerActionLabel ? { label: settings.headerActionLabel, href: based(settings.headerActionPage.url) } : undefined;
-  const headerFor = headerProps(header, design.project, {
+  // The slogan is the site's own setting, in the page's language, in place of the design file's, which stays the design's
+  // own for its presentation; a language without one shows none. The languages show wherever the page is in several,
+  // so the design's switch for them is on here, as Konzilo Design's wire has it.
+  const headerFor = headerProps({ ...header, language: true }, { ...design.project, slogan: settings.slogan }, {
     menu,
+    languages: languageProps(switcher),
     logos,
     home,
     menuWord: settings.headerMenuWord,
     search: { action: based(search.address), label: search.label, word: settings.headerSearchWord, links: links(menus.search) },
     cta: action,
+    words,
   });
 
   const content = {

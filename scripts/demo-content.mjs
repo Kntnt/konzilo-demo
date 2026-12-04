@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // Makes demo-content/, the site's published demo content (Konzilo's ADR 0025), from the design: the texts in
 // design/content/, the pictures in design/images/ and the logos in design/logo/. design/content/ stays the one
-// place a text is written. This script writes it as source files, as an editor's saves would leave them, and the
-// core's own intake command makes the content files from them, so that demo-content/ holds exactly what the core
-// would publish. It stops, writing nothing, at any refusal or warning of the intake, at any post that is not
+// place a text is written: the main language's at its root, and each other language's translation of a file in the
+// folder of its tag, design/content/sv-SE/, at the same path (design/languages.md). This script writes them as source
+// files, as an editor's saves would leave them, each post in each language's folder under the ID its translations
+// share, and the core's own intake command makes the content files from them, so that demo-content/ holds exactly
+// what the core would publish. It stops at a translation without its original, an original without its translation,
+// and a translation that holds a key its original has not got but its own slug or address. It stops, writing nothing, at any refusal or warning of the intake, at any post that is not
 // live, but one dated after the moment the content is made at, which waits for its date as a scheduled post, and a
 // draft, which says `status: draft` after its title and has no date, and at anything in design/content/ it does not
 // know how to carry over. A scheduled post's file is the one the intake writes once its moment has come; demo-content/
@@ -45,31 +48,42 @@ export const LEFT_OUT = {
   },
 };
 
-// What design/content/site.json holds that is no content file's, and why it is not carried over here.
-//  - `slogan`: the design file's `project.slogan` holds it, and Konzilo Design's header reads it from there.
-//  - `header.search.label`: the search texts' `label` (design/content/system/search.md, read by astro.config.mjs),
-//    which the core's search box and the header's both take; this script holds the two to the same words.
+// What a language's site.json holds that is no content file's, and why it is not carried over here.
+//  - `header.search.label`: the search texts' `label` (design/content/system/search.md, and each other language's,
+//    read by astro.config.mjs), which the core's search box and the header's both take; this script holds the two to
+//    the same words.
 //  - `footer.upper.a1`, `footer.upper.b2`, `footer.lower.a1` and `footer.lower.b2` describe cells the frame fills
 //    from the design, the main menu, the publisher above and the core's consent controls.
-const FRAME_ONLY = ['slogan', 'header.search.label', 'footer.upper.a1', 'footer.upper.b2', 'footer.lower.a1', 'footer.lower.b2'];
+const FRAME_ONLY = ['header.search.label', 'footer.upper.a1', 'footer.upper.b2', 'footer.lower.a1', 'footer.lower.b2'];
+// What a language's site.json holds for the templates alone, which read it themselves (src/lib/words.js): `fields`, the
+// words of the site's own fields and their options in that language, and `words`, Konzilo Design's words in it.
+const TEMPLATES_ONLY = ['fields', 'words'];
 
-// The legal pages the core's settings choose, by their addresses; the footer's legal links must be these.
+// The legal pages the core's settings choose, by their addresses in the main language; the footer's legal links must
+// be these, in each language at its own address.
 const LEGAL_PAGES = { privacyPolicy: '/privacy-policy/', cookiePolicy: '/cookie-policy/', accessibilityStatement: '/accessibility/' };
 
 // The site's identity in its settings: the logo and the site icon, files in design/logo/.
 const IDENTITY = { logo: 'ampfield-logo', icon: 'ampfield-mark' };
 
-// The meta line of an article (design/README.md, "Rules the design keeps").
-const META_LINE_FORMAT = 'By {authors} • Published {date} in {category}';
+// The meta line of an article in each language, by its locale (design/README.md, "Rules the design keeps"; the Swedish
+// in design/languages.md, "Words").
+const META_LINE_FORMAT = { en_GB: 'By {authors} • Published {date} in {category}', sv_SE: 'Av {authors} • Publicerad {date} i {category}' };
 
-// The words the templates show that no post holds, `templates` in design/content/site.json, as the settings of the
-// site's own that hold them (site-description.json): each text as it is, each link as its words and the post at its
-// address, set by the post's ID, with the section it leads to, after #, where a setting holds it, and each band a
-// template places as the insert that holds it, by its file in design/content/bands/.
-function templateSettings(templates, postId, insertId) {
-  const words = (value, where) => (typeof value === 'string' && value.trim() !== '' ? value : stop(`site.json: templates.${where} is no text`));
-  const page = (link, where) => postId(words(link?.href, `${where}.href`).split('#')[0], `site.json: templates.${where}`);
-  const { article, caseStudy, vacancy, termPage } = templates ?? stop('site.json: has no templates, the words the templates show');
+// The publisher's details the core holds in each language (its content-format.md, The site settings): the place, the
+// country, the register and the supervisory authority. Every other detail is one, the same in each language's
+// site.json.
+const PUBLISHER_TRANSLATED = ['locality', 'country', 'tradeRegister', 'supervisoryAuthority'];
+
+// The words the templates show that no post holds, `templates` in a language's site.json, as the settings of the site's
+// own that hold them (site-description.json): each text as it is, each link as its words and the post at its address,
+// set by the post's ID, with the section it leads to, after #, where a setting holds it, and each band a template
+// places as the insert that holds it, by its file in design/content/bands/. `postId` and `insertId` give the ID in the
+// file's language.
+function templateSettings(templates, postId, insertId, file) {
+  const words = (value, where) => (typeof value === 'string' && value.trim() !== '' ? value : stop(`${file}: templates.${where} is no text`));
+  const page = (link, where) => postId(words(link?.href, `${where}.href`).split('#')[0], `${file}: templates.${where}`);
+  const { article, caseStudy, vacancy, termPage } = templates ?? stop(`${file}: has no templates, the words the templates show`);
   return {
     articleMoreLabel: words(article?.more?.label, 'article.more.label'),
     articleMorePage: page(article?.more, 'article.more'),
@@ -77,17 +91,20 @@ function templateSettings(templates, postId, insertId) {
     caseStudyMoreHeading: words(caseStudy?.moreHeading, 'caseStudy.moreHeading'),
     caseStudyMoreLabel: words(caseStudy?.more?.label, 'caseStudy.more.label'),
     caseStudyMorePage: page(caseStudy?.more, 'caseStudy.more'),
-    caseStudyClosing: insertId(words(caseStudy?.closing, 'caseStudy.closing'), 'site.json: templates.caseStudy.closing'),
+    caseStudyClosing: insertId(words(caseStudy?.closing, 'caseStudy.closing'), `${file}: templates.caseStudy.closing`),
     vacancyApplyLabel: words(vacancy?.apply, 'vacancy.apply'),
     vacancyMenuLabel: words(vacancy?.menuLabel, 'vacancy.menuLabel'),
     vacancyOthersHeading: words(vacancy?.othersHeading, 'vacancy.othersHeading'),
     vacancyAllLabel: words(vacancy?.all?.label, 'vacancy.all.label'),
     vacancyAllPage: page(vacancy?.all, 'vacancy.all'),
     vacancyAllAnchor: vacancy.all.href.split('#')[1],
-    termNewsletter: insertId(words(termPage?.newsletter, 'termPage.newsletter'), 'site.json: templates.termPage.newsletter'),
+    termNewsletter: insertId(words(termPage?.newsletter, 'termPage.newsletter'), `${file}: templates.termPage.newsletter`),
   };
 }
 
+// The settings of the site's own that choose a post or an insert: one choice in every language, whose translation each
+// language shows, so each language's site.json must name the same post.
+const CHOICES = ['headerActionPage', 'articleMorePage', 'caseStudyMorePage', 'caseStudyClosing', 'vacancyAllPage', 'termNewsletter'];
 
 // Where a post of each kind is in design/content/, by the folder, and the post type it is.
 const POST_FOLDERS = { pages: 'page', canvases: 'canvas', articles: 'article', 'case-studies': 'case-study', jobs: 'job', bands: 'band' };
@@ -96,12 +113,18 @@ const POST_FOLDERS = { pages: 'page', canvases: 'canvas', articles: 'article', '
 // stays, since the core lets a site neither label its eyebrow for an editor nor require it, and the case study's facts
 // show the customer as a value of its own.
 const EYEBROW_FROM = { 'case-study': 'customer' };
-// The files in design/content/ that are no post or term: what describes the content, and the search page's words.
-const NOT_POSTS = new Set(['README.md', 'editorial.md', 'site.json', 'system/search.md', 'redirects.json']);
-// The Swedish translations, which wait for the core's releases of several languages (design/languages.md).
-const TRANSLATIONS = 'sv-SE/';
+// The files in design/content/ that are no post or term: what describes the content, which the main language alone
+// has, and the site's words and the search page's words, which each language has.
+const MAIN_ONLY = new Set(['README.md', 'editorial.md', 'redirects.json']);
+const EACH_LANGUAGE = new Set(['site.json', 'system/search.md']);
 // The post an Admin chooses for addresses not found.
 const NOT_FOUND = 'system/not-found.md';
+// What a translation's frontmatter may hold that its original's has not: its own address, for a page and a canvas,
+// and its own slug, for a post of any other type with an address. Its keys are otherwise its original's.
+const OWN_KEYS = ['slug', 'address'];
+// What a translation holds as its original does, since the script reads it itself: its date, its status, its type,
+// the posts it is published with, and whether it is kept from search engines.
+const SAME_KEYS = ['type', 'date', 'status', 'publishedWith', 'noindex'];
 
 const DESIGN = join(ROOT, 'design');
 const SOURCE = join(DESIGN, 'content');
@@ -136,9 +159,13 @@ const stop = (message) => {
   throw new Stop(message);
 };
 
-// An ID as Compose's seed gives one (idOf() in the core's src/demo-source.js), from a post's or a term's place,
-// so that these source files and the seed's name each thing alike.
+// An ID as Compose's seed gives one (idOf() in the core's src/demo-source.js), so that these source files and the
+// seed's name each thing alike: on a site in several languages from the translation key a post's translations, or a
+// term's files in the languages, share, which their source files hold as the editing tool writes one; the key from the
+// main language's place. The page for addresses not found, which the seed names by its place alone, keeps an ID from
+// it.
 const idOf = (collection, place) => createHash('sha256').update(`${collection}/${place}`).digest('hex').slice(0, 12);
+const keyOf = (collection, place) => createHash('sha256').update(`${collection}/${place}`).digest('hex').slice(0, 16);
 
 const read = (path) => readFileSync(join(SOURCE, path), 'utf8');
 
@@ -167,11 +194,67 @@ const scalar = (value) => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(T\d{
 const postFile = (fields, body) => `---\n${Object.entries(fields).map(([key, value]) => `${key}: ${scalar(value)}`).join('\n')}\n---\n${body}`;
 const jsonFile = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
+// A type's or a taxonomy's address in a language: the one it gives for the language's locale, or its one address.
+const addressIn = (owner, language) => (owner.address !== null && typeof owner.address === 'object' ? owner.address[language.locale] : owner.address);
 // A regular expression of a type's or a taxonomy's address, its slug or path caught.
 const addressPattern = (address) => new RegExp(`^${address.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace('{slug}', '([a-z0-9_-]+)').replace('{path}', '([a-z0-9_-]+(?:/[a-z0-9_-]+)*)')}$`);
 const fill = (address, place) => address.replace('{slug}', place).replace('{path}', place);
+// An address on the site below a language's prefix, as a visitor reaches it: `/` is the language's start page.
+const prefixed = (language, address) => `/${language.prefix}${address}`;
+// A slug made from a text, as the core makes one (madeSlug() in its src/format/addresses.js).
+const slugOf = (text) => text.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// A text of a form in each language, as the site description declares it: one text where every language's is the
+// same, else one by locale, each link to an address on the site below its language's prefix.
+function byLocale(texts, languages) {
+  const each = languages.map((language, at) => texts[at].replace(/\]\((\/[^)\s]*)\)/g, (_, href) => `](${prefixed(language, href)})`));
+  return each.every((text) => text === each[0]) ? each[0] : Object.fromEntries(languages.map((language, at) => [language.locale, each[at]]));
+}
+
+// The forms as the site description must declare them, from each language's site.json: each label, help text,
+// option and button by locale where the languages' differ.
+function declaredForms(given, languages) {
+  const [main] = given;
+  return Object.fromEntries(Object.entries(main.forms).map(([name, form]) => {
+    const each = given.map((one, at) => one.forms?.[name] ?? stop(`${languages[at].tag}: site.json has no form ${name}`));
+    const fields = form.fields.map((field, index) => {
+      const translations = each.map((one) => one.fields[index]);
+      translations.forEach((one, at) => {
+        if (one?.name !== field.name || one.kind !== field.kind || one.required !== field.required || one.maxLength !== field.maxLength || (one.options?.length ?? 0) !== (field.options?.length ?? 0)) {
+          stop(`${languages[at].tag}: site.json's form ${name} has not the main language's field ${index + 1}, ${field.name}, of the same kind, need, length and number of options`);
+        }
+      });
+      const out = {};
+      for (const [key, value] of Object.entries(field)) {
+        if (key === 'label' || key === 'help') out[key] = byLocale(translations.map((one) => one[key]), languages);
+        else if (key === 'options') out.options = value.map((_, at) => byLocale(translations.map((one) => one.options[at]), languages));
+        else out[key] = value;
+      }
+      return out;
+    });
+    const { confirmation, label, fields: _fields, button, editable, ...rest } = form;
+    if (Object.keys(rest).length > 0) stop(`site.json: the form ${name} holds ${Object.keys(rest).join(', ')}`);
+    return [name, {
+      label: byLocale(each.map((one) => one.label), languages),
+      fields,
+      ...(button !== undefined ? { button: byLocale(each.map((one) => one.button), languages) } : {}),
+      ...(editable !== undefined ? { editable } : {}),
+    }];
+  }));
+}
 
 async function makeSource(site, out) {
+  const { languages } = site;
+  if (languages.length < 2) stop('site-description.json declares one language; this script makes the demo content of a site in several');
+  const [main, ...others] = languages;
+  // The folder of a language's files in design/content/: the root for the main language, else its tag.
+  const folderOf = (language) => (language.main ? '' : `${language.tag}/`);
+  const allFiles = filesIn(SOURCE);
+  const own = (language) => (language.main
+    ? allFiles.filter((path) => !others.some((other) => path.startsWith(folderOf(other))))
+    : allFiles.filter((path) => path.startsWith(folderOf(language))).map((path) => path.slice(folderOf(language).length)));
+
   // Each source file by its path, and the file of design/content/ it was made from.
   const names = new Map();
   const write = (path, contents, from) => {
@@ -200,56 +283,124 @@ async function makeSource(site, out) {
     return `/media/${fileName}`;
   };
 
-  // The posts, each with its place, address and ID.
-  const posts = [];
-  const terms = new Map(Object.values(site.taxonomies).map((taxonomy) => [taxonomy.name, new Map()]));
+  // Each other language's files are translations of the main language's, at the same path: none without an original,
+  // and none of the files that describe the content.
+  const mainFiles = new Set(own(main));
+  for (const language of others) {
+    for (const path of own(language)) {
+      if (MAIN_ONLY.has(path)) stop(`design/content/${folderOf(language)}${path} is a file the main language alone has`);
+      if (!mainFiles.has(path)) stop(`design/content/${folderOf(language)}${path} is a translation of ${path}, which design/content/ has not got`);
+    }
+    for (const path of mainFiles) {
+      if (!MAIN_ONLY.has(path) && !own(language).includes(path)) stop(`design/content/${path} has no translation in ${folderOf(language)}`);
+    }
+  }
+
   const typeOf = (name) => site.types[name] ?? stop(`site-description.json declares no type ${name}`);
-  for (const path of filesIn(SOURCE)) {
-    if (NOT_POSTS.has(path) || path.startsWith(TRANSLATIONS)) continue;
+  const taxonomyOfFolder = (folder) => Object.values(site.taxonomies).find((one) => one.collection === folder);
+
+  // The terms, each with its files in the languages: { taxonomy, slug, id, path, files: Map(tag → { name, slug,
+  // description, image, parent, path }) }, its main language's slug its file's name.
+  const terms = new Map(Object.values(site.taxonomies).map((taxonomy) => [taxonomy.name, new Map()]));
+  // The posts, each translation with its place, address and ID, its original's ID.
+  const posts = [];
+  for (const path of [...mainFiles].sort()) {
+    if (MAIN_ONLY.has(path) || EACH_LANGUAGE.has(path)) continue;
     const [folder] = path.split('/');
-    const taxonomy = Object.values(site.taxonomies).find((one) => one.collection === folder);
+    const taxonomy = taxonomyOfFolder(folder);
     if (taxonomy) {
       const slug = /^[^/]+\/([a-z0-9_-]+)\.json$/.exec(path)?.[1] ?? stop(`${path}: a term is <collection>/<slug>.json`);
+      const key = keyOf(taxonomy.collection, slug);
+      const term = { taxonomy, slug, key, id: idOf(taxonomy.collection, key), path, files: new Map() };
       const { name, description, image, parent, ...rest } = JSON.parse(read(path));
       if (Object.keys(rest).length > 0) stop(`${path}: a term holds a name, a description, an image and a parent, not ${Object.keys(rest).join(', ')}`);
-      terms.get(taxonomy.name).set(slug, { name, description, image, parent, path, id: idOf(taxonomy.collection, slug) });
+      term.files.set(main.tag, { name, slug, description, image, parent, path });
+      for (const language of others) {
+        const at = `${folderOf(language)}${path}`;
+        const { name: itsName, slug: itsSlug, description: itsDescription, image: itsImage, ...more } = JSON.parse(read(at));
+        if (Object.keys(more).length > 0) stop(`${at}: a term's translation holds its name, its slug, its description and its image's alt text, not ${Object.keys(more).join(', ')}`);
+        if (typeof itsSlug !== 'string' || !/^[a-z0-9_-]+$/.test(itsSlug)) stop(`${at}: a term's translation gives its own slug`);
+        if (itsImage !== undefined && (image === undefined || Object.keys(itsImage).join() !== 'alt')) stop(`${at}: a term's translation gives its image's alt text alone, as image.alt, where its original has an image`);
+        if (image !== undefined && itsImage === undefined) stop(`${at}: its original has an image, so its translation gives the image's alt text, as image.alt`);
+        term.files.set(language.tag, { name: itsName, slug: itsSlug, description: itsDescription, image: image === undefined ? undefined : { ...image, alt: itsImage.alt }, parent, path: at });
+      }
+      terms.get(taxonomy.name).set(slug, term);
       continue;
     }
     const notFound = path === NOT_FOUND;
     if (!notFound && (!Object.hasOwn(POST_FOLDERS, folder) || !path.endsWith('.md'))) stop(`design/content/${path} is no file this script knows how to carry over`);
     const type = typeOf(notFound ? 'page' : POST_FOLDERS[folder]);
-    const { fields, body } = readPost(path);
-    if (fields.type !== undefined && fields.type !== type.name) stop(`${path}: says it is a ${fields.type}, in the folder of ${type.name}`);
-    let place;
-    let address = null;
-    if (notFound) {
-      place = 'not-found';
-    } else if (type.name === 'page' && fields.address === '/') {
-      // The start page: a page of its own slug, which the settings choose (startPage), and which the site shows at /
-      // and at no other address.
-      if (path !== 'pages/index.md') stop(`${path}: the page at / is pages/index.md`);
-      place = 'home';
-      address = '/';
-    } else if (fields.address !== undefined) {
-      const match = addressPattern(type.address).exec(fields.address) ?? stop(`${path}: ${fields.address} is no address of a ${type.name}, ${type.address}`);
-      place = match[1];
-      address = fields.address;
-      const files = type.hierarchical ? [`${folder}/${place}.md`, `${folder}/${place}/index.md`] : [`${folder}/${place}.md`];
-      if (!files.includes(path)) stop(`${path}: its address, ${address}, says it is ${files.join(' or ')}`);
-    } else {
-      if (type.name === 'page' || type.name === 'canvas') stop(`${path}: a ${type.name} says its address`);
-      place = /^[^/]+\/([a-z0-9_-]+)\.md$/.exec(path)?.[1] ?? stop(`${path}: a ${type.name} is ${folder}/<slug>.md`);
-      // An insert, a post of a type without an address, has none; a template places it.
-      address = type.address ? fill(type.address, place) : null;
+    let original = null;
+    for (const language of languages) {
+      const at = `${folderOf(language)}${path}`;
+      const { fields, body } = readPost(at);
+      if (fields.type !== undefined && fields.type !== type.name) stop(`${at}: says it is a ${fields.type}, in the folder of ${type.name}`);
+      if (original) {
+        const extra = Object.keys(fields).filter((key) => !Object.hasOwn(original.fields, key) && !OWN_KEYS.includes(key));
+        if (extra.length > 0) stop(`${at}: holds ${extra.join(', ')}, which its original, ${path}, has not got`);
+        const differ = SAME_KEYS.filter((key) => !same(fields[key], original.fields[key]));
+        if (differ.length > 0) stop(`${at}: its ${differ.join(', ')} must be its original's, ${path}'s`);
+      }
+      const typeAddress = type.address === null ? null : addressIn(type, language);
+      let place;
+      let address = null;
+      if (notFound) {
+        place = 'not-found';
+      } else if (type.name === 'page' && fields.address === '/') {
+        // The start page: a page of its own slug, made from its name in breadcrumbs, which the settings choose
+        // (startPage), and which the site shows at its language's prefix and at no other address.
+        if (path !== 'pages/index.md') stop(`${at}: the page at / is pages/index.md`);
+        place = slugOf(fields.breadcrumb ?? stop(`${at}: the start page has its name in breadcrumbs`));
+        address = '/';
+      } else if (fields.address !== undefined) {
+        const match = addressPattern(typeAddress).exec(fields.address) ?? stop(`${at}: ${fields.address} is no address of a ${type.name} in ${language.tag}, ${typeAddress}`);
+        place = match[1];
+        address = fields.address;
+        if (!original) {
+          const files = type.hierarchical ? [`${folder}/${place}.md`, `${folder}/${place}/index.md`] : [`${folder}/${place}.md`];
+          if (!files.includes(path)) stop(`${path}: its address, ${address}, says it is ${files.join(' or ')}`);
+        } else if (original.place.split('/').length !== place.split('/').length) {
+          stop(`${at}: its address, ${address}, stands at another depth than its original's, ${original.address}`);
+        }
+      } else {
+        if (type.name === 'page' || type.name === 'canvas') stop(`${at}: a ${type.name} says its address`);
+        if (!original) {
+          place = /^[^/]+\/([a-z0-9_-]+)\.md$/.exec(path)?.[1] ?? stop(`${path}: a ${type.name} is ${folder}/<slug>.md`);
+        } else if (type.address) {
+          place = typeof fields.slug === 'string' && /^[a-z0-9_-]+$/.test(fields.slug) ? fields.slug : stop(`${at}: a translation of a ${type.name} gives its own slug`);
+        } else {
+          // An insert, a post of a type without an address, keeps its original's slug.
+          place = original.place;
+        }
+        // An insert has no address; a template places it.
+        address = typeAddress ? fill(typeAddress, place) : null;
+      }
+      if (original === null && fields.slug !== undefined) stop(`${path}: the main language's file takes its slug from its file's name or its address`);
+      const key = notFound ? null : original?.key ?? keyOf(type.collection, place);
+      const post = { path: at, original: original?.path ?? path, language, type, fields, body, place, address, key, id: original?.id ?? (notFound ? idOf(type.collection, place) : idOf(type.collection, key)), notFound };
+      original ??= post;
+      posts.push(post);
     }
-    posts.push({ path, type, fields, body, place, address, id: idOf(type.collection, place), notFound });
   }
+  // A translation of a hierarchical post stands below its parent's translation.
+  for (const post of posts) {
+    if (!post.type.hierarchical || post.notFound || post.address === '/' || !post.place.includes('/')) continue;
+    const above = post.place.split('/').slice(0, -1).join('/');
+    const mainPost = posts.find((one) => one.language.main && one.original === post.original);
+    const mainAbove = mainPost.place.split('/').slice(0, -1).join('/');
+    const parent = posts.find((one) => one.language.main && one.type === post.type && one.place === mainAbove) ?? stop(`${post.path}: stands below ${mainAbove}, which no ${post.type.name} is`);
+    const parentHere = posts.find((one) => one.language === post.language && one.id === parent.id);
+    if (parentHere.place !== above) stop(`${post.path}: its address says it stands below ${above}, and its parent's translation, ${parentHere.path}, is at ${parentHere.place}`);
+    post.parent = parent.id;
+  }
+  const inLanguage = (language) => posts.filter((post) => post.language === language);
 
   // The documents, each design/documents/<slug>.pdf with its facts beside it, <slug>.json, its title, its page count and
   // its cover, as an editor's upload leaves one in the source, as Compose's seed makes one of demo content (the core's
   // content-format.md, Source files): its original, documents/<slug>-<ten hex digits of its SHA-256>.pdf, and its entry
   // in the document library, document-library/<ID>.json, the ID made from its slug as the seed makes it. A link to its
-  // address, /documents/<slug>.pdf, names it by that ID. The source it is printed from, <slug>.html, stays out.
+  // address, /documents/<slug>.pdf, names it by that ID, in every language. The source it is printed from, <slug>.html,
+  // stays out.
   const documentAt = new Map();
   for (const name of existsSync(DOCUMENTS) ? filesIn(DOCUMENTS) : []) {
     if (name.endsWith('.html')) continue;
@@ -274,33 +425,38 @@ async function makeSource(site, out) {
     documentAt.set(`/documents/${slug}.pdf`, id);
   }
 
-  // What a link may lead to: a post by its address, a term's page, a document, and the site's own pages that are no
-  // post.
-  const postAt = new Map(posts.filter((post) => post.address).map((post) => [post.address, post]));
-  const termAt = new Map();
+  // What a link may lead to in each language, by the language's tag: a post by its address in that language, a term's
+  // page, a document, and the site's own pages that are no post, its search page and its feeds.
+  const postAt = new Map(languages.map((language) => [language.tag, new Map(inLanguage(language).filter((post) => post.address).map((post) => [post.address, post]))]));
+  const termAt = new Map(languages.map((language) => [language.tag, new Map()]));
   for (const taxonomy of Object.values(site.taxonomies)) {
     if (!taxonomy.address) continue;
-    for (const [slug, term] of terms.get(taxonomy.name)) termAt.set(fill(taxonomy.address, slug), term);
+    for (const language of languages) {
+      for (const term of terms.get(taxonomy.name).values()) termAt.get(language.tag).set(fill(addressIn(taxonomy, language), term.files.get(language.tag).slug), term);
+    }
   }
-  const feeds = Object.values(site.types).map((type) => type.feed).filter(Boolean);
-  const pagesOfItsOwn = new Set(['/', site.search?.address, ...feeds].filter(Boolean));
-  // A link's target as an editor's save holds it: a post or a term by its ID, else as it is.
-  const target = (href, where, own) => {
+  const pagesOfItsOwn = new Map(languages.map((language) => {
+    const feeds = Object.values(site.types).map((type) => type.feed).filter(Boolean).map((feed) => (typeof feed === 'object' ? feed[language.locale] : feed));
+    return [language.tag, new Set([site.search ? addressIn(site.search, language) : null, ...feeds].filter(Boolean))];
+  }));
+  // A link's target as an editor's save holds it: a post or a term by its ID, which leads to it in the linking file's
+  // language, a page of the site's own below the language's prefix, else as it is.
+  const target = (href, where, ownPost, language) => {
     if (/^(https?:|mailto:|tel:)/.test(href)) return href;
     if (href.startsWith('#')) {
-      if (!own) stop(`${where}: links to ${href} alone, where there is no post to name`);
-      return `konzilo:${own.id}${href}`;
+      if (!ownPost) stop(`${where}: links to ${href} alone, where there is no post to name`);
+      return `konzilo:${ownPost.id}${href}`;
     }
     const [address, fragment] = href.split('#');
     if (!address.startsWith('/')) stop(`${where}: links to ${href}, which is no address on the site, http, https, mailto or tel`);
     if (documentAt.has(address)) return fragment === undefined ? `konzilo:${documentAt.get(address)}` : stop(`${where}: links to ${href}, and a link to a document takes no fragment`);
     const fragmentPart = fragment === undefined ? '' : `#${fragment}`;
-    const post = postAt.get(address);
+    const post = postAt.get(language.tag).get(address);
     if (post) return `konzilo:${post.id}${fragmentPart}`;
-    const term = termAt.get(address);
+    const term = termAt.get(language.tag).get(address);
     if (term) return `konzilo:${term.id}${fragmentPart}`;
-    if (pagesOfItsOwn.has(address)) return href;
-    return stop(`${where}: links to ${href}, which no post, term or page of the site's own is at`);
+    if (pagesOfItsOwn.get(language.tag).has(address)) return `${prefixed(language, address)}${fragmentPart}`;
+    return stop(`${where}: links to ${href}, which no post, term or page of the site's own is at in ${language.tag}`);
   };
 
   // A body as an editor's save holds it: pictures by their originals in media/, links to posts and terms by ID.
@@ -309,24 +465,20 @@ async function makeSource(site, out) {
     if (/<a\s[^>]*href=/i.test(post.body)) stop(`${post.path}: holds an HTML link, which this script does not carry over`);
     const body = post.body.replace(/(!?)\[((?:[^[\]\n]|\[[^\]\n]*\])*)\]\(([^()\s]+)\)/g, (whole, bang, text, href) => {
       if (bang) return `![${text}](${picture(href, post.path)})`;
-      return `[${text}](${target(href, post.path, post)})`;
+      return `[${text}](${target(href, post.path, post, post.language)})`;
     });
     if (/\((?:image|logo):/.test(body)) stop(`${post.path}: refers to a picture where this script does not find it`);
     return body;
   };
 
   const termId = (taxonomy, slug, where) => (terms.get(taxonomy.name).get(slug) ?? stop(`${where}: names the ${taxonomy.name} ${slug}, which design/content/${taxonomy.collection}/ has not got`)).id;
+  const sourceFile = (post) => `${post.type.collection}/${post.language.tag}/${post.id}.md`;
 
   for (const post of posts) {
     const { path, type, fields, place } = post;
     const fieldsOf = new Map(type.fields.map((field) => [field.name, field]));
-    const segments = place.split('/');
-    const written = { title: fields.title ?? stop(`${path}: has no title`), slug: segments.at(-1) };
-    if (type.hierarchical && segments.length > 1) {
-      const parent = segments.slice(0, -1).join('/');
-      if (!posts.some((one) => one.type === type && one.place === parent)) stop(`${path}: stands below ${parent}, which no ${type.name} is`);
-      written.parent = idOf(type.collection, parent);
-    }
+    const written = { title: fields.title ?? stop(`${path}: has no title`), slug: place.split('/').at(-1) };
+    if (post.parent) written.parent = post.parent;
     // A draft, which design/content/ marks as demo content does, `status: draft` and no date, is saved as a draft.
     if (fields.status !== undefined && fields.status !== 'draft') stop(`${path}: its status is ${fields.status}; design/content/ marks a draft alone, by status: draft`);
     post.draft = fields.status === 'draft';
@@ -338,7 +490,7 @@ async function makeSource(site, out) {
     written.status = post.draft ? 'draft' : post.scheduled ? 'scheduled' : 'published';
     if (date !== null) written.date = date;
     for (const [key, value] of Object.entries(fields)) {
-      if (['type', 'address', 'title', 'date', 'status'].includes(key)) continue;
+      if (['type', 'address', 'title', 'date', 'status', ...OWN_KEYS].includes(key)) continue;
       if (key === 'modified') {
         // LEFT_OUT.modified
         if (value !== date) left.modified.push(path);
@@ -360,8 +512,9 @@ async function makeSource(site, out) {
         written.sharing = { image: { ...value, src: picture(value.src, path) } };
         continue;
       }
-      // The posts it is set to be published with, by their files in design/content/, which the source keeps in
-      // publishing-sets.json and never in a post's file (the core's content-format.md, Publishing sets).
+      // The posts it is set to be published with, by their files in design/content/, the main language's, which the
+      // source keeps in publishing-sets.json and never in a post's file (the core's content-format.md, Publishing
+      // sets); a set ties a post's translations with it.
       if (key === 'publishedWith') {
         post.publishedWith = Array.isArray(value) ? value : stop(`${path}: publishedWith is a list of the files of the posts it is published with`);
         continue;
@@ -375,115 +528,176 @@ async function makeSource(site, out) {
     }
     const eyebrowFrom = EYEBROW_FROM[type.name];
     if (eyebrowFrom && written.eyebrow === undefined && written[eyebrowFrom] !== undefined) written.eyebrow = written[eyebrowFrom];
-    write(`${type.collection}/${post.id}.md`, postFile(written, bodyOf(post)), path);
+    if (post.key) written.translationKey = post.key;
+    write(sourceFile(post), postFile(written, bodyOf(post)), path);
   }
 
-  // The publishing sets, as an Editor's save of a post's form leaves them: each post that names others, with them, by
-  // their IDs. Only a post not yet published can be a member, a scheduled post or a draft.
+  // The publishing sets, as an Editor's save of a post's form leaves them: each post of the main language that names
+  // others, with them, by their IDs, which are their translations' too. Only a post not yet published can be a member,
+  // a scheduled post or a draft.
   const sets = [];
-  for (const post of posts.filter((one) => one.publishedWith)) {
-    const members = [post, ...post.publishedWith.map((other) => posts.find((one) => one.path === other) ?? stop(`${post.path}: publishedWith names ${other}, which is no post of design/content/`))];
+  const marking = posts.filter((one) => one.language.main && one.publishedWith);
+  for (const post of marking) {
+    const members = [post, ...post.publishedWith.map((other) => posts.find((one) => one.language.main && one.path === other) ?? stop(`${post.path}: publishedWith names ${other}, which is no post of design/content/`))];
     const published = members.filter((one) => !one.scheduled && !one.draft);
     if (published.length > 0) stop(`${post.path}: a publishing set holds posts not yet published alone, and ${published.map((one) => one.path).join(', ')} is published`);
     sets.push({ members: members.map((one) => ({ post: one.id })) });
   }
-  if (sets.length > 0) write('publishing-sets.json', jsonFile({ sets }), posts.filter((one) => one.publishedWith).map((one) => one.path).join(', '));
+  if (sets.length > 0) write('publishing-sets.json', jsonFile({ sets }), marking.map((one) => one.path).join(', '));
 
   for (const taxonomy of Object.values(site.taxonomies)) {
-    for (const [slug, { name, description, image, parent, id, path }] of terms.get(taxonomy.name)) {
-      const parentId = parent === undefined ? undefined : termId(taxonomy, parent, `${taxonomy.collection}/${slug}.json`);
-      // A term's image, an author's portrait, as a featured image is held: its original in media/, its alt text and its
-      // focal point.
-      const picked = image === undefined ? {} : { image: { ...image, src: picture(image.src, path) } };
-      write(`${taxonomy.collection}/${id}.json`, jsonFile({ name, slug, ...(description === undefined ? {} : { description }), ...picked, ...(parentId === undefined ? {} : { parent: parentId }) }), path);
+    for (const term of terms.get(taxonomy.name).values()) {
+      for (const language of languages) {
+        const { name, slug, description, image, parent, path } = term.files.get(language.tag);
+        const parentId = parent === undefined ? undefined : termId(taxonomy, parent, path);
+        // A term's image, an author's portrait, as a featured image is held: its original in media/, its alt text in the
+        // file's language and its focal point.
+        const picked = image === undefined ? {} : { image: { ...image, src: picture(image.src, path) } };
+        write(`${taxonomy.collection}/${language.tag}/${term.id}.json`, jsonFile({ name, slug, ...(description === undefined ? {} : { description }), ...picked, ...(parentId === undefined ? {} : { parent: parentId }), translationKey: term.key }), path);
+      }
     }
   }
 
-  // The settings and the menus, from design/content/site.json.
-  const given = JSON.parse(read('site.json'));
-  const known = ['title', 'description', 'publisher', 'header', 'menu', 'footer', 'forms', 'cookieDeclaration', 'templates', ...FRAME_ONLY.filter((one) => !one.includes('.'))];
-  const unknown = Object.keys(given).filter((key) => !known.includes(key));
-  const carried = new Set(['cookieDeclaration.note', 'header.cta', 'header.menuWord', 'header.search', 'header.search.word', 'header.search.links', 'footer.upper.b1', 'footer.upper.a2', 'footer.lower.b1', 'footer.lower.a2']);
-  for (const [at, part] of Object.entries({ header: given.header, 'header.search': given.header.search ?? {}, 'footer.upper': given.footer.upper, 'footer.lower': given.footer.lower, cookieDeclaration: given.cookieDeclaration ?? {} })) {
-    unknown.push(...Object.keys(part).map((key) => `${at}.${key}`).filter((key) => !carried.has(key) && !FRAME_ONLY.includes(key)));
-  }
-  if (unknown.length > 0) stop(`site.json: holds ${unknown.join(', ')}, which this script does not carry over`);
-  // The search field's label is the core's search texts', which the header takes too.
-  const { label: searchLabel } = searchTexts();
-  if (given.header.search?.label !== undefined && given.header.search.label !== searchLabel) stop(`site.json: header.search.label is "${given.header.search.label}", and design/content/system/search.md gives site.search.label as "${searchLabel}"; the header's search field takes the latter`);
-  const postId = (address, where) => (postAt.get(address) ?? stop(`${where}: names ${address}, which no post is at`)).id;
-  // An insert, by its file in design/content/: the ID of a post of a type without an address.
-  const insertId = (file, where) => {
-    const post = posts.find((one) => one.path === file) ?? stop(`${where}: names ${file}, which is no file of design/content/`);
-    return post.address === null && !post.notFound ? post.id : stop(`${where}: names ${file}, which is no insert, a post of a type without an address`);
-  };
-  const notFound = posts.find((post) => post.notFound) ?? stop(`${NOT_FOUND} is missing`);
+  // The settings and the menus, from each language's site.json.
+  const given = languages.map((language) => JSON.parse(read(`${folderOf(language)}site.json`)));
+  const fileOf = (language) => `${folderOf(language)}site.json`;
+  const choices = [];
+  const each = languages.map((language, at) => {
+    const one = given[at];
+    const file = fileOf(language);
+    const known = ['title', 'slogan', 'description', 'publisher', 'header', 'menu', 'footer', 'forms', 'cookieDeclaration', 'templates', ...TEMPLATES_ONLY];
+    const unknown = Object.keys(one).filter((key) => !known.includes(key));
+    const carried = new Set(['cookieDeclaration.note', 'header.cta', 'header.menuWord', 'header.search', 'header.search.word', 'header.search.links', 'footer.upper.b1', 'footer.upper.a2', 'footer.lower.b1', 'footer.lower.a2']);
+    for (const [where, part] of Object.entries({ header: one.header, 'header.search': one.header.search ?? {}, 'footer.upper': one.footer.upper, 'footer.lower': one.footer.lower, cookieDeclaration: one.cookieDeclaration ?? {} })) {
+      unknown.push(...Object.keys(part).map((key) => `${where}.${key}`).filter((key) => !carried.has(key) && !FRAME_ONLY.includes(key)));
+    }
+    if (unknown.length > 0) stop(`${file}: holds ${unknown.join(', ')}, which this script does not carry over`);
+    // The search field's label is the core's search texts', which the header takes too.
+    const { label: searchLabel } = searchTexts(language.locale);
+    if (one.header.search?.label !== undefined && one.header.search.label !== searchLabel) stop(`${file}: header.search.label is "${one.header.search.label}", and the search page's words in ${language.tag} give site.search.label as "${searchLabel}"; the header's search field takes the latter`);
+    const postId = (address, where) => (postAt.get(language.tag).get(address) ?? stop(`${where}: names ${address}, which no post is at in ${language.tag}`)).id;
+    // An insert, by its file in design/content/: the ID of a post of a type without an address.
+    const insertId = (path, where) => {
+      const post = inLanguage(language).find((one) => one.original === path) ?? stop(`${where}: names ${path}, which is no file of design/content/`);
+      return post.address === null && !post.notFound ? post.id : stop(`${where}: names ${path}, which is no insert, a post of a type without an address`);
+    };
+    const entries = (items, where) => items.map(({ title, url, items: under, description, ...rest }, index) => {
+      const here = `${where}.${index + 1}`;
+      if (Object.keys(rest).length > 0) stop(`${file}: the menu's entry ${here} holds ${Object.keys(rest).join(', ')}`);
+      const lead = url === undefined ? {} : target(url, `${file}: the menu's entry ${here}`, null, language);
+      const to = typeof lead === 'string' && lead.startsWith('konzilo:') ? { post: lead.slice('konzilo:'.length) } : url === undefined ? {} : { url: lead };
+      // The line under the entry, as the large menu shows it.
+      return { title, ...to, ...(description !== undefined ? { description } : {}), ...(under ? { items: entries(under, here) } : {}) };
+    });
+    write(`menus/${language.tag}/main.json`, jsonFile({ items: entries(one.menu.items, 'main') }), file);
+    write(`menus/${language.tag}/social.json`, jsonFile({ items: entries(one.footer.upper.b1.links.map(({ label, href }) => ({ title: label, url: href })), 'social') }), file);
+    // The links under the search box, where site.json gives them.
+    const searchLinks = one.header.search?.links ?? [];
+    if (searchLinks.length > 0) write(`menus/${language.tag}/search.json`, jsonFile({ items: entries(searchLinks.map(({ label, href }) => ({ title: label, url: href })), 'search') }), file);
 
-  const entries = (items, where) => items.map(({ title, url, items: under, description, ...rest }, at) => {
-    const here = `${where}.${at + 1}`;
-    if (Object.keys(rest).length > 0) stop(`site.json: the menu's entry ${here} holds ${Object.keys(rest).join(', ')}`);
-    const lead = url === undefined ? {} : target(url, `site.json: the menu's entry ${here}`, null);
-    const to = typeof lead === 'string' && lead.startsWith('konzilo:') ? { post: lead.slice('konzilo:'.length) } : url === undefined ? {} : { url: lead };
-    // The line under the entry, as the large menu shows it.
-    return { title, ...to, ...(description !== undefined ? { description } : {}), ...(under ? { items: entries(under, here) } : {}) };
+    // The footer's legal links are the legal pages, each by its post's title and at its address in the language, as
+    // the frame shows them.
+    const legalPages = Object.fromEntries(Object.entries(LEGAL_PAGES).map(([role, address]) => [role, (postAt.get(main.tag).get(address) ?? stop(`the legal page ${role}: names ${address}, which no post is at`)).id]));
+    const expected = Object.values(legalPages).map((id) => inLanguage(language).find((post) => post.id === id)).map((post) => ({ label: post.fields.title, href: post.address }));
+    if (!same(one.footer.lower.a2.links, expected)) stop(`${file}: footer.lower.a2.links must be the legal pages, each by its title, ${JSON.stringify(expected)}, since the frame shows the core's legal pages there`);
+
+    const own = {
+      slogan: one.slogan,
+      headerActionLabel: one.header.cta.label,
+      headerActionPage: postId(one.header.cta.url, `${file}: header.cta`),
+      headerMenuWord: one.header.menuWord,
+      headerSearchWord: one.header.search?.word,
+      footerAbout: one.footer.upper.a2.text,
+      footerNote: one.footer.lower.b1.text,
+      // The words after the cookie policy's declaration, where site.json gives them (design/content/README.md asks for them).
+      cookieDeclarationNote: one.cookieDeclaration?.note,
+      ...templateSettings(one.templates, postId, insertId, file),
+    };
+    choices.push(Object.fromEntries(CHOICES.map((name) => [name, own[name]])));
+    return { own, legalPages };
   });
-  write('menus/main.json', jsonFile({ items: entries(given.menu.items, 'main') }), 'site.json');
-  write('menus/social.json', jsonFile({ items: entries(given.footer.upper.b1.links.map(({ label, href }) => ({ title: label, url: href })), 'social') }), 'site.json');
-  // The links under the search box, where site.json gives them.
-  const searchLinks = given.header.search?.links ?? [];
-  if (searchLinks.length > 0) write('menus/search.json', jsonFile({ items: entries(searchLinks.map(({ label, href }) => ({ title: label, url: href })), 'search') }), 'site.json');
+  // A choice of a post is one in every language: each language's site.json names the same post, at its address there.
+  for (const [at, chosen] of choices.entries()) {
+    if (!same(chosen, choices[0])) stop(`${fileOf(languages[at])}: chooses other posts than ${fileOf(main)}: ${JSON.stringify(chosen)}`);
+    if (!same(each[at].legalPages, each[0].legalPages)) stop(`${fileOf(languages[at])}: its legal pages are other posts than ${fileOf(main)}'s`);
+  }
+  // A setting the languages give: one value where every language's is the same, else one by locale.
+  const inEach = (values) => (values.every((value) => same(value, values[0])) ? values[0] : Object.fromEntries(languages.map((language, at) => [language.locale, values[at]]).filter(([, value]) => value !== undefined)));
+  const ownSettings = {};
+  for (const setting of site.settings) {
+    const values = each.map(({ own: one }) => one[setting.name]);
+    if (values.every((value) => value === undefined)) continue;
+    if (!setting.translated && !values.every((value) => same(value, values[0]))) stop(`site-description.json holds the setting ${setting.name} the same in every language, and the languages' site.json give it differently`);
+    ownSettings[setting.name] = setting.translated ? inEach(values) : values[0];
+  }
+  const unset = Object.keys(each[0].own).filter((name) => !site.settings.some((setting) => setting.name === name));
+  if (unset.length > 0) stop(`site-description.json declares no setting ${unset.join(', ')}, which site.json gives`);
 
-  // The footer's legal links are the legal pages, each by its post's title, as the frame shows them.
-  const legalLinks = given.footer.lower.a2.links;
-  const legalPages = Object.fromEntries(Object.entries(LEGAL_PAGES).map(([role, address]) => [role, postId(address, `the legal page ${role}`)]));
-  const expected = Object.values(LEGAL_PAGES).map((address) => ({ label: postAt.get(address).fields.title, href: address }));
-  if (JSON.stringify(legalLinks) !== JSON.stringify(expected)) stop(`site.json: footer.lower.a2.links must be the legal pages, each by its title, ${JSON.stringify(expected)}, since the frame shows the core's legal pages there`);
+  // The publisher: one, its place, country, register and supervisory authority in each language.
+  const publisher = {};
+  for (const key of new Set(given.flatMap((one) => Object.keys(one.publisher ?? {})))) {
+    const values = given.map((one) => one.publisher?.[key]);
+    if (!PUBLISHER_TRANSLATED.includes(key) && !values.every((value) => same(value, values[0]))) stop(`site.json: the publisher's ${key} is one in every language, and the languages' site.json give it differently`);
+    publisher[key] = PUBLISHER_TRANSLATED.includes(key) ? inEach(values) : values[0];
+  }
 
   // The forms: their label, fields and own button text, where it gives one, are site-description.json's, which must be
-  // site.json's, a link in a field's label written as Markdown, as both take it; the confirmations are settings.
-  const forms = {};
-  for (const [name, { confirmation, label, fields, button, editable, ...rest }] of Object.entries(given.forms)) {
-    if (Object.keys(rest).length > 0) stop(`site.json: the form ${name} holds ${Object.keys(rest).join(', ')}`);
-    forms[name] = { confirmation };
-    const wanted = { label, fields, ...(button !== undefined ? { button } : {}), ...(editable !== undefined ? { editable } : {}) };
-    const declared = JSON.parse(readFileSync(join(ROOT, 'site-description.json'), 'utf8')).forms?.[name];
-    if (JSON.stringify(declared) !== JSON.stringify(wanted)) stop(`site-description.json: the form ${name} is not site.json's: ${JSON.stringify(wanted)}`);
+  // the languages' site.json's, a link in a field's label written as Markdown below its language's prefix, as both take
+  // it; the confirmations are settings.
+  const declared = JSON.parse(readFileSync(join(ROOT, 'site-description.json'), 'utf8')).forms ?? {};
+  const wantedForms = declaredForms(given, languages);
+  for (const [name, form] of Object.entries(wantedForms)) {
+    if (!same(declared[name], form)) stop(`site-description.json: the form ${name} is not the languages' site.json's: ${JSON.stringify(form)}`);
   }
-  const declaredForms = Object.keys(JSON.parse(readFileSync(join(ROOT, 'site-description.json'), 'utf8')).forms ?? {});
-  const extra = declaredForms.filter((name) => !Object.hasOwn(given.forms, name));
+  const extra = Object.keys(declared).filter((name) => !Object.hasOwn(wantedForms, name));
   if (extra.length > 0) stop(`site-description.json declares the forms ${extra.join(', ')}, which site.json has not got`);
+  const forms = Object.fromEntries(Object.keys(wantedForms).map((name) => [name, { confirmation: inEach(given.map((one) => one.forms[name].confirmation)) }]));
 
+  // The words of the site's own types and fields in each other language, which its site.json gives under `fields` and
+  // the site description by interface language, `{ "en": …, "sv": … }`, must be the same; the templates show a
+  // field's label from the site description and a select's options from site.json (src/lib/words.js).
+  const rawTypes = JSON.parse(readFileSync(join(ROOT, 'site-description.json'), 'utf8')).types;
+  for (const [at, language] of languages.entries()) {
+    if (language.main) continue;
+    const subtag = language.locale.split('_')[0];
+    const words = (label) => (typeof label === 'string' ? label : label?.[subtag]);
+    for (const [typeName, { label, plural, fields = {} }] of Object.entries(given[at].fields ?? {})) {
+      const declared = rawTypes[typeName] ?? stop(`${fileOf(language)}: fields names the type ${typeName}, which site-description.json does not declare`);
+      if (label !== words(declared.label) || plural !== words(declared.plural)) stop(`${fileOf(language)}: fields.${typeName} names the type ${label}, ${plural}, and site-description.json in ${subtag} ${words(declared.label)}, ${words(declared.plural)}`);
+      for (const [name, field] of Object.entries(fields)) {
+        const own = declared.fields?.[name] ?? stop(`${fileOf(language)}: fields.${typeName} names the field ${name}, which site-description.json does not declare`);
+        if (field.label !== words(own.label)) stop(`${fileOf(language)}: fields.${typeName}.fields.${name} is labelled ${field.label}, and site-description.json in ${subtag} ${words(own.label)}`);
+        const options = Object.keys(field.options ?? {});
+        if (field.options && !same(options, own.options)) stop(`${fileOf(language)}: fields.${typeName}.fields.${name} gives words for ${options.join(', ')}, and the field's options are ${own.options.join(', ')}`);
+      }
+    }
+  }
+
+  const notFound = posts.find((post) => post.notFound) ?? stop(`${NOT_FOUND} is missing`);
+  const title = inEach(given.map((one) => one.title));
   const settings = {
-    title: given.title,
-    logo: { src: picture(`logo:${IDENTITY.logo}`, 'the site\'s logo'), alt: given.title },
+    title,
+    logo: { src: picture(`logo:${IDENTITY.logo}`, 'the site\'s logo'), alt: given[0].title },
     icon: { src: picture(`logo:${IDENTITY.icon}`, 'the site icon') },
-    headerActionLabel: given.header.cta.label,
-    headerActionPage: postId(given.header.cta.url, 'site.json: header.cta'),
-    headerMenuWord: given.header.menuWord,
-    headerSearchWord: given.header.search?.word,
-    footerAbout: given.footer.upper.a2.text,
-    footerNote: given.footer.lower.b1.text,
-    // The words after the cookie policy's declaration, where site.json gives them (design/content/README.md asks for them).
-    cookieDeclarationNote: given.cookieDeclaration?.note,
-    ...templateSettings(given.templates, postId, insertId),
-    search: { description: given.description, publisher: given.publisher },
-    metaLine: { types: { article: { format: META_LINE_FORMAT } } },
-    legalPages,
+    ...ownSettings,
+    search: { description: inEach(given.map((one) => one.description)), publisher },
+    metaLine: { types: { article: { format: inEach(languages.map((language) => META_LINE_FORMAT[language.locale] ?? stop(`scripts/demo-content.mjs has no meta line in ${language.locale}`))) } } },
+    legalPages: each[0].legalPages,
     forms,
     notFound: { page: notFound.id },
-    startPage: { page: postId('/', 'the start page, pages/index.md') },
+    startPage: { page: (postAt.get(main.tag).get('/') ?? stop('the start page, pages/index.md, is missing')).id },
   };
-  write('settings.json', jsonFile(settings), 'site.json');
+  write('settings.json', jsonFile(settings), languages.map(fileOf).join(', '));
 
   // The site's own redirect rules, design/content/redirects.json, as the Redirects page saves them: a rule whose target
-  // is a post's address leads to the post by its ID, which the intake writes into the post's file as an address of its
-  // own; any other keeps its target.
+  // is a post's address in the main language leads to the post by its ID, which the intake writes into the post's file
+  // as an address of its own; any other keeps its target.
   if (existsSync(join(SOURCE, 'redirects.json'))) {
     const { rules, ...rest } = JSON.parse(read('redirects.json'));
     if (Object.keys(rest).length > 0 || !Array.isArray(rules)) stop(`redirects.json: holds rules alone, not ${Object.keys(rest).join(', ')}`);
     const saved = rules.map(({ from, to, status, ...other }, at) => {
       if (Object.keys(other).length > 0) stop(`redirects.json: rule ${at + 1} holds ${Object.keys(other).join(', ')}`);
-      const post = typeof to === 'string' ? postAt.get(to) : undefined;
+      const post = typeof to === 'string' ? postAt.get(main.tag).get(to) : undefined;
       return post ? { from, post: post.id, status } : { from, ...(to === undefined ? {} : { to }), status };
     });
     write('redirects.json', jsonFile({ rules: saved }), 'redirects.json');
@@ -494,8 +708,13 @@ async function makeSource(site, out) {
     cpSync(file, join(out, 'media', name));
   }
 
-  const addresses = new Map(posts.filter((post) => !post.notFound).map((post) => [`${post.type.collection}/${post.id}.md`, { path: post.path, address: post.address }]));
-  return { left, posts, scheduled: posts.filter((post) => post.scheduled), drafts: posts.filter((post) => post.draft), sets: posts.filter((post) => post.publishedWith), originals: originals.size, addresses, names };
+  // Each post's content file, by its place in its language's folder, and the address it is at below its prefix.
+  for (const post of posts) {
+    post.sourceFile = sourceFile(post);
+    post.contentFile = `${post.type.collection}/${post.language.tag}/${post.place}.md`;
+    post.publicAddress = post.address === null || post.notFound ? null : prefixed(post.language, post.address);
+  }
+  return { left, posts, scheduled: posts.filter((post) => post.scheduled), drafts: posts.filter((post) => post.draft), sets: marking, originals: originals.size, names, languages };
 }
 
 // Whether content/ is a copy of the demo content, as a build fills it: every file of it as demo-content/ holds it, and
@@ -537,17 +756,17 @@ async function main() {
   const content = join(WORK, 'content');
   rmSync(WORK, { recursive: true, force: true });
   const made = await makeSource(site, source);
-  const sourceFile = (post) => `${post.type.collection}/${post.id}.md`;
+  const sourceFile = (post) => post.sourceFile;
 
   // The demo content, as the intake writes it at the moment the content is made at: every post live but the scheduled
   // ones, which wait for their moments and have no file yet, and the drafts, which it keeps off the site.
   const report = runIntake({ source, content });
   const problems = shortfalls(report, made.names, { waiting: made.scheduled.map((post) => ({ file: sourceFile(post), at: post.scheduled })), drafts: made.drafts.map(sourceFile) });
-  // Each post at the address design/content/ gives it.
-  for (const [file, { path, address }] of made.addresses) {
-    const post = report.posts.find((one) => one.file === file);
-    if (!post) problems.push(`missing: the intake says nothing of ${path}`);
-    else if (post.state === 'live' && post.address !== address) problems.push(`moved: ${path} is at ${post.address}, not ${address}`);
+  // Each post at the address design/content/ gives it, below its language's prefix.
+  for (const post of made.posts.filter((one) => !one.notFound)) {
+    const found = report.posts.find((one) => one.file === sourceFile(post));
+    if (!found) problems.push(`missing: the intake says nothing of ${post.path}`);
+    else if (found.state === 'live' && found.address !== post.publicAddress) problems.push(`moved: ${post.path} is at ${found.address}, not ${post.publicAddress}`);
   }
   if (report.posts.length !== made.posts.length) problems.push(`the intake read ${report.posts.length} posts, of ${made.posts.length} written`);
 
@@ -563,8 +782,8 @@ async function main() {
     problems.push(...shortfalls(second, made.names, { passed: made.scheduled.map(sourceFile), drafts: made.drafts.map(sourceFile) }).map((line) => `at ${later}: ${line}`));
     for (const post of made.scheduled) {
       const found = second.posts.find((one) => one.file === sourceFile(post));
-      if (found?.state === 'live' && found.address !== post.address) problems.push(`moved: ${post.path} is at ${found.address}, not ${post.address}`);
-      const file = `${post.type.collection}/${post.place}.md`;
+      if (found?.state === 'live' && found.address !== post.publicAddress) problems.push(`moved: ${post.path} is at ${found.address}, not ${post.publicAddress}`);
+      const file = post.contentFile;
       if (existsSync(join(content, file))) problems.push(`${post.path}: the intake wrote ${file} at ${DEMO_MOMENT}, before its moment, ${post.scheduled}`);
       if (!existsSync(join(ahead, file))) {
         problems.push(`${post.path}: the intake wrote no ${file} at ${later}`);
@@ -594,8 +813,8 @@ async function main() {
     problems.push(...shortfalls(third, made.names, { waiting: made.scheduled.map((post) => ({ file: sourceFile(post), at: post.scheduled })) }).map((line) => `with the drafts published: ${line}`));
     for (const post of made.drafts) {
       const found = third.posts.find((one) => one.file === sourceFile(post));
-      if (found?.state === 'live' && found.address !== post.address) problems.push(`moved: ${post.path} is at ${found.address}, not ${post.address}`);
-      const file = `${post.type.collection}/${post.place}.md`;
+      if (found?.state === 'live' && found.address !== post.publicAddress) problems.push(`moved: ${post.path} is at ${found.address}, not ${post.publicAddress}`);
+      const file = post.contentFile;
       if (existsSync(join(content, file))) problems.push(`${post.path}: the intake wrote ${file} for a draft`);
       if (!existsSync(join(drafted, file))) {
         problems.push(`${post.path}: the intake wrote no ${file} with the draft published`);
@@ -607,13 +826,13 @@ async function main() {
       }
     }
   }
-  // The publishing sets, as demo content says them: each post that names others lists them under `publishedWith`, by
-  // their files in the demo content, at the end of its frontmatter, a key no other content file holds, from which
-  // Compose's seed writes the sets, and which a build without it leaves out (the core's content-format.md, Source
-  // files).
+  // The publishing sets, as demo content says them: each post of the main language that names others lists them under
+  // `publishedWith`, by their files in the demo content, at the end of its frontmatter, a key no other content file
+  // holds, from which Compose's seed writes the sets, by the posts' IDs, which their translations share, and which a
+  // build without it leaves out (the core's content-format.md, Source files).
   for (const post of made.sets) {
-    const file = `${post.type.collection}/${post.place}.md`;
-    const others = post.publishedWith.map((path) => made.posts.find((one) => one.path === path)).map((one) => `${one.type.collection}/${one.place}.md`);
+    const file = post.contentFile;
+    const others = post.publishedWith.map((path) => made.posts.find((one) => one.language.main && one.path === path).contentFile);
     const text = existsSync(join(content, file)) ? readFileSync(join(content, file), 'utf8') : stop(`${post.path}: the demo content has no ${file} to say its publishing set in`);
     const match = /^---\n([\s\S]*?)\n---\n/.exec(text) ?? stop(`${file}: has no frontmatter`);
     writeFileSync(join(content, file), `---\n${match[1]}\npublishedWith: ${JSON.stringify(others)}\n---\n${text.slice(match[0].length)}`);

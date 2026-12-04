@@ -141,7 +141,7 @@
           { "label": "LinkedIn", "href": "https://www.linkedin.com/" },
           { "label": "YouTube", "href": "https://www.youtube.com/" },
           { "label": "E-post", "href": "mailto:hello@ampfield.example" },
-          { "label": "RSS-flöde", "href": "/insights/feed/" }
+          { "label": "RSS-flöde", "href": "/insikter/flode/" }
         ]
       },
       "a2": {
@@ -342,6 +342,28 @@
     "band": {
       "label": "Band",
       "plural": "Band"
+    }
+  },
+  "words": {
+    "design": {
+      "breadcrumb": "Brödsmulor",
+      "contents": "Innehåll",
+      "articleMenu": "I den här artikeln",
+      "readMore": "Läs mer",
+      "search": "Sök",
+      "show": "Visa",
+      "post": "inlägg",
+      "posts": "inlägg",
+      "taxonomies": { "category": "Kategori", "topics": "Ämne", "authors": "Skribent", "solutions": "Lösning" },
+      "count": "Visar {count} av {total} {noun}",
+      "countAll": "Visar {count} {noun}"
+    },
+    "header": {
+      "skip": "Hoppa till innehållet",
+      "linkMenu": "Huvudmeny",
+      "openSearch": "Sök",
+      "closeSearch": "Stäng sökrutan",
+      "language": "Språk"
     }
   }
 }
