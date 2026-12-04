@@ -16,7 +16,7 @@ With a container engine running (see [What it needs](#what-it-needs)), paste thi
 docker run --rm -p 127.0.0.1:8080-8083:8080-8083 ghcr.io/konzilo/konzilo-demo
 ```
 
-With Podman or nerdctl, the first word is `podman` or `nerdctl`; the rest is the same. The first time, the image is downloaded, about 540 MB. A few seconds after it starts, it prints these four addresses:
+With Podman or nerdctl, the first word is `podman` or `nerdctl`; the rest is the same. The first time, the image is downloaded, about 580 MB. A few seconds after it starts, it prints these four addresses:
 
 | Address | What is there |
 |---|---|
