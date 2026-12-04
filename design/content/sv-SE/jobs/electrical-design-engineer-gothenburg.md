@@ -40,7 +40,7 @@ Erfarenhet av solceller, batterier eller laddning är meriterande, men det du in
 - En årlig utbildningsbudget, och tid att använda den
 - En andra ingenjör som granskar din konstruktion innan den lämnar kontoret, varje gång
 
-## Ansökan
+## Så söker du
 
 Skicka ditt cv och några rader om varför du vill ha jobbet till [careers@ampfield.example](mailto:careers@ampfield.example) senast den 6 december 2027. Vi läser ansökningarna löpande och kan tillsätta tjänsten innan dess. Du behöver inte skriva något personligt brev. Inom en vecka hör vi av oss, och om vi går vidare är nästa steg ett samtal på trettio minuter med Priya Raman, chef för projektering och leverans, och sedan en halv dag med teamet i Göteborg. Inom en vecka efter det mötet får du besked, ja eller nej och varför.
 

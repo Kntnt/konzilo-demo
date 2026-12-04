@@ -39,7 +39,7 @@ Du rapporterar till Joost van der Heiden, landschef, Nederländerna, och arbetar
 - 27 dagars betald semester och pension
 - En utbildningsbudget, och en vecka om året med projekteringsteamet i Göteborg
 
-## Ansökan
+## Så söker du
 
 Skicka ditt cv och några rader om varför du vill ha jobbet, på nederländska eller engelska, till [careers@ampfield.example](mailto:careers@ampfield.example) senast den 13 december 2027, med Rotterdam i ämnesraden. Vi läser ansökningarna löpande och kan tillsätta tjänsten innan dess. Du behöver inte skriva något personligt brev. Om vi går vidare är nästa steg ett samtal på trettio minuter med Joost van der Heiden och sedan en halv dag i Rotterdam och på en av våra anläggningar, och du får besked inom en vecka efter det mötet.
 

@@ -38,7 +38,7 @@ De flesta anläggningarna ligger inom två timmar från Leeds, och de flesta dag
 - 25 dagars semester plus allmänna helgdagar, och pension
 - Betald utbildning på varje produkt vi installerar, på tillverkarnas egna kurser
 
-## Ansökan
+## Så söker du
 
 Skicka ditt cv och några rader om varför du vill ha jobbet till [careers@ampfield.example](mailto:careers@ampfield.example) senast den 30 november 2027, med Leeds i ämnesraden. Vi läser ansökningarna löpande och kan tillsätta tjänsten innan dess. Du behöver inte skriva något personligt brev. Om vi går vidare är nästa steg ett samtal på trettio minuter med servicechefen för Storbritannien och sedan en halv dag i Leeds, delvis vid en av de anläggningar vi driver, och du får besked inom en vecka efter det mötet.
 

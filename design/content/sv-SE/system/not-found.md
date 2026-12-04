@@ -12,7 +12,7 @@ Det finns ingen sida på den här adressen. Den kan ha flyttats när vi byggde o
 :::list{type="actions"}
 
 - **[Gå till startsidan](/)**
-- [Sök på webbplatsen](/search/)
+- [Sök på webbplatsen](/sok/)
 
 :::
 
