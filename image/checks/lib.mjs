@@ -3,6 +3,7 @@
 
 import { execFileSync, spawn } from 'node:child_process';
 import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { createRequire } from 'node:module';
 
@@ -11,6 +12,19 @@ import { PEOPLE, PORTS, SITE } from '../runtime/programs.mjs';
 const require = createRequire(import.meta.url);
 export const playwright = require('playwright-core');
 export const origin = (name) => `http://localhost:${PORTS[name]}`;
+// The site's description, as the image holds it, and its languages, the main language first, each by its tag,
+// `sv-SE`, with the prefix of its pages' addresses, its subtag (the demo's two languages share none).
+const DESCRIPTION = JSON.parse(readFileSync(new URL('../../site-description.json', import.meta.url), 'utf8'));
+export const LANGUAGES = (DESCRIPTION.languages ?? [DESCRIPTION.language]).map((locale) => ({ locale, tag: locale.replace('_', '-'), prefix: locale.split('_')[0] }));
+const inLocale = (value, locale) => (value && typeof value === 'object' ? value[locale] : value);
+// Where the articles are listed in a language: the article feed and the Insights page, the articles' address without
+// its slug, each below the language's prefix.
+const listingsIn = (tag) => {
+  const language = LANGUAGES.find((one) => one.tag === tag) ?? LANGUAGES[0];
+  const prefix = LANGUAGES.length > 1 ? `/${language.prefix}` : '';
+  const article = DESCRIPTION.types.article;
+  return [`${prefix}${inLocale(article.feed, language.locale)}`, `${prefix}${inLocale(article.address, language.locale).replace('{slug}/', '')}`];
+};
 export const person = (role) => PEOPLE.find((one) => one.role === role);
 export const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -210,7 +224,7 @@ const failed = (message) => {
 
 // An article of the public site's feed, the first or the one `index` says: its title and address.
 export async function anArticle(index = 0) {
-  const feed = await (await fetch(`${origin('site')}/insights/feed/`)).text();
+  const feed = await (await fetch(`${origin('site')}${listingsIn(LANGUAGES[0].tag)[0]}`)).text();
   const item = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)][index]?.[1] ?? failed(`the feed has no item ${index + 1}`);
   const decode = (text) => text.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, '\'');
   return { title: decode(/<title>([\s\S]*?)<\/title>/.exec(item)[1]).trim(), link: decode(/<link>([\s\S]*?)<\/link>/.exec(item)[1]).trim() };
@@ -262,8 +276,8 @@ export async function save(page, name, withinMs = 300_000, index = 0) {
 }
 
 // The posts of the source repository as the image's seed made them, read in the container through Forgejo, with
-// the core's own YAML reader: each with its collection, title, main headline, status, date and the address the site
-// gives it.
+// the core's own YAML reader: each with its collection, its language's tag on a site in several languages, title, main
+// headline, status, date and the address the site gives it, below its language's prefix on a site in several.
 export function sourcePosts(name) {
   const script = `
     import { readFileSync } from 'node:fs';
@@ -274,17 +288,23 @@ export function sourcePosts(name) {
     const api = async (path) => (await fetch('http://127.0.0.1:3000/api/v1/repos/' + repository + path, { headers: { authorization: 'token ' + token } })).json();
     const site = JSON.parse(readFileSync('/site/site-description.json', 'utf8'));
     const types = Object.values(site.types ?? {});
+    const several = (site.languages ?? []).length > 1;
     const { tree } = await api('/git/trees/main?recursive=true&per_page=10000');
     const posts = [];
     for (const { path, type } of tree) {
-      const collection = path.split('/')[0];
+      const [collection, folder] = path.split('/');
       const kind = types.find((one) => one.collection === collection);
       if (type !== 'blob' || !path.endsWith('.md') || !kind) continue;
       const file = await api('/contents/' + path.split('/').map(encodeURIComponent).join('/'));
       const text = Buffer.from(file.content, 'base64').toString('utf8');
       const fields = parse(/^---\\n([\\s\\S]*?)\\n---/.exec(text)?.[1] ?? '') ?? {};
-      const address = kind.address && fields.slug ? kind.address.replace('{slug}', fields.slug).replace('{path}', fields.slug) : null;
-      posts.push({ path, collection, title: fields.title, headline: fields.headline ?? null, status: fields.status, date: fields.date ? new Date(fields.date).toISOString() : null, address });
+      // On a site in several languages, the post's language by its folder, its address the type's in its locale after
+      // the language's prefix, its subtag (the demo's two languages share none).
+      const language = several ? folder : null;
+      const template = kind.address && typeof kind.address === 'object' ? kind.address[language.replace('-', '_')] : kind.address;
+      const prefix = several ? '/' + language.split('-')[0].toLowerCase() : '';
+      const address = template && fields.slug ? prefix + template.replace('{slug}', fields.slug).replace('{path}', fields.slug) : null;
+      posts.push({ path, collection, language, title: fields.title, headline: fields.headline ?? null, status: fields.status, date: fields.date ? new Date(fields.date).toISOString() : null, address });
     }
     process.stdout.write(JSON.stringify(posts));
   `;
@@ -301,7 +321,7 @@ async function notPublic(post, kind) {
   // A post is in a list or the feed by its address, or by its title as the whole text of an element, so that a
   // title that is part of another post's, such as a customer's name, is not taken for it.
   const html = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  for (const listing of [`${origin('site')}/insights/feed/`, `${origin('site')}/insights/`]) {
+  for (const listing of listingsIn(post.language).map((address) => `${origin('site')}${address}`)) {
     const text = await (await fetch(listing)).text();
     const named = post.title && [post.title, html(post.title)].some((title) => text.includes(`>${title}<`) || text.includes(`<![CDATA[${title}]]>`));
     const linked = post.address && (text.includes(`"${post.address}"`) || text.includes(`${origin('site')}${post.address}<`) || text.includes(`${post.address}]]>`));
@@ -436,16 +456,54 @@ export async function redirectAndHidden({ from, to, hidden, words }) {
   const moved = await fetch(`${origin('site')}${from}`, { redirect: 'manual' });
   const location = moved.headers.get('location') ?? '';
   if (moved.status !== 301 || new URL(location, origin('site')).pathname !== to) failed(`${from} answers ${moved.status} to ${JSON.stringify(location)}, not a 301 to ${to}`);
+  const { hits } = await keptFromSearch({ hidden, words });
+  return { redirect: `${moved.status} to ${location}`, hits };
+}
+
+// That a page, `hidden`, says noindex, is not in the sitemap, and is not found by a search for `words`, which finds
+// others, in `language`, a locale, the search page's filter on a site in several languages, else in every language.
+export async function keptFromSearch({ hidden, words, language = null }) {
   const page = await fetch(`${origin('site')}${hidden}`);
   const html = await page.text();
   if (page.status !== 200) failed(`${hidden} answers ${page.status}`);
   if (!/<meta name="robots" content="[^"]*\bnoindex\b[^"]*">/.test(html)) failed(`${hidden} does not say noindex`);
   const sitemap = await (await fetch(`${origin('site')}/sitemap.xml`)).text();
   if (sitemap.includes(hidden)) failed(`the sitemap names ${hidden}, which is noindex`);
-  const search = await (await fetch(`${origin('site')}/_konzilo/search?q=${encodeURIComponent(words)}`, { headers: { Accept: 'application/json' } })).json();
+  const filter = language ? `&filter_by=${encodeURIComponent(`language:=${language}`)}` : '';
+  const search = await (await fetch(`${origin('site')}/_konzilo/search?q=${encodeURIComponent(words)}${filter}`, { headers: { Accept: 'application/json' } })).json();
   if (!Array.isArray(search.hits) || search.hits.length === 0) failed(`a search for "${words}" found nothing, so it proves nothing of ${hidden}: ${JSON.stringify(search).slice(0, 200)}`);
   if (search.hits.some((hit) => hit.document?.address === hidden)) failed(`a search for "${words}" finds ${hidden}, which is noindex`);
-  return { redirect: `${moved.status} to ${location}`, hits: search.hits.length };
+  return { hits: search.hits.length };
+}
+
+// The site in each of its languages: each page of `pairs`, one page's address in each language in the order of the
+// site's languages, answers, says its language, and its language switcher links to the others, each at its own
+// address; and the search page's example in each language, `examples` by locale, finds that language's posts alone.
+// Gives what it found.
+export async function languages(pairs, examples) {
+  const found = [];
+  for (const addresses of pairs) {
+    for (const [at, address] of addresses.entries()) {
+      const answer = await fetch(`${origin('site')}${address}`);
+      const html = await answer.text();
+      if (answer.status !== 200) failed(`${address} answers ${answer.status}`);
+      if (!html.includes(`<html lang="${LANGUAGES[at].tag}"`)) failed(`${address} does not say it is in ${LANGUAGES[at].tag}`);
+      for (const [other, there] of addresses.entries()) {
+        if (other === at) continue;
+        const link = new RegExp(`<a [^>]*href="${escaped(there)}"[^>]*hreflang="${LANGUAGES[other].tag}"|<a [^>]*hreflang="${LANGUAGES[other].tag}"[^>]*href="${escaped(there)}"`);
+        if (!link.test(html)) failed(`${address}'s language switcher does not link to ${there}, its page in ${LANGUAGES[other].tag}`);
+      }
+    }
+    found.push(addresses.join(' and '));
+  }
+  for (const [locale, words] of Object.entries(examples)) {
+    const search = await (await fetch(`${origin('site')}/_konzilo/search?q=${encodeURIComponent(words)}&filter_by=${encodeURIComponent(`language:=${locale}`)}`, { headers: { Accept: 'application/json' } })).json();
+    if (!Array.isArray(search.hits) || search.hits.length === 0) failed(`a search for "${words}" in ${locale} found nothing: ${JSON.stringify(search).slice(0, 200)}`);
+    const other = search.hits.filter((hit) => hit.document?.language !== locale);
+    if (other.length > 0) failed(`a search for "${words}" in ${locale} found posts in another language: ${other.map((hit) => hit.document?.address).join(', ')}`);
+    found.push(`"${words}" found ${search.found} posts in ${locale}`);
+  }
+  return found;
 }
 
 // An HTTP request to one of the four ports, naming `host` as its host, as no fetch() may: { status, type, body }.
@@ -632,6 +690,8 @@ export async function scheduledPosts(name, page) {
   const scheduled = posts.filter((post) => post.status === 'scheduled');
   for (const post of scheduled) {
     await notPublic(post, 'scheduled');
+    // The editor's Publishing page is checked by the main language's titles, as it lists a post once.
+    if (post.language && post.language !== LANGUAGES[0].tag) continue;
     await page.goto(`${origin('admin')}/#/collections/${post.collection}`);
     await page.getByRole('radio', { name: 'Publishing' }).click({ timeout: 60_000 });
     // The post's own row, by its title as the whole of a text in it, since another post's title may hold this one's.

@@ -11,7 +11,8 @@
 // What it does: the build, with its time and the image's sizes; the notices' own check in the image; a start,
 // timed to the printed addresses, whose lines it holds to plain ASCII with the version and the day; a search for
 // "battery" on the public site, again and again from the ready line until the builder's first build after the
-// start is done, each finding results; the Admin
+// start is done, each finding results; the site in both languages, each page's language switcher leading to its
+// translation and the search page's example in each language finding that language's posts alone; the Admin
 // signed in to the editor, and the same person again within the same half minute, which Forgejo refuses until the
 // button has waited for the next code, and a save of the Admin's live on the public site with its release's policy; the Editor signed in,
 // the live preview opened in a tab of its own, and a save, timed until it is live on the public site; a post
@@ -21,7 +22,8 @@
 // editors' service folds it from, and the admin host serving the body field's styles and refusing the list of
 // titles and the people with a role to one not signed in, Forgejo's root leading on to the editor, and a share
 // link's address on the preview's host answered by the editors' service, the content repository's LFS let through to
-// Forgejo; the site's own redirect rule, the landing page kept from search engines, its sitemap and its search, and
+// Forgejo; the site's own redirect rule, the landing page in each language kept from search engines, its sitemap and its
+// search, and
 // the document the seed made an entry of the document library, served with its own headers and linked from the
 // landing page with its type and size; the Admin's Users page listing the three
 // people and adding a colleague, whose mail Forgejo writes to its log; a search that finds nothing, searched twice,
@@ -36,7 +38,7 @@
 import { parseArgs } from 'node:util';
 
 import { buildImage, DEFAULT_TAG } from '../build.mjs';
-import { addColleague, docker, draftDocumentLinks, draftPosts, hostsAndService, installedNothing, memory, openBrowser, origin, pause, person, previewTab, publishedDocuments, publishingSets, quietly, redirectAndHidden, reviewerWrites, codeOf, save, say, scheduledPosts, searchesUntilFirstBuild, searchesWithoutResults, shareDraft, signInToEditor, startImage, throughForgejo } from './lib.mjs';
+import { addColleague, docker, draftDocumentLinks, draftPosts, hostsAndService, installedNothing, keptFromSearch, languages, memory, openBrowser, origin, pause, person, previewTab, publishedDocuments, publishingSets, quietly, redirectAndHidden, reviewerWrites, codeOf, save, say, scheduledPosts, searchesUntilFirstBuild, searchesWithoutResults, shareDraft, signInToEditor, startImage, throughForgejo } from './lib.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -49,9 +51,23 @@ const { values } = parseArgs({
 });
 const tag = values.tag;
 const NAME = 'kdemo-img-check';
-// The site's own redirect rule, from an address it no longer uses, and its landing page, kept from search engines and
-// its own search, which a search for its words would otherwise find, and which links to the demo's document.
-const LANDING = { from: '/references/', to: '/customers/', hidden: '/go/site-assessment/', words: 'site assessment' };
+// The site's own redirect rule, from an address it no longer uses, which leads to the post's page in the main
+// language, and its landing page, kept from search engines and its own search, which a search for its words would
+// otherwise find, and which links to the demo's document; and the landing page in Swedish, likewise.
+const LANDING = { from: '/references/', to: '/en/customers/', hidden: '/en/go/site-assessment/', words: 'site assessment' };
+const LANDING_SV = { hidden: '/sv/kampanj/platsbesok/', words: 'platsbesök', language: 'sv_SE' };
+// The site in both languages: pages of each kind with their translations, each in British English and Swedish, whose
+// language switchers link to each other, and the search page's example query in each language
+// (design/content/system/search.md and its translation).
+const LANGUAGE_PAIRS = [
+  ['/en/', '/sv/'],
+  ['/en/solutions/battery-storage/', '/sv/losningar/batterilager/'],
+  ['/en/customers/norrvik-logistics/', '/sv/kunder/norrvik-logistics/'],
+  ['/en/insights/can-your-roof-carry-solar-panels/', '/sv/insikter/klarar-ditt-tak-solpaneler/'],
+  ['/en/insights/topic/storage/', '/sv/insikter/amne/energilager/'],
+  ['/en/search/', '/sv/sok/'],
+];
+const EXAMPLES = { en_GB: 'battery', sv_SE: 'batteri' };
 const results = {};
 const fail = (message) => {
   throw new Error(message);
@@ -121,8 +137,12 @@ async function visiting(run, { label, full }) {
 
     result.redirectAndHidden = await redirectAndHidden(LANDING);
     say(`${label}: ${LANDING.from} answered ${result.redirectAndHidden.redirect}; ${LANDING.hidden} says noindex, is not in the sitemap, and a search for "${LANDING.words}" found ${result.redirectAndHidden.hits} results without it`);
-    result.documents = await publishedDocuments(NAME, LANDING.hidden);
+    result.hiddenSv = await keptFromSearch(LANDING_SV);
+    say(`${label}: ${LANDING_SV.hidden} says noindex, is not in the sitemap, and a search for "${LANDING_SV.words}" in Swedish found ${result.hiddenSv.hits} results without it`);
+    result.documents = [...await publishedDocuments(NAME, LANDING.hidden), ...await publishedDocuments(NAME, LANDING_SV.hidden)];
     say(`${label}: the seed made an entry of the document library, with its cover, for each document, and the public site serves each as a PDF with a document's headers: ${result.documents.join('; ')}`);
+    result.languages = await languages(LANGUAGE_PAIRS, EXAMPLES);
+    say(`${label}: each page says its language and its language switcher links to its translation: ${result.languages.join('; ')}`);
 
     if (full) {
       // The Admin, at the start of a half minute, and at once again in another browser: Forgejo has taken the

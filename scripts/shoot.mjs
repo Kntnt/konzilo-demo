@@ -25,7 +25,7 @@
 //   --dist <folder>, --out <folder>   read and write elsewhere
 //
 // A page's name is its address with the slashes as hyphens: / is `home`, /solutions/rooftop-solar/ is
-// `solutions-rooftop-solar`; `not-found` is the 404 page. An address, such as /insights/page/2/ or /search/?q=battery,
+// `solutions-rooftop-solar`; `not-found` is the 404 page, and `sv-not-found` a language's, below its prefix. An address, such as /insights/page/2/ or /search/?q=battery,
 // may be given in a name's place; the shot takes the address's name without its query. Each shot prints what the
 // frame was doing, read from computed style: whether the header's bar is in the window and casts its shadow, whether
 // the page casts its shadow on the footer, and whether the footer fits to be revealed.
@@ -77,6 +77,8 @@ const pages = new Map(filesIn(dist).filter((path) => (path === 'index.html' || p
   return [address === '/' ? 'home' : address.slice(1, -1).replaceAll('/', '-'), address];
 }));
 pages.set('not-found', '/no-page-is-here/');
+// On a site in several languages, each language's 404 page, below its prefix: `en-not-found`, `sv-not-found`.
+for (const path of filesIn(dist).filter((one) => /^[a-z-]+\/404\.html$/.test(one))) pages.set(`${path.split('/')[0]}-not-found`, `/${path.split('/')[0]}/no-page-is-here/`);
 const wanted = values.all ? [...pages.keys()] : positionals;
 if (wanted.length === 0) fail('name the pages to shoot, such as: npm run shoot -- home, or every page with --all');
 const shots = wanted.map((given) => {
@@ -89,7 +91,7 @@ const shots = wanted.map((given) => {
 });
 
 // dist/ over HTTP: an address that ends in / is its folder's index.html, a file is itself, and any other address the
-// 404 page with its status, as the web server answers.
+// 404 page with its status, its language's below a language's prefix, as the web server answers.
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.rss': 'application/rss+xml', '.webmanifest': 'application/manifest+json' };
 // The search service's answer, in its stead (above): Typesense's shape, as the core's search-client.js reads it.
 let documents = null;
@@ -106,21 +108,26 @@ async function searchAnswer(params) {
   const word = asked === '*' ? '' : asked;
   const filter = params.get('filter_by') ?? '';
   const type = /type:=([\w-]+)/.exec(filter)?.[1];
+  // On a site in several languages a language's search page asks for its own documents alone, `language:=sv_SE`,
+  // whose texts are each in a field of their language's, `body_sv`.
+  const language = /language:=(\w+)/.exec(filter)?.[1];
+  const own = (document, field) => document[field] ?? (language ? document[`${field}_${language.split('_')[0]}`] : undefined);
   const terms = [...filter.matchAll(/slugs_(\w+):=\[([^\]]*)\]/g)].map(([, taxonomy, slugs]) => [taxonomy, slugs.split(',').map((slug) => slug.replace(/`/g, '').trim())]);
   const page = Math.max(1, Number(params.get('page')) || 1);
   const holds = (text) => word !== '' && new RegExp(`(^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'iu').test(text);
   const textOf = (value) => (Array.isArray(value) ? value.join(' ') : String(value ?? ''));
   const found = documents
     .filter((document) => !type || document.type === type)
+    .filter((document) => !language || document.language === language)
     .filter((document) => terms.every(([taxonomy, slugs]) => (document[`slugs_${taxonomy}`] ?? []).some((slug) => slugs.includes(slug))))
     .map((document) => {
       if (word === '') return { document, score: 1000 + (document.date ?? 0) / 1e10 };
       const score = fields.reduce((sum, { field, weight }) => sum + (holds(textOf(document[field])) ? weight * 1000 : 0), 0);
-      const count = (textOf(document.body).toLowerCase().match(new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) ?? []).length;
+      const count = (textOf(own(document, 'body')).toLowerCase().match(new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) ?? []).length;
       return { document, score: score + count };
     })
     .filter(({ score }) => score >= 1000)
-    .sort((a, b) => b.score - a.score || a.document.title.localeCompare(b.document.title));
+    .sort((a, b) => b.score - a.score || String(own(a.document, 'title')).localeCompare(String(own(b.document, 'title'))));
   const snippet = (body) => {
     if (word === '') return undefined;
     const words = body.split(/\s+/);
@@ -130,7 +137,8 @@ async function searchAnswer(params) {
     return words.slice(from, at + 9).map((one, index) => (from + index === at ? one.replace(/[\p{L}\p{N}-]+/u, (match) => `<mark>${match}</mark>`) : one)).join(' ');
   };
   const hits = found.slice((page - 1) * perPage, page * perPage).map(({ document }) => {
-    const { body, ...shown } = document;
+    const body = own(document, 'body') ?? '';
+    const shown = Object.fromEntries(Object.entries(document).filter(([key]) => key !== 'body' && !key.startsWith('body_')));
     const marked = snippet(body);
     return { document: shown, highlights: marked ? [{ field: 'body', snippet: marked }] : [] };
   });
@@ -147,8 +155,11 @@ const server = createServer(async (request, response) => {
   const path = decodeURIComponent(address.pathname);
   const file = normalize(join(dist, path.endsWith('/') ? `${path}index.html` : path));
   const found = file.startsWith(dist) && existsSync(file) && statSync(file).isFile();
+  // The 404 page of the language whose prefix the address is below, where the build wrote one, else the root's.
+  const prefix = /^\/([a-z-]+)\//.exec(path)?.[1];
+  const notFound = prefix && existsSync(join(dist, prefix, '404.html')) ? join(dist, prefix, '404.html') : join(dist, '404.html');
   response.writeHead(found ? 200 : 404, { 'content-type': TYPES[extname(found ? file : '404.html')] ?? 'application/octet-stream' });
-  response.end(readFileSync(found ? file : join(dist, '404.html')));
+  response.end(readFileSync(found ? file : notFound));
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -312,7 +323,9 @@ try {
     // The consent banner answered once in this window's storage, as a visitor answers it, unless it is wanted.
     if (!values.banner) {
       const tab = await browser.open(width);
-      await tab.goto(`${origin}/`);
+      // The start page, where the root leads on to it, as on a site in several languages.
+      const root = readFileSync(join(dist, 'index.html'), 'utf8');
+      await tab.goto(`${origin}${redirects('index.html') ? /http-equiv="refresh" content="0;url=([^"]+)"/.exec(root)?.[1] ?? '/' : '/'}`);
       // Firefox's tabs share one storage, where the first width's answer is kept already.
       if (!(await tab.evaluate(() => localStorage.getItem('konzilo-consent')))) {
         await tab.click('.konzilo-consent-banner [data-konzilo-consent-action="reject"]');
