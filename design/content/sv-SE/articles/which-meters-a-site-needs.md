@@ -32,7 +32,7 @@ Ingen siffra som en anläggning rapporterar kommer från en enda mätare. Egenan
 
 En mätare som någon debiteras utifrån, en hyresgäst, en besökare eller en kund med ett elköpsavtal, måste vara av en klass som är godkänd för debitering, och plomberad. Displayen på en laddare är ingen sådan mätare om inte laddaren är certifierad för det, och det är många inte. Mätare som bara hjälper dig att förstå din egen anläggning behöver inte vara godkända, men bör mäta med en noggrannhet inom 1 %.
 
-En undermätare som är godkänd för debitering kostar 400–900 euro installerad, med sina strömtransformatorer. Att sätta in de fyra som de flesta befintliga anläggningar saknar kostar 3 000–6 000 euro, mindre än ett år av tvister om uppskattade värden.
+En undermätare som är godkänd för debitering kostar 750–1 500 euro installerad, med sina strömtransformatorer. Att sätta in de fyra som de flesta befintliga anläggningar saknar kostar 3 000–6 000 euro, mindre än ett år av tvister om uppskattade värden.
 
 ## Felen vi hittar
 

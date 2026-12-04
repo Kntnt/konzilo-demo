@@ -31,7 +31,7 @@ No figure a site reports comes from one meter alone. Use on site is generation l
 
 A meter that someone is billed from, a tenant, a visitor or a customer under a power purchase agreement, must be of a class approved for billing, and sealed. The display on a charger is not such a meter unless the charger is certified for it, and many are not. Meters that only help you understand your own site need not be approved, but should be accurate to within 1%.
 
-A billing-grade sub-meter with its current transformers costs €400 to €900 installed. Fitting the four that most existing sites lack costs €3,000 to €6,000, less than a year of arguing over estimates.
+A billing-grade sub-meter with its current transformers costs €750 to €1,500 installed. Fitting the four that most existing sites lack costs €3,000 to €6,000, less than a year of arguing over estimates.
 
 ## The mistakes we find
 
