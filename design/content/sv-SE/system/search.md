@@ -1,6 +1,6 @@
 # The search page
 
-Not a post: the core builds the search page at `/sv/search/` itself, and writes its words from its catalogue (`site.search.*` in `src/catalogues/sv.json`). These are Ampfield's Swedish words for each, in the core's keys, for the build to give where the core takes a site's own texts. Where a text is the core's own Swedish and reads well, it is kept and marked so.
+Not a post: the core builds the search page at `/sv/sok/` itself, and writes its words from its catalogue (`site.search.*` in `src/catalogues/sv.json`). These are Ampfield's Swedish words for each, in the core's keys, for the build to give where the core takes a site's own texts. Where a text is the core's own Swedish and reads well, it is kept and marked so.
 
 ## The words
 
@@ -20,7 +20,7 @@ Not a post: the core builds the search page at `/sv/search/` itself, and writes 
 | `site.search.needsJavaScript` | Sökningen behöver JavaScript, som din webbläsare inte kör. Hitta rätt via menyn, eller skriv till hello@ampfield.example. |
 | `site.search.notInPreview` | Sökningen finns inte i förhandsvisningen. (The core's own text.) |
 
-A row marked as the core's own is the core's Swedish text word for word, so the build need not give it. The English file marks only `site.search.notInPreview`; the other marked rows are words where Ampfield's English is the core's own, or differs only in its quotation marks, and the core's Swedish already uses ”…”.
+A row marked as the core's own is the core's Swedish text word for word, so the build need not give it, as the English file marks the core's English it keeps.
 
 The header's search box: the field's label is *Sök på webbplatsen*, and its empty field shows the word *Sök*, as `sv-SE/site.json` gives them under `header.search`.
 

@@ -1,6 +1,6 @@
 # The search page
 
-Not a post: the core builds the search page at `/search/` itself, and writes its words from its catalogue (`site.search.*` in `src/catalogues/en.json`). These are Ampfield's words for each, in the core's keys, for the build to give where the core takes a site's own texts. Where a text is the core's own and reads well, it is kept and marked so.
+Not a post: the core builds the search page at `/en/search/` itself, and writes its words from its catalogue (`site.search.*` in `src/catalogues/en.json`). These are Ampfield's words for each, in the core's keys, for the build to give where the core takes a site's own texts. Where a text is the core's own and reads well, it is kept and marked so.
 
 ## The words
 

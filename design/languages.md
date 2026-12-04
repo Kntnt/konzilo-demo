@@ -1,12 +1,12 @@
 # The site in two languages
 
-The plan for `konzilo/konzilo-demo#6`: the demo in British English, its main language, and Swedish, each under its prefix, with every post, term, menu and setting translated and the release checks run in both. It is written against Konzilo 0.25.0 as its integration branch holds it (`content-format.md`, *Several languages*; ADR 0042, ADR 0025, ADR 0033) and Konzilo Design 0.25.0, ahead of the releases of `konzilo/konzilo#119` (0.25.0) and `konzilo/konzilo#120`. The Swedish is written; the build is the wiring and the checks in *The build's steps* below. What could not be settled before the releases is under *Open until the releases*.
+The demo in British English, its main language, and Swedish, each under its prefix, with every post, term, menu and setting translated (`konzilo/konzilo-demo#6`), on Konzilo 0.27.0 (its `content-format.md`, *Several languages*; ADR 0042, ADR 0025, ADR 0033) and Konzilo Design 0.25.0. This file says where the Swedish is written, how, and in which words; what is the site's choice, which Thomas may veto, is under *Choices*, and what waits on Konzilo under *What waits on Konzilo*.
 
 ## The two languages
 
 - **The site description** declares `"languages": ["en_GB", "sv_SE"]` in place of `"language": "en_GB"`, British English first, so it is the main language: the target of `/`, the language of `x-default`, and the language whose settings file holds the choices that are one for the site. The prefixes are `en` and `sv`, each language's subtag, since the site has one variant of each.
 - **Every address moves under its prefix,** the main language's too (ADR 0042): `/solutions/` becomes `/en/solutions/`, and its Swedish translation is `/sv/losningar/`. `/` answers with a `301` to `/en/`. Each English post keeps its address without the prefix among its old addresses, so every link to the one-language site still leads to its page.
-- **The types' and taxonomies' addresses** are one per language where Swedish words suit, as below. The search page's and the article feed's are one address for every language in the core (`search.address` and a type's `feed` take one path), so they stand at `/sv/search/` and `/sv/insights/feed/`: see *Open until the releases*.
+- **The types' and taxonomies' addresses** are one per language where Swedish words suit, as below, and so are the search page's and the article feed's, by locale, since Konzilo 0.27.0 (`search.address` and a type's `feed`).
 
 | What | British English | Swedish |
 |---|---|---|
@@ -19,28 +19,28 @@ The plan for `konzilo/konzilo-demo#6`: the demo in British English, its main lan
 | `topics` | `/en/insights/topic/{slug}/` | `/sv/insikter/amne/{slug}/` |
 | `authors` | `/en/insights/author/{slug}/` | `/sv/insikter/skribent/{slug}/` |
 | `solutions` | none | none |
-| the article feed | `/en/insights/feed/` | `/sv/insights/feed/` |
-| search | `/en/search/` | `/sv/search/` |
+| the article feed | `/en/insights/feed/` | `/sv/insikter/flode/` |
+| search | `/en/search/` | `/sv/sok/` |
 
 The job's address follows the Swedish Careers page, `om-oss/karriar`, as the English one follows `about/careers`.
 
 ## Where the Swedish is written
 
-`design/content/` stays the one place a text is written. The English stays where it is, at the folder's root, unchanged; each Swedish translation is in `design/content/sv-SE/`, at the same path as its original: `sv-SE/articles/can-your-roof-carry-solar-panels.md` is the translation of `articles/can-your-roof-carry-solar-panels.md`. The pair is made by the path alone, in the design; the build writes the `translationKey` the two content files share (*The build's steps*). The main language at the root, with no folder, keeps every English file and link as it was, and keeps a one-language site's form for the language that is the site's first.
+`design/content/` stays the one place a text is written. The English stays where it is, at the folder's root, unchanged; each Swedish translation is in `design/content/sv-SE/`, at the same path as its original: `sv-SE/articles/can-your-roof-carry-solar-panels.md` is the translation of `articles/can-your-roof-carry-solar-panels.md`. The pair is made by the path alone, in the design; `scripts/demo-content.mjs` writes the `translationKey` the two content files share, made from the original's place. The main language at the root, with no folder, keeps every English file and link as it was, and keeps a one-language site's form for the language that is the site's first.
 
 A Swedish file has the form of its original (`content/README.md`, `editorial.md`), with these differences:
 
 - **Every text is Swedish:** the title, the breadcrumb, the teaser, the description, the eyebrow, the headline, the subheadline, the standfirst, the excerpt, a case study's `location` and `built`, a vacancy's `team`, every alt text and caption, and the body.
-- **Its own address.** A page and a canvas give theirs as `address`, as their originals do, without the language's prefix, the type's address in Swedish: `address: /losningar/solceller-pa-tak/`. An article, a case study and a vacancy give their slug as `slug`, after the title, since the file's name is its original's. The start page keeps `address: /`. The 404 page and the bands have none.
-- **Links lead to Swedish addresses,** without the prefix, as the table under *The addresses* gives them: `[kontakta oss](/kontakt/)`. A link to the search page, the feed and the document stays as it is: `/search/`, `/insights/feed/`, `/documents/sample-site-assessment-report.pdf`. The build reads every link of a Swedish file in Swedish addresses and every link of an English one in English addresses, and adds the prefix.
-- **Values held the same in each language are copied as they are:** `date`, `modified`, `status`, a case study's `customer`, `industry`, `contract`, `solarCapacity`, `storageCapacity`, `chargePoints`, `inService` and `featured`, a vacancy's `location`, `employment` and `closingDate`, the pictures' ids and focal points, `noindex`, and `publishedWith`, which names the English files and the build reads as their translations in the file's own language. A select's values stay the English options, since a select has one list for every language (ADR 0042); the Swedish words for them are in `sv-SE/site.json` under `fields` (below).
+- **Its own address.** A page and a canvas give theirs as `address`, as their originals do, without the language's prefix, the type's address in Swedish: `address: /losningar/solceller-pa-tak/`. An article, a case study and a vacancy give their slug as `slug`, after the title, since the file's name is its original's. The start page keeps `address: /`, its slug in each language made from its name in breadcrumbs, `home` and `startsida`. The 404 page and the bands have none.
+- **Links lead to Swedish addresses,** without the prefix, as the table under *The addresses* gives them: `[kontakta oss](/kontakt/)`, the search page `/sok/` and the feed `/insikter/flode/`. A link to the document stays as it is, `/documents/sample-site-assessment-report.pdf`. `scripts/demo-content.mjs` reads every link of a Swedish file in Swedish addresses and every link of an English one in English addresses: a link to a post or a term by its ID, which leads to it in the linking file's language, and one to the search page or a feed below the language's prefix.
+- **Values held the same in each language are copied as they are:** `date`, `modified`, `status`, a case study's `customer`, `industry`, `contract`, `solarCapacity`, `storageCapacity`, `chargePoints`, `inService` and `featured`, a vacancy's `location`, `employment` and `closingDate`, the pictures' ids and focal points, `noindex`, and `publishedWith`, which names the English files. A publishing set is one in the source, by the posts' IDs, which their translations share, so the demo content says it in the English file alone. A select's values stay the English options, since a select has one list for every language (ADR 0042); the Swedish words for them are in `sv-SE/site.json` under `fields` (below).
 - **Terms in a post** are named by their English slugs, `category: ["guides"]`, as the file names them in the design; the build names the Swedish files. A post list's `include` names the term's Swedish slug, `include="solutions:solceller-pa-tak"`, since it is written in the body; a post list's `where` keeps the select's English value, `where="industry=Logistics and warehousing"`.
 - **Directives** keep their names, their attributes and their values but three: `anchor` and a heading's `<a id>`, which are Swedish slugs (*Anchors* below); a post list's `empty`, a text; and a form's `button` where one is given.
-- **A term** is `sv-SE/<collection>/<English slug>.json`, holding `name`, `slug`, its Swedish slug, and `description`, in Swedish. An author's image is its original's and is not repeated. The build carries over the name and the slug; the description waits (*Open until the releases*).
-- **`sv-SE/site.json`** has the form of `site.json`, every text Swedish and every link Swedish: the title, the slogan, the description, the publisher, the header, the menu, the footer, the forms, the cookie declaration's note and the templates' words. It adds `fields`: for each type of the site's own, each field's Swedish label, and for each select its options' Swedish words by their English values, which the templates show (*The build's steps*, step 5).
+- **A term** is `sv-SE/<collection>/<English slug>.json`, holding `name`, `slug`, its Swedish slug, and `description`, in Swedish, and for an author `image` with its `alt` alone, the portrait's alt text in Swedish: the picture and its focal point are its original's.
+- **`sv-SE/site.json`** has the form of `site.json`, every text Swedish and every link Swedish: the title, the slogan, the description, the publisher, the header, the menu, the footer, the forms, the cookie declaration's note and the templates' words. It adds `fields`, for each type of the site's own its Swedish words and each field's, which must be the site description's labels in `sv`, and for each select its options' Swedish words by their English values, which the templates show (`src/lib/words.js`); and `words`, Konzilo Design's words in Swedish, which it writes in English where a site gives none: `design`, those of the page's parts, a filtered list's count a sentence with `{count}`, `{total}` and `{noun}`, and `header`, the header's that neither a setting nor the core gives.
 - **`sv-SE/system/search.md`** is `system/search.md` in Swedish: the table of the search page's words in the core's keys, each the site's own or marked as the core's own Swedish text where that reads well, and the example query `batteri`.
 
-`scripts/demo-content.mjs` leaves `design/content/sv-SE/` out until the build carries it over, so that the English demo is made and checked as before while the translations wait.
+`scripts/demo-content.mjs` stops at a Swedish file with no original, an original with no Swedish file, and a key the original has not got but `slug` and `address`, and holds the Swedish forms, settings and words of the site's own fields to the site description.
 
 ### The addresses
 
@@ -48,7 +48,7 @@ Each page's and post's Swedish address, the start page's and the 404 page's besi
 
 | English | Swedish |
 |---|---|
-| `/` Home | `/` Startsida, slug `start` |
+| `/` Home, slug `home` | `/` Startsida, slug `startsida` |
 | `/solutions/` | `/losningar/` |
 | `/solutions/rooftop-solar/` | `/losningar/solceller-pa-tak/` |
 | `/solutions/battery-storage/` | `/losningar/batterilager/` |
@@ -225,72 +225,44 @@ ADR 0042 holds a field of the site's own per language or the same in each as its
 
 - **`case-study`:** `customer` is `"translated": false`, a name the same in each; `location` and `built` are `true`; `industry`, `contract`, the numbers, `inService` and `featured` are `false`, as their kinds are.
 - **`job`:** `team` is `true`; `location`, `employment` and `closingDate` are `false`.
-- **The settings of the site's own:** every text is `"translated": true`: `headerActionLabel`, `headerMenuWord`, `headerSearchWord`, `footerAbout`, `footerNote`, `cookieDeclarationNote`, `articleMoreLabel`, `caseStudyFactsHeading`, `caseStudyMoreHeading`, `caseStudyMoreLabel`, `vacancyApplyLabel`, `vacancyMenuLabel`, `vacancyOthersHeading`, `vacancyAllLabel` and `vacancyAllAnchor`, the anchor being the Swedish page's own. A choice of a post (`headerActionPage`, `articleMorePage`, `caseStudyMorePage`, `vacancyAllPage`) and of an insert (`caseStudyClosing`, `termNewsletter`) is one, and each language's settings file holds the chosen post's translation in it.
-- **The core's settings:** the site's title, `search.description`, the article's meta line, each form's confirmation and the consent texts are translated in the core; the demo gives the first four in each language and leaves the consent texts to the core's own in each, as it does now. The legal pages, the 404 page and the start page are each one choice, of the English post, whose Swedish translation each Swedish page shows.
-- **The fields' labels,** which a case study's and a vacancy's facts show to visitors, are given in both interface languages, `"label": { "en": "Customer", "sv": "Kund" }`, from `sv-SE/site.json`'s `fields`, and the types' too (`Referensprojekt`, `Ledig tjänst`, `Band`).
+- **The settings of the site's own:** every text is `"translated": true`: `slogan`, `headerActionLabel`, `headerMenuWord`, `headerSearchWord`, `footerAbout`, `footerNote`, `cookieDeclarationNote`, `articleMoreLabel`, `caseStudyFactsHeading`, `caseStudyMoreHeading`, `caseStudyMoreLabel`, `vacancyApplyLabel`, `vacancyMenuLabel`, `vacancyOthersHeading`, `vacancyAllLabel` and `vacancyAllAnchor`, the anchor being the Swedish page's own. A choice of a post (`headerActionPage`, `articleMorePage`, `caseStudyMorePage`, `vacancyAllPage`) and of an insert (`caseStudyClosing`, `termNewsletter`) is one, and each language's settings file holds the chosen post's translation in it.
+- **The core's settings:** the site's title, `search.description`, the publisher's place, country and trade register, the article's meta line, each form's confirmation and the consent texts are translated in the core; the demo gives all but the consent texts in each language, and leaves those to the core's own in each. The legal pages, the 404 page and the start page are each one choice, of the English post, whose Swedish translation each Swedish page shows.
+- **The fields' labels,** which a case study's and a vacancy's facts show to visitors, are given in both interface languages, `"label": { "en": "Customer", "sv": "Kund" }`, and the types' and the solutions' too (`Referensprojekt`, `Ledig tjänst`, `Band`, `Lösning`).
+- **The forms** give each label, help text, option and button by locale, `{ "en_GB": "Topic", "sv_SE": "Ämne" }`, one text where both languages' are the same, each acceptance line's link to its language's privacy policy, `/en/privacy-policy/` and `/sv/integritetspolicy/`.
 
 ## The start page and the 404 page
 
-- **The start page** is Home in both: the English page `pages/index.md`, chosen in the main language's settings, at `/en/`, and its translation `sv-SE/pages/index.md` at `/sv/`, each the other's `hreflang` alternate, `x-default` the English one. The intake writes them as `start/en-GB.page.md` and `start/sv-SE.page.md`. ADR 0042 refuses the choice until the page has a translation in every language, which it has.
-- **The 404 page** is `system/not-found.md`, chosen in the main language's settings, and its translation `sv-SE/system/not-found.md`, which the intake writes as `not-found/sv-SE.md` and the site shows at every address under `/sv/` it has nothing at.
+- **The start page** is Home in both: the English page `pages/index.md`, chosen in the main language's settings, at `/en/`, and its translation `sv-SE/pages/index.md` at `/sv/`, each the other's `hreflang` alternate, `x-default` the English one. The intake writes them as `start/en-GB.page.md` and `start/sv-SE.page.md`.
+- **The 404 page** is `system/not-found.md`, chosen in the main language's settings, and its translation `sv-SE/system/not-found.md`, which the intake writes as `not-found/sv-SE.md` and the build as `sv/404.html`, which the web server shows at every address under `/sv/` it has nothing at.
 
 ## The release checks in both languages
 
 As the triage settled (the issue's last comment), each a choice Thomas may veto:
 
-- **`npm run check`** builds every address of `README.md`'s table in both languages, each under its prefix, and the root's `301` to `/en/`; every post and term of `design/content/` in its place, and of `design/content/sv-SE/` in its Swedish place; each page with its other language as its `hreflang` alternate and the main language's as `x-default`; and the term pages in both.
-- **`npm run check:seed`** reads the two languages' demo content as the seed will: one source file per language under one ID for each pair, and the publishing set in each language.
-- **The visitor's check** (`image/checks/visitor.mjs`) runs in both languages: the search from the ready line finds `battery` under `/en/` and `batteri` under `/sv/`; the redirect rule, the landing page kept from the sitemap and search, the document, the scheduled posts and the publishing set, the draft in the Reviewer's live preview, and the share link are each checked in English and in Swedish; and the language switcher of a page leads to its translation. The Editor's save in Swedish is timed as the English one is.
-- **The shots** (`scripts/shoot.mjs`) cover every page kind in British English, as now under their `/en/` addresses, and one of each kind in Swedish: the start page, a solution, an industry, Solutions, Industries, Customers, a case study, Insights, an article, a category, a topic, an author, About us, Team, Careers, a vacancy, Contact, Questions and answers, a legal page, the search page, the 404 page and the landing page; and the header's menu open in Swedish, whose labels are the longest.
+- **`npm run check`** builds every address of `README.md`'s table in both languages, each under its prefix, every post and term of `design/content/` and of `design/content/sv-SE/` at its slug in its language, the 404 page under each prefix, each language's feed and start page, and the root's `301` to `/en/`; and holds each page to its other language as its `hreflang` alternate and the English as `x-default`, the search page and the landing page naming none.
+- **`npm run check:seed`** reads the two languages' demo content as the seed will: one source file per language under one ID for each pair, the settings with each translated setting by locale, and the publishing set.
+- **The visitor's check** (`image/checks/visitor.mjs`) finds each seeded post at its address in its language, the scheduled posts and the draft absent from their language's feed and Insights page; the landing page kept from search in both languages, each linking to the document; and pages of each kind, the start page, a solution, a case study, an article, a topic and the search page, saying their language, each language switcher leading to the page in the other, and the search page's example, `battery` and `batteri`, finding that language's posts alone.
+- **The shots** (`scripts/shoot.mjs --all`) cover every page built, every kind in both languages, the 404 page under each prefix as `en-not-found` and `sv-not-found`; the header's menu open in Swedish, whose labels are the longest, by `npm run shoot -- /sv/ --state menu`.
 - **A local copy in two languages** comes from the demo, so that #120's panes can be shown: `npm run dev` from `demo-content/`, and the image's Forgejo seeded with each pair as one post.
 
-## The build's steps
+## Choices
 
-Once the core's releases of #119 and #120 and Konzilo Design's that goes with them are out, as `docs/agents/releasing.md` says:
+Each settled by the agent who built the site in two languages, a choice Thomas may veto; a reader meets each, and each follows its craft's convention:
 
-1. **Take up the releases,** shots before and after, as `releasing.md` says, the site in one language first, so that the releases' own changes are seen apart from the second language.
-2. **The site description:** `languages`, each type's and taxonomy's address per language as in the first table, `translated` on every field and setting of the site's own, the labels in both interface languages, and each form's `button` by locale where the core takes one (`assessment`: `{ "en_GB": "Book your assessment", "sv_SE": "Boka platsbesöket" }`).
-3. **`scripts/demo-content.mjs`** reads `design/content/sv-SE/` beside the root: each Swedish file paired with its original by path; a source file per language, `<collection>/<tag>/<ID>.md`, under the ID of its original, from which the intake writes the shared `translationKey`; the Swedish slug from `slug` or `address`; links resolved in each language's addresses; terms per language, `<collection>/<tag>/<ID>.json`, named in each, with the name and slug from `sv-SE/<collection>/`; the menus as `menus/<tag>/<menu>.json` from each language's `site.json`; the settings as one source `settings.json` with each translated setting by locale; `publishedWith` in each language; and the checks of what it may read, the legal links and the forms held to `sv-SE/site.json` too. It stops at a Swedish file with no original, an original with no Swedish file, or a key the original has not got but `slug` and `address`.
-4. **The search page's words** in both languages: `texts: { en_GB: { search: … }, sv_SE: { search: … } }` in `astro.config.mjs`, `src/lib/search-texts.js` reading `sv-SE/system/search.md` beside `system/search.md`.
-5. **The templates:** `src/lib/facts.js` shows a field's label in the page's language, and a select's value in the page's language from `sv-SE/site.json`'s `fields`, until the core shows options by language; the case study's industry links to the industry page in the page's language. `src/layouts/Site.astro` and the frame are checked for any English word left: the publisher's details, the slogan, `Registered office` and the footer's lines.
-6. **The checks,** as *The release checks in both languages* says, and `npm run check` and `npm run check:seed` with no refusal and no warning.
-7. **The documents:** `design/README.md` (*The site*: two languages, the table with both addresses), `content/README.md` (the `sv-SE/` folder, and the Swedish style beside the English), `docs/agents/status.md`, and this file cut to what stays true once built: *Where the Swedish is written*, the style and the words.
-8. **The image,** released as `releasing.md` says, its changelog saying that the demo is in two languages.
+- **The Swedish search page and feed** at `/sv/sok/` and `/sv/insikter/flode/`, the words a Swedish visitor reads.
+- **The slogan** is a setting of the site's own, `slogan`, in each language, which the header shows in place of the design file's; a language without one shows none (settled by a consultant for Thomas on 2026-12-04).
+- **The Swedish vacancies' crosshead** on how to apply is "Så söker du", the action's words, where the translation had "Ansökan".
+- **The portraits' alt texts** in Swedish are the people's names, as in English.
+- **Konzilo Design's words in Swedish:** "Brödsmulor", "Innehåll", "I den här artikeln", "Läs mer", "Sök", "Visa", "inlägg", "Kategori", "Ämne", "Skribent", "Visar {count} av {total} {noun}", "Hoppa till innehållet", "Stäng sökrutan", "Språk".
+- **The start page's slug** in each language is made from its name in breadcrumbs, `home` and `startsida`, as the core makes one.
+- **A publishing set** is said in the English demo content alone, since the source holds it by the posts' IDs, which their translations share.
 
-## Open until the releases
+## What waits on Konzilo
 
-What this plan could not settle without the releases, and what the build does with each:
+Faults found in Konzilo 0.27.0 as the site was built in two languages, each in `gaps.md`, none filed here:
 
-- **A form's labels, help texts and options have one text for every language** in the core at 0.25.0 (`src/site-description.js`, a field's `label`, `help` and `options` are strings; only `button` may be one by locale). The Swedish contact, assessment and newsletter forms would show English. `sv-SE/site.json` holds every label, help text, option and confirmation in Swedish, ready for the core to take them. The build files this in the core, as `AGENTS.md` says of a fault found in Konzilo, and takes up its release; until then it is noted in `design/gaps.md`.
-- **A term's description is one in every language** (ADR 0042: a description that differs between languages is refused), so each author's biography and each category's and topic's deck on its Swedish page would be English. `sv-SE/authors/`, `sv-SE/categories/`, `sv-SE/topics/` and `sv-SE/solutions/` hold each in Swedish. This is a choice in ADR 0042, not a fault, so it is put to Thomas: whether a term's description should be per language. Until he says so, the build carries over the Swedish names and slugs alone.
-- **A select's options are one list,** shown as they are stored, so a case study's industry and contract and a vacancy's office and employment would be English on a Swedish page. The demo's templates show them in the page's language from `sv-SE/site.json`'s `fields` (step 5); whether the core should give a select's options a label per language is a feature request for its own issue.
-- **The search page's and the feed's address** are one for every language, so Swedish has `/sv/search/` and `/sv/insights/feed/` beside `/sv/insikter/`. A feature request, an address by locale as a type's, for the core.
-- **The publisher's details** are a part of the core's `search` group, held in the main language's file, so the footer's address says `Gothenburg, Sweden` on a Swedish page too; `sv-SE/site.json` gives `Göteborg, Sverige` and `Bolagsverkets aktiebolagsregister`. The build checks what the release does with them, and notes the gap where it stands.
-- **The slogan** is the design file's (`project.slogan`), one text; `sv-SE/site.json` gives the Swedish. The build checks whether Konzilo Design's header shows it, and asks for a slogan by language there if it does.
-- **A group's translated setting in demo content** is read from the main language's file alone (ADR 0025), so the seed may give the image's Forgejo the meta line and the forms' confirmations in English for Swedish too. The build checks that `npm run check:seed` keeps the Swedish ones; if it does not, it is a fault in the core's seed.
-- **A post list's `include` in a Swedish post** names the term's Swedish slug; the build checks that the release reads it so, else writes the English slug.
-- **The sample report** stays in English, its entry in the document library given a Swedish title by locale where the release takes one. A Swedish PDF is not part of this issue.
-- **The 404 page per language:** `src/pages/404.astro` builds one `404.html`; the build checks how the release serves `/sv/` addresses not found, and gives the template a route per language if it must.
-- **The redirect rule** `/references/` leads to Customers by the post's ID, so to `/en/customers/`; no Swedish rule is added.
-
-## What is translated
-
-The counts of `design/content/sv-SE/` against `design/content/`, each kind complete:
-
-| Kind | Translated |
-|---|---|
-| Pages | 20 of 20, the start page among them |
-| The landing page | 1 of 1 |
-| The 404 page | 1 of 1 |
-| Articles | 23 of 23, the draft and the two scheduled among them |
-| Case studies | 5 of 5, the scheduled one among them |
-| Vacancies | 3 of 3 |
-| Bands | 2 of 2 |
-| Terms | 17 of 17: 4 authors, 3 categories, 6 topics, 4 solutions |
-| Menus | 3 of 3: the main menu's 18 entries with the lines under the 14 of the second level, the 4 social links, the 4 links under the search box |
-| Settings of the site's own | 15 of 15 texts, and the core's title, description, publisher and the 3 forms' confirmations; the meta line's Swedish format is under *Words*, since `scripts/demo-content.mjs` holds the English one |
-| The forms | 3 forms, 19 fields with their labels, help texts and options, and the assessment's button |
-| The search page's words | 13 of 13, 9 of them marked as the core's own Swedish text |
-| Fields of the site's own | the labels of 14 fields and of 3 types, and the words of 4 selects' 12 options |
-
-A Swedish file in `sv-SE/` that an editor changes later is changed with its original, as one post's two languages are.
+- A post list that names terms, `include="solutions:battery-storage"`, lists nothing on a site in several languages, so the four solution pages show no case studies in either language.
+- Compose's seed writes the 404 page outside every language's folder and leaves out its translations, so `npm run check:seed` and the image's seed refuse it.
+- The cookie banner and the cookie declaration name and describe the core's own services, Consent and YouTube, in the main language on a Swedish page.
+- The core's `searchPage()`, which a template is to read the search page's address in the page's language through, is not exported by its package, so `src/layouts/Site.astro` reads the address from the site description itself.
+- A select of a type of the site's own has one list of options for every language, so the templates show a case study's industry and contract and a vacancy's office and employment in Swedish from `sv-SE/site.json`'s `fields`.
