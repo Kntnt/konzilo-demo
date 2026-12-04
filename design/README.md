@@ -68,41 +68,41 @@ Four have a case study: Norrvik Logistics, Brantevik Foods, Lindhagen Furniture 
 
 ## The site
 
-One language, British English.
+Two languages: British English, the main language, and Swedish, each under its prefix, `/en/` and `/sv/` (`languages.md`). `/` leads to `/en/` with a `301`, and each English page's address without its prefix leads to it. Each page and post is in both languages, the other's `hreflang` alternate, `x-default` the English. A case study's, an article's and a vacancy's Swedish slug is its own, `{slug}` in both columns.
 
 The last column says which pages the design phase drew as mockups. The built site is the reference for the design.
 
-| Address | Page | Type | Designed |
-|---|---|---|---|
-| `/` | Home | page | yes, and at phone width |
-| `/solutions/` | Solutions | page | yes |
-| `/solutions/rooftop-solar/` | Rooftop solar | page | yes, and at phone width |
-| `/solutions/battery-storage/` | Battery storage | page | as Rooftop solar |
-| `/solutions/fleet-charging/` | Fleet charging | page | as Rooftop solar |
-| `/solutions/ampfield-pilot/` | Ampfield Pilot | page | as Rooftop solar |
-| `/industries/` | Industries | page | as Solutions |
-| `/industries/logistics/` | Logistics and warehousing | page | yes |
-| `/industries/manufacturing/` | Manufacturing | page | as Logistics and warehousing |
-| `/industries/retail/` | Retail and commercial property | page | as Logistics and warehousing |
-| `/customers/` | Customers, the list of all case studies, reached from the industry pages and the case studies' trails; not in the menu | page with a post list | yes |
-| `/customers/{slug}/` | A case study, five of them: Kessel Packaging's dated 15 December 2027 and so scheduled, in a publishing set with the article that announces it | the site's own type `case-study` | yes, Norrvik Logistics |
-| `/insights/` | Insights | page with a post list | yes |
-| `/insights/{slug}/` | An article, twenty-three of them: one dated 1 December 2027 and so scheduled, which the site leaves out until then; one dated 15 December 2027, in a publishing set with Kessel Packaging's case study; and one a draft, which only the live preview shows | article | yes, one, and at phone width |
-| `/insights/category/{slug}/` | A category | term page | yes, one |
-| `/insights/topic/{slug}/` | A topic | term page | as a category |
-| `/insights/author/{slug}/` | An author | term page | yes, one |
-| `/about/` | About us | page | yes |
-| `/about/team/` | Team | page | yes |
-| `/about/careers/` | Careers | page with a post list | yes |
-| `/about/careers/{slug}/` | A vacancy, three of them | the site's own type `job` | yes, one |
-| `/contact/` | Contact, with the form `contact` | page | yes, and at phone width |
-| `/faq/` | Questions and answers | page | yes |
-| `/privacy-policy/` | Privacy policy | page | yes |
-| `/cookie-policy/` | Cookie policy | page | as Privacy policy |
-| `/accessibility/` | Accessibility statement | page | as Privacy policy |
-| `/search/` | Search results | the core's search page | yes |
-| any other | Page not found | the 404 page | yes |
-| `/go/site-assessment/` | Book a site assessment, with the form `assessment`; kept from search engines and the site's own search | canvas, with no header and footer | yes |
+| British English | Swedish | Page | Type | Designed |
+|---|---|---|---|---|
+| `/en/` | `/sv/` | Home | page | yes, and at phone width |
+| `/en/solutions/` | `/sv/losningar/` | Solutions | page | yes |
+| `/en/solutions/rooftop-solar/` | `/sv/losningar/solceller-pa-tak/` | Rooftop solar | page | yes, and at phone width |
+| `/en/solutions/battery-storage/` | `/sv/losningar/batterilager/` | Battery storage | page | as Rooftop solar |
+| `/en/solutions/fleet-charging/` | `/sv/losningar/laddning-for-fordonsflottor/` | Fleet charging | page | as Rooftop solar |
+| `/en/solutions/ampfield-pilot/` | `/sv/losningar/ampfield-pilot/` | Ampfield Pilot | page | as Rooftop solar |
+| `/en/industries/` | `/sv/branscher/` | Industries | page | as Solutions |
+| `/en/industries/logistics/` | `/sv/branscher/logistik/` | Logistics and warehousing | page | yes |
+| `/en/industries/manufacturing/` | `/sv/branscher/tillverkning/` | Manufacturing | page | as Logistics and warehousing |
+| `/en/industries/retail/` | `/sv/branscher/handel/` | Retail and commercial property | page | as Logistics and warehousing |
+| `/en/customers/` | `/sv/kunder/` | Customers, the list of all case studies, reached from the industry pages and the case studies' trails; not in the menu | page with a post list | yes |
+| `/en/customers/{slug}/` | `/sv/kunder/{slug}/` | A case study, five of them: Kessel Packaging's dated 15 December 2027 and so scheduled, in a publishing set with the article that announces it | the site's own type `case-study` | yes, Norrvik Logistics |
+| `/en/insights/` | `/sv/insikter/` | Insights | page with a post list | yes |
+| `/en/insights/{slug}/` | `/sv/insikter/{slug}/` | An article, twenty-three of them: one dated 1 December 2027 and so scheduled, which the site leaves out until then; one dated 15 December 2027, in a publishing set with Kessel Packaging's case study; and one a draft, which only the live preview shows | article | yes, one, and at phone width |
+| `/en/insights/category/{slug}/` | `/sv/insikter/kategori/{slug}/` | A category | term page | yes, one |
+| `/en/insights/topic/{slug}/` | `/sv/insikter/amne/{slug}/` | A topic | term page | as a category |
+| `/en/insights/author/{slug}/` | `/sv/insikter/skribent/{slug}/` | An author | term page | yes, one |
+| `/en/about/` | `/sv/om-oss/` | About us | page | yes |
+| `/en/about/team/` | `/sv/om-oss/team/` | Team | page | yes |
+| `/en/about/careers/` | `/sv/om-oss/karriar/` | Careers | page with a post list | yes |
+| `/en/about/careers/{slug}/` | `/sv/om-oss/karriar/{slug}/` | A vacancy, three of them | the site's own type `job` | yes, one |
+| `/en/contact/` | `/sv/kontakt/` | Contact, with the form `contact` | page | yes, and at phone width |
+| `/en/faq/` | `/sv/fragor-och-svar/` | Questions and answers | page | yes |
+| `/en/privacy-policy/` | `/sv/integritetspolicy/` | Privacy policy | page | yes |
+| `/en/cookie-policy/` | `/sv/cookiepolicy/` | Cookie policy | page | as Privacy policy |
+| `/en/accessibility/` | `/sv/tillganglighet/` | Accessibility statement | page | as Privacy policy |
+| `/en/search/` | `/sv/sok/` | Search results | the core's search page | yes |
+| any other | any other below `/sv/` | Page not found | the 404 page | yes |
+| `/en/go/site-assessment/` | `/sv/kampanj/platsbesok/` | Book a site assessment, with the form `assessment`; kept from search engines and the site's own search | canvas, with no header and footer | yes |
 
 Two addresses are no page: `/references/`, which the site no longer uses, leads to Customers by a redirect rule of the site's own (`content/redirects.json`); and `/documents/sample-site-assessment-report.pdf` is a sample site assessment report (`documents/`), which the landing page links to, and the draft article on what to have ready for a site assessment.
 

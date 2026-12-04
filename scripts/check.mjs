@@ -4,9 +4,11 @@
 //   1. the site description passes the core's own checker;
 //   2. scripts/demo-content.mjs makes the demo content with no refusal and no warning, and makes the same bytes
 //      when it is run again;
-//   3. `npm run build` builds every address of the table in design/README.md, "The site", each post and term
-//      of design/content/ in the place of its {slug}, but a post scheduled for a later moment and a draft, which
-//      demo-content/ holds and the build leaves out of the content it fills.
+//   3. `npm run build` builds every address of the table in design/README.md, "The site", in each language, each
+//      post and term of design/content/ in the place of its {slug} in each language, but a post scheduled for a
+//      later moment and a draft, which demo-content/ holds and the build leaves out of the content it fills; the
+//      root leads to the main language's start page, and each page names its counterparts in the other languages
+//      as its hreflang alternates, the main language's as x-default.
 //
 //   npm run check
 //
@@ -61,58 +63,115 @@ const pages = /(\d+) page\(s\) built/.exec(built)?.[1] ?? fail(`the build did no
 const warnings = built.split('\n').filter((line) => /\[WARN\]|\bwarn(ing)?\b/i.test(line) && !/0 warnings/.test(line));
 console.log(`check: npm run build built ${pages} pages${warnings.length > 0 ? `, and warned:\n  ${warnings.join('\n  ')}` : ', with no warning'}`);
 
-// The posts and terms of design/content/ by their folders, each slug once; a post dated after the content's
-// moment is scheduled for its date: demo-content/ holds its file, from which Compose's seed makes it scheduled, and
-// the build leaves it out of the content it fills, and so out of the site, until its moment. A draft, which says
-// `status: draft`, demo-content/ holds as a draft, from which the seed makes it a draft, and the build leaves out.
-const frontmatterDate = (path) => /^date: (\S+)$/m.exec(readFileSync(path, 'utf8'))?.[1];
+// The site's languages, the main language first, each { locale, tag, prefix }, and the folder of its files in
+// design/content/: the root for the main language, its tag for each other (design/languages.md).
+const { languages } = site;
+const [main] = languages;
+const folderOf = (language) => (language.main ? '' : `${language.tag}/`);
+const addressIn = (owner, language) => (owner.address !== null && typeof owner.address === 'object' ? owner.address[language.locale] : owner.address);
+
+// The posts and terms of design/content/ by their folders, each with its slug in each language: a translation's own
+// slug, as its file says it, else its address's last step, else its original's. A post dated after the content's
+// moment is scheduled for its date: demo-content/ holds its file in each language, from which Compose's seed makes it
+// scheduled, and the build leaves it out of the content it fills, and so out of the site, until its moment. A draft,
+// which says `status: draft`, demo-content/ holds as a draft, from which the seed makes it a draft, and the build
+// leaves out.
+const frontmatter = (path) => /^---\n([\s\S]*?)\n---\n/.exec(readFileSync(path, 'utf8'))?.[1] ?? '';
+const valueOf = (path, key) => {
+  const line = new RegExp(`^${key}: (.+)$`, 'm').exec(frontmatter(path))?.[1];
+  return line === undefined ? undefined : line.startsWith('"') ? JSON.parse(line) : line;
+};
 const slugsIn = (folder) => readdirSync(join(DESIGN_CONTENT, folder)).filter((name) => /\.(md|json)$/.test(name)).map((name) => {
-  const slug = name.replace(/\.(md|json)$/, '');
-  const date = name.endsWith('.md') ? frontmatterDate(join(DESIGN_CONTENT, folder, name)) : undefined;
+  const file = name.replace(/\.(md|json)$/, '');
+  const slugs = Object.fromEntries(languages.map((language) => {
+    const path = join(DESIGN_CONTENT, folderOf(language), folder, name);
+    if (language.main) return [language.tag, file];
+    const own = name.endsWith('.json') ? JSON.parse(readFileSync(path, 'utf8')).slug : valueOf(path, 'slug') ?? valueOf(path, 'address')?.split('/').filter(Boolean).at(-1);
+    return [language.tag, own ?? file];
+  }));
+  const date = name.endsWith('.md') ? valueOf(join(DESIGN_CONTENT, folder, name), 'date') : undefined;
   const scheduled = date !== undefined && new Date(date) > new Date(DEMO_MOMENT) ? date : null;
   const draft = name.endsWith('.md') && isDraftFile(readFileSync(join(DESIGN_CONTENT, folder, name), 'utf8'));
-  if (scheduled && !existsSync(join(DEMO, folder, name))) fail(`demo-content/ holds no ${folder}/${name}, scheduled for ${scheduled}`);
-  if (scheduled && existsSync(join(ROOT, 'content', folder, name))) fail(`the build put ${folder}/${name}, scheduled for ${scheduled}, into content/`);
-  if (draft && !(existsSync(join(DEMO, folder, name)) && isDraftFile(readFileSync(join(DEMO, folder, name), 'utf8')))) fail(`demo-content/ holds no ${folder}/${name} as a draft`);
-  if (draft && existsSync(join(ROOT, 'content', folder, name))) fail(`the build put ${folder}/${name}, a draft, into content/`);
-  return { slug, scheduled, draft };
+  for (const language of languages) {
+    const file = `${folder}/${language.tag}/${slugs[language.tag]}${name.endsWith('.md') ? '.md' : '.json'}`;
+    if (scheduled && !existsSync(join(DEMO, file))) fail(`demo-content/ holds no ${file}, scheduled for ${scheduled}`);
+    if (scheduled && existsSync(join(ROOT, 'content', file))) fail(`the build put ${file}, scheduled for ${scheduled}, into content/`);
+    if (draft && !(existsSync(join(DEMO, file)) && isDraftFile(readFileSync(join(DEMO, file), 'utf8')))) fail(`demo-content/ holds no ${file} as a draft`);
+    if (draft && existsSync(join(ROOT, 'content', file))) fail(`the build put ${file}, a draft, into content/`);
+  }
+  return { slugs, scheduled, draft };
 });
 const general = (address) => address.replace('{path}', '{slug}');
-const folderOf = (address) => {
-  const type = Object.values(site.types).find((one) => one.address && general(one.address) === address);
+// The folder of a row's address, by the type's or the taxonomy's address in the main language, the row's own without
+// its prefix.
+const folderOfRow = (address) => {
+  const bare = address.slice(main.prefix.length + 1);
+  const type = Object.values(site.types).find((one) => one.address && general(addressIn(one, main)) === bare);
   if (type) return type.collection;
-  const taxonomy = Object.values(site.taxonomies).find((one) => one.address && general(one.address) === address);
+  const taxonomy = Object.values(site.taxonomies).find((one) => one.address && general(addressIn(one, main)) === bare);
   return taxonomy?.collection ?? fail(`design/README.md has the address ${address}, which no type or taxonomy of site-description.json has`);
 };
 
 const readme = readFileSync(join(ROOT, 'design/README.md'), 'utf8');
 const table = readme.slice(readme.indexOf('## The site'), readme.indexOf('### The menu'));
-const rows = table.split('\n').filter((line) => /^\| (`\/|any other)/.test(line)).map((line) => line.split('|')[1].trim().replace(/`/g, ''));
+// Each row, its address in each language, by the table's columns in the order of the languages.
+const rows = table.split('\n').filter((line) => /^\| (`\/|any other)/.test(line)).map((line) => line.split('|').slice(1, 1 + languages.length).map((cell) => cell.trim().replace(/`/g, '')));
 const results = [];
-const page = (address) => (address === 'any other' ? join(DIST, '404.html') : join(DIST, address, 'index.html'));
+const page = (address) => join(DIST, address, 'index.html');
 const isBuilt = (file) => existsSync(file) && /<main[\s>]/.test(readFileSync(file, 'utf8'));
+// Each page built in the main language, with its address in every language, whose hreflang alternates it gives.
+const pairs = [];
 for (const row of rows) {
-  if (!row.includes('{slug}')) {
-    results.push({ address: row, built: isBuilt(page(row)) });
+  if (row[0] === 'any other') {
+    for (const language of languages) results.push({ address: `any other below /${language.prefix}/ (the 404 page)`, built: isBuilt(join(DIST, language.prefix, '404.html')) });
+    results.push({ address: 'any other (the 404 page)', built: isBuilt(join(DIST, '404.html')) });
     continue;
   }
-  for (const { slug, scheduled, draft } of slugsIn(folderOf(row))) {
-    const address = row.replace('{slug}', slug);
+  if (!row[0].includes('{slug}')) {
+    row.forEach((address) => results.push({ address, built: isBuilt(page(address)) }));
+    pairs.push(row);
+    continue;
+  }
+  for (const { slugs, scheduled, draft } of slugsIn(folderOfRow(row[0]))) {
+    const addresses = languages.map((language, at) => row[at].replace('{slug}', slugs[language.tag]));
     const leftOut = scheduled ? `scheduled for ${scheduled}, in demo-content/ and not in content/` : draft ? 'a draft, in demo-content/ and not in content/' : null;
-    results.push({ address, built: isBuilt(page(address)), leftOut });
+    addresses.forEach((address) => results.push({ address, built: isBuilt(page(address)), leftOut }));
+    if (!leftOut) pairs.push(addresses);
   }
 }
 // What the table names in its words, and the start page: the Home page, which the settings choose and the site shows
-// at / and at no other address.
-results.push({ address: '/insights/feed/ (the article feed)', built: existsSync(join(DIST, 'insights/feed/index.rss')) });
-const home = readFileSync(join(DESIGN_CONTENT, 'pages/index.md'), 'utf8');
-const homeTitle = JSON.parse(/^title: (.+)$/m.exec(home)[1]);
-results.push({ address: '/ shows the Home page, the start page the settings choose', built: readFileSync(page('/'), 'utf8').includes(homeTitle) });
-results.push({ address: '/home/ is not built, the start page being at / alone', built: !existsSync(page('/home/')) });
+// at each language's prefix and at no other address, and the root, which leads to the main language's.
+for (const language of languages) {
+  const feed = typeof site.types.article.feed === 'object' ? site.types.article.feed[language.locale] : site.types.article.feed;
+  results.push({ address: `/${language.prefix}${feed} (the article feed in ${language.tag})`, built: existsSync(join(DIST, language.prefix, feed, 'index.rss')) });
+  const home = readFileSync(join(DESIGN_CONTENT, folderOf(language), 'pages/index.md'), 'utf8');
+  const homeTitle = JSON.parse(/^title: (.+)$/m.exec(home)[1]);
+  const homeSlug = /^breadcrumb: (.+)$/m.exec(home)[1];
+  results.push({ address: `/${language.prefix}/ shows the Home page, the start page the settings choose`, built: readFileSync(page(`/${language.prefix}/`), 'utf8').includes(homeTitle) });
+  const own = JSON.parse(homeSlug).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
+  results.push({ address: `/${language.prefix}/${own}/ is not built, the start page being at /${language.prefix}/ alone`, built: !isBuilt(page(`/${language.prefix}/${own}/`)) });
+}
+const rootRule = readFileSync(join(DIST, '_redirects'), 'utf8').split('\n').find((line) => line.startsWith('/ '));
+results.push({ address: `/ leads to /${main.prefix}/ with a 301`, built: rootRule === `/ /${main.prefix}/ 301` });
 
-for (const { address, built: done, leftOut } of results) console.log(`  ${done ? 'built     ' : leftOut ? 'left out  ' : 'NOT BUILT '} ${address}${leftOut && !done ? ` (${leftOut})` : ''}`);
+// Each page in every language names its counterparts as its hreflang alternates, and the main language's as x-default;
+// the search page, which the core keeps from search engines, and a page kept from them, `noindex`, name none.
+const alternatesOf = (address) => Object.fromEntries([...readFileSync(page(address), 'utf8').matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(([, tag, href]) => [tag, new URL(href).pathname]));
+const kept = (address) => /<meta name="robots" content="[^"]*noindex/.test(readFileSync(page(address), 'utf8'));
+for (const addresses of pairs) {
+  if (!addresses.every((address) => isBuilt(page(address)))) continue;
+  const wanted = addresses.some(kept) || addresses[0] === `/${main.prefix}${addressIn(site.search, main)}`
+    ? {}
+    : { ...Object.fromEntries(languages.map((language, at) => [language.tag, addresses[at]])), 'x-default': addresses[0] };
+  for (const address of addresses) {
+    const given = alternatesOf(address);
+    results.push({ address: `${address} names ${Object.keys(wanted).length > 0 ? 'its counterparts as its hreflang alternates' : 'no hreflang alternates'}`, built: JSON.stringify(given) === JSON.stringify(wanted), given });
+  }
+}
+
+for (const { address, built: done, leftOut, given } of results) console.log(`  ${done ? 'built     ' : leftOut ? 'left out  ' : 'NOT BUILT '} ${address}${leftOut && !done ? ` (${leftOut})` : ''}${!done && given ? `: ${JSON.stringify(given)}` : ''}`);
 const missing = results.filter((one) => !one.built && !one.leftOut);
 const surplus = results.filter((one) => one.built && one.leftOut);
 if (surplus.length > 0) fail(`built though the demo content leaves it out: ${surplus.map((one) => one.address).join(', ')}`);
 if (missing.length > 0) fail(`not built: ${missing.map((one) => one.address).join(', ')}`);
-console.log(`check: every address of design/README.md's table is built, ${results.filter((one) => one.built).length} pages and checks, ${results.filter((one) => one.leftOut?.startsWith('scheduled')).length} scheduled for later and ${results.filter((one) => one.leftOut?.startsWith('a draft')).length} draft left out`);
+console.log(`check: every address of design/README.md's table is built in ${languages.length} languages, ${results.filter((one) => one.built).length} pages and checks, ${results.filter((one) => one.leftOut?.startsWith('scheduled')).length} scheduled for later and ${results.filter((one) => one.leftOut?.startsWith('a draft')).length} draft left out`);
