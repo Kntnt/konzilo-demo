@@ -1,6 +1,6 @@
 # The site in two languages
 
-The demo in British English, its main language, and Swedish, each under its prefix, with every post, term, menu and setting translated (`konzilo/konzilo-demo#6`), on Konzilo 0.27.0 (its `content-format.md`, *Several languages*; ADR 0042, ADR 0025, ADR 0033) and Konzilo Design 0.25.0. This file says where the Swedish is written, how, and in which words; what is the site's choice, which Thomas may veto, is under *Choices*, and what waits on Konzilo under *What waits on Konzilo*.
+The demo in British English, its main language, and Swedish, each under its prefix, with every post, term, menu and setting translated (`konzilo/konzilo-demo#6`), on Konzilo 0.28.0 (its `content-format.md`, *Several languages*; ADR 0042, ADR 0025, ADR 0033) and Konzilo Design 0.25.0. This file says where the Swedish is written, how, and in which words; what is the site's choice, which Thomas may veto, is under *Choices*, and what waits on Konzilo under *What waits on Konzilo*.
 
 ## The two languages
 
@@ -259,10 +259,4 @@ Each settled by the agent who built the site in two languages, a choice Thomas m
 
 ## What waits on Konzilo
 
-Faults found in Konzilo 0.27.0 as the site was built in two languages, each in `gaps.md`, none filed here:
-
-- A post list that names terms, `include="solutions:battery-storage"`, lists nothing on a site in several languages, so the four solution pages show no case studies in either language.
-- Compose's seed writes the 404 page outside every language's folder and leaves out its translations, so `npm run check:seed` and the image's seed refuse it.
-- The cookie banner and the cookie declaration name and describe the core's own services, Consent and YouTube, in the main language on a Swedish page.
-- The core's `searchPage()`, which a template is to read the search page's address in the page's language through, is not exported by its package, so `src/layouts/Site.astro` reads the address from the site description itself.
-- A select of a type of the site's own has one list of options for every language, so the templates show a case study's industry and contract and a vacancy's office and employment in Swedish from `sv-SE/site.json`'s `fields`.
+A select of a type of the site's own has one list of options for every language, so the templates show a case study's industry and contract and a vacancy's office and employment in Swedish from `sv-SE/site.json`'s `fields` (konzilo/konzilo#222, in `gaps.md`). The faults found in Konzilo 0.27.0 as the site was built in two languages are fixed in 0.28.0: a post list's terms in each language (#218), the 404 page seeded in each language (#219), the core's services in the page's language (#220), and `searchPage()`, which `src/layouts/Site.astro` reads the search page's address through (#221).

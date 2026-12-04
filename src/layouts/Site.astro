@@ -8,18 +8,19 @@
 // writes them: those Sweden's e-handelslagen asks a site that offers services to give, from the publisher of the
 // core's search and sharing settings, labelled with the core's frame texts in the page's language, its place,
 // country, register and supervisory authority the page's language's. Every word is the page's language's: the
-// settings and menus of its language, and its search page, whose address is that language's (searchAddress()). A
+// settings and menus of its language, and its search page, whose address is that language's (the core's
+// searchPage(), from the site's root, which frameProps() puts below the site's base). A
 // canvas, the core's blank page, has neither header nor footer.
 //
 // Page holds the page's one <main>, so a template writes none.
 import design from '../../design/site.design.json';
-import description from '../../site-description.json';
 import { publicSite } from '@kntnt/konzilo/astro';
 import ConsentBanner from '@kntnt/konzilo/astro/ConsentBanner.astro';
 import ConsentControls from '@kntnt/konzilo/astro/ConsentControls.astro';
 import Head from '@kntnt/konzilo/astro/Head.astro';
 import { builtInType, legalPages, oneLine, postalAddress as postalAddressOf } from '@kntnt/konzilo/astro/helpers';
 import { languageSwitcher, pageLanguage, pageTexts, startPage } from '@kntnt/konzilo/astro/languages';
+import { searchPage } from '@kntnt/konzilo/astro/search';
 import { siteMenu, siteSettings } from '@kntnt/konzilo/astro/site-settings';
 import Footer from '@kntnt/konzilo-design/components/Footer.astro';
 import Header from '@kntnt/konzilo-design/components/Header.astro';
@@ -39,12 +40,6 @@ const menus = {
 const language = pageLanguage(Astro.url);
 const texts = pageTexts(Astro.url);
 const switcher = await languageSwitcher(Astro.url, entry);
-// The search page's address in the page's language: the core's searchPage() gives it, but its package does not export
-// it (design/gaps.md), so it is read here as the core reads it, the language's address after its prefix.
-const searchAddress = (() => {
-  const { address } = description.search;
-  return `/${language.prefix}${typeof address === 'string' ? address : address[language.locale]}`;
-})();
 const frame = frameProps({
   design,
   settings,
@@ -53,7 +48,7 @@ const frame = frameProps({
   current: Astro.url.pathname,
   base: import.meta.env.BASE_URL,
   home: startPage(language),
-  search: { address: searchAddress, label: texts.search.label },
+  search: { address: searchPage(Astro.url).address, label: texts.search.label },
   switcher,
   // The header's words in the page's language: the core's texts where it has them, else the language's own.
   words: { ...headerWords(language.locale), mainMenu: texts.frame.mainMenu, search: texts.search.submit, searchHeading: texts.search.title, ...(switcher ? { languages: switcher.label } : {}) },
