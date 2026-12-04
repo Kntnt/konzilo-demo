@@ -17,7 +17,8 @@
 // button has waited for the next code, and a save of the Admin's live on the public site with its release's policy; the Editor signed in,
 // the live preview opened in a tab of its own, and a save, timed until it is live on the public site; a post
 // dated after the build scheduled, absent from the public site, its list, its feed and its search, and shown so
-// in the editor, and each member of a publishing set naming the others under "Published with"; every host refusing a foreign name with 421, and the visitors' service taking a policy's violation
+// in the editor's Publishing page in each language, and each member of a publishing set naming the others under
+// "Published with"; the Editor's save of a Swedish translation, timed too; every host refusing a foreign name with 421, and the visitors' service taking a policy's violation
 // report and refusing a consent record it cannot read, and the web server logging an address not found where the
 // editors' service folds it from, and the admin host serving the body field's styles and refusing the list of
 // titles and the people with a role to one not signed in, Forgejo's root leading on to the editor, and a share
@@ -28,7 +29,7 @@
 // landing page with its type and size; the Admin's Users page listing the three
 // people and adding a colleague, whose mail Forgejo writes to its log; a search that finds nothing, searched twice,
 // written to the web server's log of searches and listed as searched twice on the Admin's Searches without results
-// page, where "battery", which finds results, is not; the Editor's share link to the draft, read
+// page, where "battery", which finds results, is not; the Editor's share link to the draft in each language, read
 // in a browser with no session; the Reviewer signed in to the live preview, shown the demo's
 // draft there, its link to the document with its type and size, which the public site, its list, its feed and its
 // search leave out, refused by the editor, and
@@ -184,6 +185,10 @@ async function visiting(run, { label, full }) {
     result.saveSeconds = Number(saved.seconds.toFixed(1));
     result.peakWithPreviewAndBuild = saved.peak;
     say(`${label}: the Editor's save was live at ${saved.link} ${result.saveSeconds} s after Save, with its release's policy; peak memory with the preview and the build ${mib(saved.peak)}`);
+    // The Editor's save of a Swedish translation, in its form beside the English one.
+    const savedSv = await save(signedIn.page, NAME, 300_000, 2, 'sv-SE');
+    result.saveSecondsSv = Number(savedSv.seconds.toFixed(1));
+    say(`${label}: the Editor's save of a Swedish translation, in its form beside the English, was live at ${savedSv.link} ${result.saveSecondsSv} s after Save, with its release's policy`);
     if (full) {
       const scheduled = await scheduledPosts(NAME, signedIn.page);
       result.scheduled = scheduled.scheduled;
@@ -193,10 +198,13 @@ async function visiting(run, { label, full }) {
     }
 
     if (full) {
-      // A share link to the draft, followed by someone with no account.
-      const shared = await shareDraft(signedIn.page, await context(), NAME);
-      result.share = shared;
-      say(`${label}: the Editor made a share link to the draft "${shared.title}", which a browser with no session read at ${shared.address} ${shared.seconds.toFixed(1)} s after following it, and which answers 403 without the share's cookie`);
+      // A share link to the draft in each language, each followed by someone with no account.
+      result.share = [];
+      for (const tag of ['en-GB', 'sv-SE']) {
+        const shared = await shareDraft(signedIn.page, await context(), NAME, 300_000, tag);
+        result.share.push(shared);
+        say(`${label}: the Editor made a share link to the draft "${shared.title}" in ${tag}, which a browser with no session read at ${shared.address} ${shared.seconds.toFixed(1)} s after following it, and which answers 403 without the share's cookie`);
+      }
     }
 
     if (full) {
@@ -220,7 +228,7 @@ async function visiting(run, { label, full }) {
       await button.waitFor();
       await editorPage.waitForTimeout(1000);
       await button.click();
-      const refusal = editorPage.getByText(/reads the site's live preview only/);
+      const refusal = editorPage.getByText(/reads the site['’]s live preview only/);
       await refusal.waitFor({ timeout: 60_000 });
       result.reviewerRefused = (await refusal.textContent()).trim();
       say(`${label}: the editor refused the Reviewer: "${result.reviewerRefused}"`);

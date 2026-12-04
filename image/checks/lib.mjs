@@ -16,6 +16,10 @@ export const origin = (name) => `http://localhost:${PORTS[name]}`;
 // `sv-SE`, with the prefix of its pages' addresses, its subtag (the demo's two languages share none).
 const DESCRIPTION = JSON.parse(readFileSync(new URL('../../site-description.json', import.meta.url), 'utf8'));
 export const LANGUAGES = (DESCRIPTION.languages ?? [DESCRIPTION.language]).map((locale) => ({ locale, tag: locale.replace('_', '-'), prefix: locale.split('_')[0] }));
+// Each language as the editor names it in its interface language, English, by its tag, as a pane's switcher, the
+// Publishing page and a share link's button name it.
+const LANGUAGE_NAMES = { 'en-GB': 'English (UK)', 'sv-SE': 'Swedish (Sweden)' };
+const several = LANGUAGES.length > 1;
 const inLocale = (value, locale) => (value && typeof value === 'object' ? value[locale] : value);
 // Where the articles are listed in a language: the article feed and the Insights page, the articles' address without
 // its slug, each below the language's prefix.
@@ -222,9 +226,10 @@ const failed = (message) => {
   throw new Error(message);
 };
 
-// An article of the public site's feed, the first or the one `index` says: its title and address.
-export async function anArticle(index = 0) {
-  const feed = await (await fetch(`${origin('site')}${listingsIn(LANGUAGES[0].tag)[0]}`)).text();
+// An article of the public site's feed in a language, by its tag, the main language's by default, the first or the one
+// `index` says: its title and address.
+export async function anArticle(index = 0, tag = LANGUAGES[0].tag) {
+  const feed = await (await fetch(`${origin('site')}${listingsIn(tag)[0]}`)).text();
   const item = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)][index]?.[1] ?? failed(`the feed has no item ${index + 1}`);
   const decode = (text) => text.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, '\'');
   return { title: decode(/<title>([\s\S]*?)<\/title>/.exec(item)[1]).trim(), link: decode(/<link>([\s\S]*?)<\/link>/.exec(item)[1]).trim() };
@@ -246,13 +251,24 @@ export async function previewTab(context, withinMs = 240_000) {
 
 // A save in the editor's own form, by whoever is signed in on `page`, timed until the public site shows it, within
 // `withinMs`, with the headers its release's rules give it, which the web server imports with the folder of the
-// releases and which name that release's pages; with the container's peak memory meanwhile.
-export async function save(page, name, withinMs = 300_000, index = 0) {
-  const article = await anArticle(index);
+// releases and which name that release's pages; with the container's peak memory meanwhile. In the main language the
+// article is opened from its collection's list by its title; in another, `tag`, by its ID, and that language's form
+// is shown beside the main language's, where its main headline is written.
+export async function save(page, name, withinMs = 300_000, index = 0, tag = LANGUAGES[0].tag) {
+  const article = await anArticle(index, tag);
   const headline = `${article.title} (saved by the check ${new Date().toISOString().slice(11, 19)})`;
-  await page.goto(`${origin('admin')}/#/collections/articles`);
-  await page.getByText(article.title, { exact: true }).first().click({ timeout: 60_000 });
-  const field = page.getByRole('textbox', { name: 'Main headline' });
+  let field;
+  if (tag === LANGUAGES[0].tag) {
+    await page.goto(`${origin('admin')}/#/collections/articles`);
+    await page.getByText(article.title, { exact: true }).first().click({ timeout: 60_000 });
+    field = page.getByRole('textbox', { name: 'Main headline' });
+  } else {
+    const address = new URL(article.link).pathname;
+    const post = sourcePosts(name).find((one) => one.language === tag && one.address === address) ?? failed(`no post of the source is at ${address}`);
+    await page.goto(`${origin('admin')}/#/collections/${post.collection}/entries/${post.path.split('/').at(-1).replace(/\.md$/, '')}`);
+    await page.getByRole('radio', { name: LANGUAGE_NAMES[tag] }).last().click({ timeout: 60_000 });
+    field = page.locator(`.pane[data-locale="${tag}"]`).getByRole('textbox', { name: 'Main headline', exact: true });
+  }
   await field.waitFor({ timeout: 60_000 });
   await field.fill(headline);
   const { result, peak } = await peakWhile(name, async () => {
@@ -272,7 +288,11 @@ export async function save(page, name, withinMs = 300_000, index = 0) {
       await pause(1000);
     }
   });
-  return { seconds: result, peak: peak(), link: article.link };
+  // The form's second pane is given back to the preview, as the editor showed it before, which the editor remembers
+  // for the collection. A preview held at no moment by a form's pane can stay preparing a tab's moment for good once
+  // a form left it at a scheduled post's (design/gaps.md), which a pane at now keeps from happening.
+  if (tag !== LANGUAGES[0].tag) await page.getByRole('radio', { name: 'Preview', exact: true }).last().click({ timeout: 60_000 });
+  return { seconds: result, peak: peak(), link: article.link, language: tag };
 }
 
 // The posts of the source repository as the image's seed made them, read in the container through Forgejo, with
@@ -344,7 +364,10 @@ export async function draftPosts(name, tab) {
     // An article's page shows its main headline as its heading, another post its title.
     const heading = post.headline ?? post.title;
     await tab.goto(`${origin('preview')}${post.address}`, { timeout: 240_000 });
-    await tab.locator('h1', { hasText: heading }).first().waitFor({ timeout: 240_000 }).catch(() => failed(`the live preview does not show the draft "${post.title}" at ${post.address}, with the heading "${heading}"`));
+    await tab.locator('h1', { hasText: heading }).first().waitFor({ timeout: 240_000 }).catch(async () => {
+      const said = (await tab.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
+      failed(`the live preview does not show the draft "${post.title}" at ${post.address}, with the heading "${heading}"; it shows "${await tab.title().catch(() => '')}" at ${tab.url()}: ${said}`);
+    });
   }
   return drafts.map((post) => `${post.title} (${post.address})`);
 }
@@ -499,7 +522,9 @@ export async function languages(pairs, examples) {
   for (const [locale, words] of Object.entries(examples)) {
     const search = await (await fetch(`${origin('site')}/_konzilo/search?q=${encodeURIComponent(words)}&filter_by=${encodeURIComponent(`language:=${locale}`)}`, { headers: { Accept: 'application/json' } })).json();
     if (!Array.isArray(search.hits) || search.hits.length === 0) failed(`a search for "${words}" in ${locale} found nothing: ${JSON.stringify(search).slice(0, 200)}`);
-    const other = search.hits.filter((hit) => hit.document?.language !== locale);
+    // A hit's language by its address's prefix, since the search gives its documents' public fields alone.
+    const prefix = `/${LANGUAGES.find((one) => one.locale === locale).prefix}/`;
+    const other = search.hits.filter((hit) => !String(hit.document?.address ?? '').startsWith(prefix));
     if (other.length > 0) failed(`a search for "${words}" in ${locale} found posts in another language: ${other.map((hit) => hit.document?.address).join(', ')}`);
     found.push(`"${words}" found ${search.found} posts in ${locale}`);
   }
@@ -578,8 +603,11 @@ export async function hostsAndService(name) {
 // words and what the page said of them.
 export async function searchesWithoutResults(page, name) {
   const words = `zqxv${Array.from({ length: 8 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('')}`;
+  // On a site in several languages a search counts in the language of the search page it is made from, which its
+  // filter names, as the main language's search page sends it; one in no language is not counted.
+  const filter = several ? `&filter_by=${encodeURIComponent(`language:=${LANGUAGES[0].locale}`)}` : '';
   for (let time = 0; time < 2; time += 1) {
-    const answer = await fetch(`${origin('site')}/_konzilo/search?q=${encodeURIComponent(words)}`, { headers: { Accept: 'application/json' } });
+    const answer = await fetch(`${origin('site')}/_konzilo/search?q=${encodeURIComponent(words)}${filter}`, { headers: { Accept: 'application/json' } });
     const text = await answer.text();
     let hits = null;
     try {
@@ -597,7 +625,8 @@ export async function searchesWithoutResults(page, name) {
   await page.goto(`${origin('admin')}/#/pages/searches-without-results`);
   const row = page.locator(`tr[data-words="${words}"]`);
   await row.waitFor({ timeout: 60_000 });
-  const count = (await row.locator('td').first().textContent()).trim();
+  // The count is the row's first cell that is a number; on a site in several languages the language stands before it.
+  const count = (await row.locator('td').allTextContents()).map((text) => text.trim()).find((text) => /^\d+$/.test(text));
   if (count !== '2') failed(`the Searches without results page counts "${words}" ${count} times, not 2`);
   if (await page.locator('tr[data-words="battery"]').count() > 0) failed('the Searches without results page lists "battery", which finds results');
   return { words, count: Number(count) };
@@ -653,16 +682,26 @@ export async function addColleague(page, name) {
 // `stranger`, a browser context with no session, which reads the draft from the share's own build on the preview's
 // host, below the link's own address; that address, asked without the share's cookie, answers 403. Gives how long
 // the share took to open.
-export async function shareDraft(page, stranger, name, withinMs = 300_000) {
-  const draft = sourcePosts(name).find((post) => post.status === 'draft' && post.address) ?? failed('the seed made no draft with an address');
-  const entry = draft.path.replace(/\.md$/, '').split('/').slice(1).join('/');
+export async function shareDraft(page, stranger, name, withinMs = 300_000, tag = LANGUAGES[0].tag) {
+  const draft = sourcePosts(name).find((post) => post.status === 'draft' && post.address && (!several || post.language === tag)) ?? failed(`the seed made no draft with an address${several ? ` in ${tag}` : ''}`);
+  const entry = draft.path.replace(/\.md$/, '').split('/').at(-1);
   await page.goto(`${origin('admin')}/#/collections/${draft.collection}/entries/${entry}`);
-  const make = page.getByRole('button', { name: 'Make a share link' });
+  // On a site in several languages the form makes a link in each language, its button naming the language, in each
+  // language's pane where two stand side by side; the first is taken.
+  const make = (several
+    ? page.getByRole('button', { name: new RegExp(`^Make a share link in (${tag}|${LANGUAGE_NAMES[tag].replace(/[()]/g, '\\$&')})$`) })
+    : page.getByRole('button', { name: 'Make a share link' })).first();
   await make.waitFor({ timeout: 60_000 });
-  await make.click();
+  // The link just made is the one the form shows that it did not before, since a link made in another language of
+  // the same post may still be shown.
   const shown = page.getByRole('textbox', { name: 'The share link just made' });
-  await shown.waitFor({ timeout: 30_000 });
-  const link = await shown.inputValue();
+  const before = new Set(await shown.evaluateAll((fields) => fields.map((field) => field.value)));
+  await make.click();
+  let link = null;
+  for (const until = Date.now() + 30_000; link === null; await pause(250)) {
+    link = (await shown.evaluateAll((fields) => fields.map((field) => field.value))).find((value) => !before.has(value)) ?? null;
+    if (link === null && Date.now() > until) failed('the form showed no new share link within 30 s');
+  }
   if (!new RegExp(`^${origin('preview')}/share/#[A-Za-z0-9_-]{43}$`).test(link)) failed(`the share link made is ${link}, not one on the preview's host`);
   const tab = await stranger.newPage();
   const opened = Date.now();
@@ -674,7 +713,7 @@ export async function shareDraft(page, stranger, name, withinMs = 300_000) {
   if (at.origin !== origin('preview') || !/^\/share\/[A-Za-z0-9_-]{22}\//.test(at.pathname) || at.hash !== '') failed(`the shared draft opened at ${tab.url()}, not below the share's own address with the secret gone`);
   const bare = await fetch(tab.url(), { redirect: 'manual' });
   if (bare.status !== 403) failed(`the shared draft answered ${bare.status} with no share's cookie, not 403`);
-  return { title: draft.title, address: at.pathname, seconds };
+  return { title: draft.title, address: at.pathname, seconds, language: draft.language };
 }
 
 // What the image holds of a scheduled post: every post dated after the image was built is scheduled, and each
@@ -690,14 +729,16 @@ export async function scheduledPosts(name, page) {
   const scheduled = posts.filter((post) => post.status === 'scheduled');
   for (const post of scheduled) {
     await notPublic(post, 'scheduled');
-    // The editor's Publishing page is checked by the main language's titles, as it lists a post once.
-    if (post.language && post.language !== LANGUAGES[0].tag) continue;
     await page.goto(`${origin('admin')}/#/collections/${post.collection}`);
     await page.getByRole('radio', { name: 'Publishing' }).click({ timeout: 60_000 });
-    // The post's own row, by its title as the whole of a text in it, since another post's title may hold this one's.
-    await page.getByRole('row').filter({ has: page.getByText(post.title, { exact: true }) }).getByText(/Scheduled: goes live/).waitFor({ timeout: 60_000 });
+    // The post's own row, by its title as the whole of a text in it, since another post's title may hold this one's,
+    // and on a site in several languages by its language too, which the page names each row's translation by, since
+    // a case study's translations may share their title.
+    const rows = page.getByRole('row').filter({ has: page.getByText(post.title, { exact: true }) });
+    const row = several ? rows.filter({ hasText: `${LANGUAGE_NAMES[post.language]}: Scheduled: goes live` }) : rows;
+    await row.getByText(/Scheduled: goes live/).waitFor({ timeout: 60_000 });
   }
-  return { built, scheduled: scheduled.map((post) => `${post.title} (${post.date})`), posts: posts.length };
+  return { built, scheduled: scheduled.map((post) => `${post.title}${post.language ? ` in ${post.language}` : ''} (${post.date})`), posts: posts.length };
 }
 
 // A person's current second-factor code, made here from the key the image's seed keeps for them, at Forgejo's

@@ -2,6 +2,8 @@
 
 A demonstration website built on [Konzilo](https://github.com/konzilo/konzilo), for the fictional company Ampfield Energy. It shows what a Konzilo site looks like to its visitors and to its editors, and lets anyone explore the editor on their own computer.
 
+The site is in two languages, British English and Swedish, at `/en/` and `/sv/`, each page with its translation, so the editor shows each post's languages side by side.
+
 Ampfield Energy does not exist. Its people, customers, figures and addresses are invented.
 
 Konzilo is a core for websites whose editors write Markdown, in an editor in the browser, and whose visitors get a static site built by Astro. The demo runs all of it on your own computer, with one command: the public site, the editor, a live preview of what is saved but not yet published, and Forgejo, where the site's content is kept and where its people sign in. Sign in, change something, save it, and see it on the public site within a minute.
