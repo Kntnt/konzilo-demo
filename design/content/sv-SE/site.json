@@ -1,0 +1,347 @@
+{
+  "title": "Ampfield Energy",
+  "slogan": "Energi på plats för industrin",
+  "description": "Ampfield Energy projekterar, bygger, finansierar och driver solceller på tak, batterilager och laddning för fordonsflottor på industrianläggningar och kommersiella fastigheter i Sverige, Danmark, Nederländerna och Storbritannien.",
+  "publisher": {
+    "kind": "Organization",
+    "name": "Ampfield Energy AB",
+    "organisationNumber": "559214-3871",
+    "vatNumber": "SE559214387101",
+    "tradeRegister": "Bolagsverkets aktiebolagsregister",
+    "street": "Fältverksgatan 6",
+    "postalCode": "417 64",
+    "locality": "Göteborg",
+    "country": "Sverige",
+    "email": "hello@ampfield.example",
+    "telephone": "+46 31 390 06 00",
+    "profiles": "https://www.linkedin.com/\nhttps://www.youtube.com/"
+  },
+  "header": {
+    "cta": {
+      "label": "Boka ett platsbesök",
+      "url": "/kampanj/platsbesok/"
+    },
+    "search": {
+      "label": "Sök på webbplatsen",
+      "word": "Sök",
+      "links": [
+        { "label": "Solceller på tak", "href": "/losningar/solceller-pa-tak/" },
+        { "label": "Batterilager", "href": "/losningar/batterilager/" },
+        { "label": "Referensprojekt", "href": "/kunder/" },
+        { "label": "Kontakt", "href": "/kontakt/" }
+      ]
+    },
+    "menuWord": "Meny"
+  },
+  "menu": {
+    "items": [
+      {
+        "title": "Lösningar",
+        "url": "/losningar/",
+        "items": [
+          {
+            "title": "Solceller på tak",
+            "url": "/losningar/solceller-pa-tak/",
+            "description": "Solpaneler på taket du redan har, dimensionerade efter vad byggnaden förbrukar."
+          },
+          {
+            "title": "Batterilager",
+            "url": "/losningar/batterilager/",
+            "description": "Lägre effekttoppar och nätavgifter, och el som finns kvar när nätet går ner."
+          },
+          {
+            "title": "Laddning för fordonsflottor",
+            "url": "/losningar/laddning-for-fordonsflottor/",
+            "description": "Depåladdning för skåpbilar och lastbilar, inom den nätanslutning du har."
+          },
+          {
+            "title": "Ampfield Pilot",
+            "url": "/losningar/ampfield-pilot/",
+            "description": "Programvara som mäter, styr och redovisar varje kilowattimme på anläggningen."
+          }
+        ]
+      },
+      {
+        "title": "Branscher",
+        "url": "/branscher/",
+        "items": [
+          {
+            "title": "Logistik och lager",
+            "url": "/branscher/logistik/",
+            "description": "Stora tak, skåpbilar som laddar över natten och kylrum som går hela dagen."
+          },
+          {
+            "title": "Tillverkning",
+            "url": "/branscher/tillverkning/",
+            "description": "Jämn last på dagtid, och effekttopparna som avgör elnätsräkningen."
+          },
+          {
+            "title": "Handel och kommersiella fastigheter",
+            "url": "/branscher/handel/",
+            "description": "Fastighetsel, hyresgästernas el och laddning för besökare."
+          }
+        ]
+      },
+      {
+        "title": "Insikter",
+        "url": "/insikter/",
+        "items": [
+          {
+            "title": "Guider",
+            "url": "/insikter/kategori/guider/",
+            "description": "Så planerar, köper och driver du energi på plats, steg för steg."
+          },
+          {
+            "title": "Marknad och politik",
+            "url": "/insikter/kategori/marknad-och-politik/",
+            "description": "Elpriser, nättariffer och reglerna som styr dem."
+          },
+          {
+            "title": "Nyheter",
+            "url": "/insikter/kategori/nyheter/",
+            "description": "Nya projekt, nya kontor och det som förändras hos Ampfield."
+          }
+        ]
+      },
+      {
+        "title": "Om oss",
+        "url": "/om-oss/",
+        "items": [
+          {
+            "title": "Om oss",
+            "url": "/om-oss/",
+            "description": "Vilka vi är, vad vi står för och hur vi kom hit."
+          },
+          {
+            "title": "Team",
+            "url": "/om-oss/team/",
+            "description": "De nio personer som leder Ampfield."
+          },
+          {
+            "title": "Karriär",
+            "url": "/om-oss/karriar/",
+            "description": "Lediga tjänster, och hur vi anställer."
+          },
+          {
+            "title": "Kontakt",
+            "url": "/kontakt/",
+            "description": "Kontor i Göteborg, Malmö, Rotterdam och Leeds."
+          }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "upper": {
+      "a1": {
+        "brand": "Varumärket, som sidhuvudet visar det: Ampfields logotyp och namn."
+      },
+      "b1": {
+        "links": [
+          { "label": "LinkedIn", "href": "https://www.linkedin.com/" },
+          { "label": "YouTube", "href": "https://www.youtube.com/" },
+          { "label": "E-post", "href": "mailto:hello@ampfield.example" },
+          { "label": "RSS-flöde", "href": "/insights/feed/" }
+        ]
+      },
+      "a2": {
+        "text": "Ampfield Energy projekterar, bygger, finansierar och driver solceller, batterilager och laddning på industrianläggningar och kommersiella fastigheter i Sverige, Danmark, Nederländerna och Storbritannien."
+      },
+      "b2": {
+        "links": "Menyns översta nivå: Lösningar, Branscher, Insikter, Om oss."
+      }
+    },
+    "lower": {
+      "a1": {
+        "publisher": "Utgivarens uppgifter, från utgivaren ovan, så som Konzilo Designs wire skriver dem: namnet, organisationsnumret, postadressen, e-postadressen, momsregistreringsnumret och handelsregistret."
+      },
+      "b1": {
+        "text": "Styrelsens säte: Göteborg\nAmpfield Energy är ett fiktivt företag.\nDen här webbplatsen demonstrerar [Konzilo](https://www.konzilo.com/)."
+      },
+      "a2": {
+        "links": [
+          { "label": "Integritetspolicy", "href": "/integritetspolicy/" },
+          { "label": "Cookiepolicy", "href": "/cookiepolicy/" },
+          { "label": "Tillgänglighetsredogörelse", "href": "/tillganglighet/" }
+        ]
+      },
+      "b2": {
+        "links": "Kärnans reglage för samtycke: Ändra integritetsinställningar, Återkalla samtycke."
+      }
+    }
+  },
+  "forms": {
+    "contact": {
+      "label": "Kontakta oss",
+      "fields": [
+        { "name": "name", "label": "Ditt namn", "kind": "text", "required": true },
+        { "name": "company", "label": "Företag", "kind": "text", "required": false },
+        { "name": "email", "label": "E-post", "kind": "email", "required": true },
+        { "name": "telephone", "label": "Telefon", "kind": "tel", "required": false, "help": "Om du hellre vill att vi ringer dig." },
+        {
+          "name": "subject",
+          "label": "Vad det gäller",
+          "kind": "select",
+          "required": true,
+          "options": [
+            "En ny anläggning hos oss",
+            "En anläggning som ni redan driver åt oss",
+            "Ampfield Pilot",
+            "Att arbeta på Ampfield",
+            "Press",
+            "Något annat"
+          ]
+        },
+        { "name": "message", "label": "Meddelande", "kind": "textarea", "required": true, "maxLength": 3000, "help": "Gäller det en anläggning, berätta var den ligger, vad byggnaden används till och ungefär hur mycket el den förbrukar per år." },
+        { "name": "privacy", "label": "Jag har läst [integritetspolicyn](/integritetspolicy/)", "kind": "acceptance", "help": "Där står vad vi sparar av meddelandet, och hur länge." }
+      ],
+      "confirmation": "Tack. Vi har fått ditt meddelande och svarar inom en arbetsdag."
+    },
+    "assessment": {
+      "label": "Boka ett platsbesök",
+      "fields": [
+        { "name": "name", "label": "Ditt namn", "kind": "text", "required": true },
+        { "name": "company", "label": "Företag", "kind": "text", "required": true },
+        { "name": "email", "label": "E-post", "kind": "email", "required": true },
+        { "name": "telephone", "label": "Telefon", "kind": "tel", "required": true, "help": "Ingenjören ringer dig för att bestämma dag för besöket." },
+        {
+          "name": "building",
+          "label": "Typ av byggnad",
+          "kind": "select",
+          "required": true,
+          "options": [
+            "Distributionscentral eller lager",
+            "Fabrik",
+            "Kyllager eller livsmedelsproduktion",
+            "Handelsområde eller köpcentrum",
+            "Kontor eller annan kommersiell fastighet",
+            "Något annat"
+          ]
+        },
+        {
+          "name": "roof",
+          "label": "Ungefär hur stort är taket?",
+          "kind": "radio",
+          "required": true,
+          "options": [
+            "Under 2 000 m²",
+            "2 000–10 000 m²",
+            "10 000–30 000 m²",
+            "Över 30 000 m²",
+            "Vet inte"
+          ]
+        },
+        { "name": "consumption", "label": "Elförbrukning per år", "kind": "text", "required": false, "maxLength": 100, "help": "I MWh, från dina elräkningar. En ungefärlig siffra räcker, och du kan lämna fältet tomt." },
+        {
+          "name": "interests",
+          "label": "Vilka lösningar är du intresserad av?",
+          "kind": "checkboxes",
+          "required": false,
+          "options": [
+            "Solceller på tak",
+            "Batterilager",
+            "Laddning för fordonsflottor",
+            "Ampfield Pilot",
+            "Vet inte än"
+          ],
+          "help": "Kryssa i så många du vill. Ingenjören tittar på alla fyra i alla fall."
+        },
+        { "name": "message", "label": "Annat vi bör veta", "kind": "textarea", "required": false, "maxLength": 3000, "help": "Till exempel takets ålder, planer på att bygga ut, eller ett datum då du måste ha el." },
+        { "name": "privacy", "label": "Jag har läst [integritetspolicyn](/integritetspolicy/)", "kind": "acceptance", "help": "Där står vad vi sparar av bokningen, och hur länge." }
+      ],
+      "button": "Boka platsbesöket",
+      "confirmation": "Tack. En ingenjör ringer dig inom två arbetsdagar för att bestämma dag för besöket."
+    },
+    "newsletter": {
+      "label": "Nyhetsbrev",
+      "fields": [
+        { "name": "email", "label": "E-post", "kind": "email", "required": true },
+        { "name": "privacy", "label": "Skicka Ampfields nyhetsbrev till mig. Jag har läst [integritetspolicyn](/integritetspolicy/).", "kind": "acceptance", "help": "Ett utskick i början av varje månad. Varje utskick har en länk för att avsluta prenumerationen." }
+      ],
+      "confirmation": "Tack. Ditt första nyhetsbrev kommer i början av nästa månad."
+    }
+  },
+  "cookieDeclaration": {
+    "note": "Din webbläsare kan också spara sådant som webbplatsen inte ber den om, t.ex. sitt cacheminne. Det som en webbplats har sparat kan du ta bort i webbläsarens inställningar; då försvinner också ditt val, och webbplatsen frågar igen. Frågor om den här policyn: privacy@ampfield.example."
+  },
+  "templates": {
+    "article": {
+      "more": { "label": "Fler artiklar", "href": "/insikter/" }
+    },
+    "caseStudy": {
+      "factsHeading": "Projektet",
+      "moreHeading": "Fler referensprojekt",
+      "more": { "label": "Alla referensprojekt", "href": "/kunder/" },
+      "closing": "bands/case-study-closing.md"
+    },
+    "vacancy": {
+      "apply": "Så söker du",
+      "menuLabel": "På den här sidan",
+      "othersHeading": "Andra lediga tjänster",
+      "all": { "label": "Alla lediga tjänster", "href": "/om-oss/karriar/#lediga-tjanster" }
+    },
+    "termPage": {
+      "newsletter": "bands/newsletter.md"
+    }
+  },
+  "fields": {
+    "case-study": {
+      "label": "Referensprojekt",
+      "plural": "Referensprojekt",
+      "fields": {
+        "customer": { "label": "Kund" },
+        "industry": {
+          "label": "Bransch",
+          "options": {
+            "Logistics and warehousing": "Logistik och lager",
+            "Manufacturing": "Tillverkning",
+            "Retail and commercial property": "Handel och kommersiella fastigheter"
+          }
+        },
+        "location": { "label": "Plats" },
+        "built": { "label": "Vad vi byggde" },
+        "solarCapacity": { "label": "Solcellseffekt, MWp" },
+        "storageCapacity": { "label": "Batterikapacitet, MWh" },
+        "chargePoints": { "label": "Laddpunkter" },
+        "contract": {
+          "label": "Betalning",
+          "options": {
+            "Bought outright": "Köpt direkt",
+            "Power purchase agreement": "Elköpsavtal"
+          }
+        },
+        "inService": { "label": "I drift sedan" },
+        "featured": { "label": "Utvald" }
+      }
+    },
+    "job": {
+      "label": "Ledig tjänst",
+      "plural": "Lediga tjänster",
+      "fields": {
+        "location": {
+          "label": "Kontor",
+          "options": {
+            "Gothenburg": "Göteborg",
+            "Malmö": "Malmö",
+            "Rotterdam": "Rotterdam",
+            "Leeds": "Leeds"
+          }
+        },
+        "team": { "label": "Avdelning" },
+        "employment": {
+          "label": "Anställning",
+          "options": {
+            "Permanent, full time": "Tillsvidare, heltid",
+            "Permanent, part time": "Tillsvidare, deltid",
+            "Fixed term": "Visstid"
+          }
+        },
+        "closingDate": { "label": "Sista ansökningsdag" }
+      }
+    },
+    "band": {
+      "label": "Band",
+      "plural": "Band"
+    }
+  }
+}

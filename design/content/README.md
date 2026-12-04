@@ -13,6 +13,7 @@ The text of every page of the demo site, in Konzilo's Markdown with Konzilo Desi
 | `system/not-found.md` | The 404 page, as the post an Admin chooses for it | the pages' agent |
 | `system/search.md` | The search page's words, by the core's keys, and an example query with what it should find | the pages' agent |
 | `articles/`, `case-studies/`, `jobs/`, `authors/`, `categories/`, `topics/`, `solutions/`, `editorial.md` | The articles, case studies, vacancies and their terms | the posts' agent |
+| `sv-SE/` | The Swedish translation of each file above, at the same path, as `../languages.md` says; the build leaves it out until the site has two languages | the translators |
 | `redirects.json` | The site's own redirect rules, as the core's `redirects.json` holds them, each `from`, `to` and `status`; a rule to a post's address leads to the post | the build |
 
 ## A file's form

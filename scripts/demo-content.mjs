@@ -98,6 +98,8 @@ const POST_FOLDERS = { pages: 'page', canvases: 'canvas', articles: 'article', '
 const EYEBROW_FROM = { 'case-study': 'customer' };
 // The files in design/content/ that are no post or term: what describes the content, and the search page's words.
 const NOT_POSTS = new Set(['README.md', 'editorial.md', 'site.json', 'system/search.md', 'redirects.json']);
+// The Swedish translations, which wait for the core's releases of several languages (design/languages.md).
+const TRANSLATIONS = 'sv-SE/';
 // The post an Admin chooses for addresses not found.
 const NOT_FOUND = 'system/not-found.md';
 
@@ -203,7 +205,7 @@ async function makeSource(site, out) {
   const terms = new Map(Object.values(site.taxonomies).map((taxonomy) => [taxonomy.name, new Map()]));
   const typeOf = (name) => site.types[name] ?? stop(`site-description.json declares no type ${name}`);
   for (const path of filesIn(SOURCE)) {
-    if (NOT_POSTS.has(path)) continue;
+    if (NOT_POSTS.has(path) || path.startsWith(TRANSLATIONS)) continue;
     const [folder] = path.split('/');
     const taxonomy = Object.values(site.taxonomies).find((one) => one.collection === folder);
     if (taxonomy) {
