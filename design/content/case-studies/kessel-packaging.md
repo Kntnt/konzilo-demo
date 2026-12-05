@@ -7,11 +7,11 @@ headline: "A battery in place of a larger grid connection"
 standfirst: "Kessel Packaging needed more power for a new line at its plant in Dordrecht, and the grid could give it in three years. A 5 MWh battery gave it in five months, and has cut the plant's grid fees by over a fifth since."
 excerpt: "A 5 MWh battery at a packaging plant in Dordrecht. A new line started three years before a larger connection could have, and the grid fees fell by 22%."
 customer: "Kessel Packaging"
-industry: "Manufacturing"
+industry: "manufacturing"
 location: "Dordrecht, the Netherlands"
 built: "Battery storage"
 storageCapacity: 5
-contract: "Bought outright"
+contract: "bought-outright"
 inService: 2025-03-17
 featured: false
 solutions: ["ampfield-pilot","battery-storage"]

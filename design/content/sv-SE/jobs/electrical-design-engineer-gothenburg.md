@@ -4,9 +4,9 @@ slug: "elkonstruktor-goteborg"
 date: 2026-11-02T23:30:00Z
 modified: 2026-11-02T23:30:00Z
 excerpt: "Du projekterar elsidan av solcellsanläggningar på tak och batterilager för fabriker, lager och kyllager i Sverige och Danmark, från enlinjeschemat till ritningarna som våra montörer bygger efter."
-location: "Gothenburg"
+location: "gothenburg"
 team: "Projektering och leverans"
-employment: "Permanent, full time"
+employment: "permanent-full-time"
 closingDate: 2027-12-06
 ---
 

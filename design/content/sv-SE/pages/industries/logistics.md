@@ -101,7 +101,7 @@ Det här brukar vi hitta på ett lager på 30 000 m² i Sverige, Danmark, Nederl
 
 :::
 
-::post-list{type="case-study" where="industry=Logistics and warehousing" presentation="cards"}
+::post-list{type="case-study" where="industry=logistics" presentation="cards"}
 
 > Vi hade sex tak, ca 60 000 m² sammanlagt, som inte gjorde någon nytta för oss. Nu ger de oss 38 % av den el vi använder på ett år, och våra skåpbilar laddar på samma gårdar som de lastas på. Ett och samma företag svarar för alltihop, och det var precis vad jag ville ha.
 >

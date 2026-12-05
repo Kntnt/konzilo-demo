@@ -95,7 +95,7 @@ What we usually find at a factory with 20,000 m² of roof.
 
 :::
 
-::post-list{type="case-study" where="industry=Manufacturing" presentation="cards"}
+::post-list{type="case-study" where="industry=manufacturing" presentation="cards"}
 
 ::::
 

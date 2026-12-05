@@ -32,13 +32,13 @@ Address `/customers/{slug}/`, collection `case-studies`. The fields, in this ord
 | `standfirst` | core | | | Two sentences under the headline |
 | `excerpt` | core | | | The text of the case's teaser in lists |
 | `customer` | `string` | `text` | Customer | The customer's name as `design/README.md` gives it |
-| `industry` | `string` | `select` | Industry | `Logistics and warehousing`, `Manufacturing`, `Retail and commercial property`: the three industry pages |
+| `industry` | `string` | `select` | Industry | `logistics` (Logistics and warehousing), `manufacturing` (Manufacturing), `retail` (Retail and commercial property): the three industry pages, each by its page's slug and labelled by its name |
 | `location` | `string` | `text` | Location | Town or region, and country |
 | `built` | `string` | `text` | What we built | Short: "Rooftop solar and depot charging" |
 | `solarCapacity` | `number` | `number` | Solar capacity, MWp | Left out where there is none |
 | `storageCapacity` | `number` | `number` | Storage capacity, MWh | Left out where there is none |
 | `chargePoints` | `integer` | `number` | Charge points | Left out where there are none |
-| `contract` | `string` | `select` | How it was paid for | `Bought outright`, `Power purchase agreement` |
+| `contract` | `string` | `select` | How it was paid for | `bought-outright` (Bought outright), `power-purchase-agreement` (Power purchase agreement) |
 | `inService` | `date` | `date` | In service since | The day the last part went into service |
 | `featured` | `boolean` | `toggle` | Featured | The home page lists the case with `where="featured=true"`; Norrvik Logistics alone is `true` |
 | `solutions` | `{ "taxonomy": "solutions" }` | | Solutions | The site's own taxonomy, `label` Solution and `plural` Solutions, with no address, so its terms have no pages: each solution is a page of its own under `/solutions/`. The solutions the case is about, by which the customers page filters: Brantevik Foods `rooftop-solar`, `battery-storage` and `ampfield-pilot`; Lindhagen Furniture `rooftop-solar`; Norrvik Logistics and Westerport Retail Parks `rooftop-solar`, `fleet-charging` and `ampfield-pilot`. Fleet charging covers visitors' chargers too, as its page says |
@@ -56,9 +56,9 @@ Address `/about/careers/{slug}/`, collection `jobs`. The fields, in this order:
 | `date` | core | | | Published |
 | `modified` | core | | | Last changed |
 | `excerpt` | core | | | One sentence on the work, for the card on the careers page |
-| `location` | `string` | `select` | Office | `Gothenburg`, `Malmö`, `Rotterdam`, `Leeds` |
+| `location` | `string` | `select` | Office | `gothenburg` (Gothenburg), `malmo` (Malmö), `rotterdam` (Rotterdam), `leeds` (Leeds) |
 | `team` | `string` | `text` | Team | Such as `Engineering and Delivery` or `Energy Services` |
-| `employment` | `string` | `select` | Employment | `Permanent, full time`, `Permanent, part time`, `Fixed term` |
+| `employment` | `string` | `select` | Employment | `permanent-full-time` (Permanent, full time), `permanent-part-time` (Permanent, part time), `fixed-term` (Fixed term) |
 | `closingDate` | `date` | `date` | Last day to apply | Every one a year on, after 12 November 2027, so that the demo shows open vacancies for a year; each text says that applications are read as they come in |
 | `seo` | core | | | Not set in these files |
 

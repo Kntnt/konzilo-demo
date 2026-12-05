@@ -8,11 +8,11 @@ headline: "Nästan en tredjedel av fabrikens el, utan att betala något i försk
 standfirst: "Lindhagen Furniture ville ha solceller på fabriken i Värnamo och en ny bearbetningslinje under samma två år. Ett elköpsavtal (PPA) på 15 år gav företaget båda."
 excerpt: "2,2 MWp solceller på taket till en möbelfabrik i Värnamo, med ett elköpsavtal (PPA) på 15 år: 31 % av fabrikens el, utan att något betalades i förskott."
 customer: "Lindhagen Furniture"
-industry: "Manufacturing"
+industry: "manufacturing"
 location: "Värnamo, Sverige"
 built: "Solceller på tak"
 solarCapacity: 2.2
-contract: "Power purchase agreement"
+contract: "power-purchase-agreement"
 inService: 2025-03-28
 featured: false
 solutions: ["rooftop-solar"]

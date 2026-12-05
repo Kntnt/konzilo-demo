@@ -13,7 +13,7 @@ The text of every page of the demo site, in Konzilo's Markdown with Konzilo Desi
 | `system/not-found.md` | The 404 page, as the post an Admin chooses for it | the pages' agent |
 | `system/search.md` | The search page's words, by the core's keys, and an example query with what it should find | the pages' agent |
 | `articles/`, `case-studies/`, `jobs/`, `authors/`, `categories/`, `topics/`, `solutions/`, `editorial.md` | The articles, case studies, vacancies and their terms | the posts' agent |
-| `sv-SE/` | The Swedish translation of each file above but this file, `editorial.md` and `redirects.json`, at the same path, as `../languages.md` says; its `site.json` adds `fields` and `words`, the Swedish words of the site's own fields and of Konzilo Design | the translators |
+| `sv-SE/` | The Swedish translation of each file above but this file, `editorial.md` and `redirects.json`, at the same path, as `../languages.md` says; its `site.json` adds `words`, the Swedish words of Konzilo Design | the translators |
 | `redirects.json` | The site's own redirect rules, as the core's `redirects.json` holds them, each `from`, `to` and `status`; a rule to a post's address leads to the post | the build |
 
 ## A file's form
@@ -87,7 +87,7 @@ Konzilo Design declares its directives, with each attribute and the values it ta
 
 **Assumed of the other agent's types,** for the post lists here to find anything:
 
-- `case-study` takes the taxonomy `topics` (`solar`, `storage`, `charging`, `financing`, `grid`, `reporting`), whose pages list the case studies beside the articles; the site's own taxonomy `solutions` (`rooftop-solar`, `battery-storage`, `fleet-charging`, `ampfield-pilot`), with no pages, by which Customers filters; a field `industry`, a select of the three industry pages' names, which each industry page lists by `where="industry=Logistics and warehousing"` and so on; and a boolean field `featured`, `true` for Norrvik Logistics alone, which Home shows.
+- `case-study` takes the taxonomy `topics` (`solar`, `storage`, `charging`, `financing`, `grid`, `reporting`), whose pages list the case studies beside the articles; the site's own taxonomy `solutions` (`rooftop-solar`, `battery-storage`, `fleet-charging`, `ampfield-pilot`), with no pages, by which Customers filters; a field `industry`, a select of the three industries, each by its page's slug and labelled by the page's name, which each industry page lists by `where="industry=logistics"` and so on; and a boolean field `featured`, `true` for Norrvik Logistics alone, which Home shows.
 - `job` posts exist at `/about/careers/{slug}/`.
 
 ## What the legal pages assume

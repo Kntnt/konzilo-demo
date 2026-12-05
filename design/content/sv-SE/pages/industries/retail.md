@@ -95,7 +95,7 @@ Det här brukar vi hitta på ett handelsområde med tio till femton butiker.
 
 :::
 
-::post-list{type="case-study" where="industry=Retail and commercial property" presentation="cards"}
+::post-list{type="case-study" where="industry=retail" presentation="cards"}
 
 > I dagsljus täcker taken nu fastighetselen på alla elva av våra handelsområden. Våra hyresgäster frågar vilka utsläpp deras lokaler har, och vi kan svara, handelsområde för handelsområde. Laddarna lockar bilister som stannar en timme.
 >

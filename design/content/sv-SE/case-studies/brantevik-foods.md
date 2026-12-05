@@ -8,12 +8,12 @@ headline: "Kyllager som kyls ner i förväg med solel"
 standfirst: "Brantevik Foods tillverkar och fryser livsmedel på två anläggningar i Skåne. Ett batteri på 4 MWh och 3,1 MWp solceller har sänkt effekttoppen med 27 %, och kyllagren sparar nu solens energi som kyla."
 excerpt: "3,1 MWp solceller på tak och ett batteri på 4 MWh i Skåne. Effekttoppen har sjunkit med 27 %, och kyllagren kyls ner i förväg med solel."
 customer: "Brantevik Foods"
-industry: "Manufacturing"
+industry: "manufacturing"
 location: "Tomelilla och Kristianstad, Sverige"
 built: "Solceller på tak och batterilager"
 solarCapacity: 3.1
 storageCapacity: 4
-contract: "Bought outright"
+contract: "bought-outright"
 inService: 2025-04-11
 featured: false
 solutions: ["ampfield-pilot","battery-storage","rooftop-solar"]

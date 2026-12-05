@@ -3,9 +3,9 @@ title: "Electrical Design Engineer, Solar and Storage"
 date: 2026-11-02T23:30:00Z
 modified: 2026-11-02T23:30:00Z
 excerpt: "Design the electrical side of rooftop solar and battery systems for factories, warehouses and cold stores in Sweden and Denmark, from the single-line diagram to the drawings our installers build from."
-location: "Gothenburg"
+location: "gothenburg"
 team: "Engineering and Delivery"
-employment: "Permanent, full time"
+employment: "permanent-full-time"
 closingDate: 2027-12-06
 ---
 

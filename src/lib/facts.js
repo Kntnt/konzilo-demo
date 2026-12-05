@@ -1,12 +1,12 @@
 // A post's facts, the values of its type's own fields, as a case study and a vacancy show them beside or under their
 // opening, as the approved design had them: each under its label in the site description in the page's language, a
 // unit the label gives after its last comma ("Solar capacity, MWp") put after the value instead, a number in the page's
-// language, a day as a <time> in the core's long form, a select's value in the page's language's words for it
-// (src/lib/words.js), and a value linked where the template names its page. A field without a value is left out.
-import { longDate } from '@kntnt/konzilo/astro/helpers';
+// language, a day as a <time> in the core's long form, a select's option by the label the core gives it in the page's
+// language, and a value linked where the template names its page. A field without a value is left out.
+import { longDate, optionLabel } from '@kntnt/konzilo/astro/helpers';
 import { publicSite } from '@kntnt/konzilo/astro';
 import description from '../../site-description.json';
-import { labelIn, optionIn } from './words.js';
+import { labelIn } from './words.js';
 
 const escapeText = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escapeAttribute = (text) => escapeText(text).replace(/"/g, '&quot;');
@@ -35,7 +35,7 @@ export function factsOf(entry, type, names, url, links = {}) {
   return names.filter((name) => ![undefined, null, ''].includes(entry.data[name])).map((name) => {
     const field = fields[name];
     const [label, unit] = labelAndUnit(field, locale);
-    const value = field.control === 'select' ? optionIn(type, name, entry.data[name], locale) : entry.data[name];
+    const value = field.control === 'select' ? optionLabel(entry, name, url) : entry.data[name];
     if (field.type === 'date') {
       const day = new Date(value);
       return { label, value: `<time datetime="${day.toISOString().slice(0, 10)}">${escapeText(longDate(day, url))}</time>` };

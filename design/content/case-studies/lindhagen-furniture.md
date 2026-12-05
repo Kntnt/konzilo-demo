@@ -7,11 +7,11 @@ headline: "Almost a third of a factory's power, with nothing paid up front"
 standfirst: "Lindhagen Furniture wanted solar on its factory in Värnamo and a new machining line in the same two years. A 15-year power purchase agreement let it have both."
 excerpt: "2.2 MWp of rooftop solar on a furniture factory in Värnamo, under a 15-year power purchase agreement: 31% of its electricity, with nothing paid up front."
 customer: "Lindhagen Furniture"
-industry: "Manufacturing"
+industry: "manufacturing"
 location: "Värnamo, Sweden"
 built: "Rooftop solar"
 solarCapacity: 2.2
-contract: "Power purchase agreement"
+contract: "power-purchase-agreement"
 inService: 2025-03-28
 featured: false
 solutions: ["rooftop-solar"]

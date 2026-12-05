@@ -5,12 +5,10 @@
 // - `words.design` and `words.header`: Konzilo Design's words, which it writes in British English where a site gives
 //   none (WORDS in its directives/render/context.js and HEADER_WORDS in its components/header.js), so the main
 //   language's file gives none.
-// - `fields`: the words of a select of a type of the site's own, its options by their stored values, which the core
-//   shows as they are stored, one list for every language (the core's content-format.md, Several languages); the main
-//   language's are the values themselves.
 //
-// A field's own label is the site description's, by interface language, `{ "en": "Customer", "sv": "Kund" }`, which
-// scripts/demo-content.mjs holds to the language's site.json.
+// A field's own label is the site description's, by interface language, `{ "en": "Customer", "sv": "Kund" }`, and a
+// select's options' labels are the site description's by locale, which the core gives a template in the page's
+// language (optionLabel() of its helpers).
 
 import description from '../../site-description.json';
 
@@ -64,17 +62,4 @@ export function headerWords(locale) {
 export function labelIn(label, locale) {
   if (typeof label === 'string') return label;
   return label?.[locale.split('_')[0]] ?? label?.en;
-}
-
-/**
- * The words of a select's stored value in a language, by its locale: the value itself in the main language, else the
- * language's site.json's `fields.<type>.fields.<field>.options[<value>]`, the value itself where it gives none.
- * @param {string} type The type's name in the site description.
- * @param {string} field The field's name.
- * @param {string} value The stored value, one of the field's options.
- * @param {string} locale
- */
-export function optionIn(type, field, value, locale) {
-  if (locale === MAIN) return value;
-  return siteJson(locale).fields?.[type]?.fields?.[field]?.options?.[value] ?? value;
 }

@@ -95,7 +95,7 @@ Det här brukar vi hitta på en fabrik med 20 000 m² tak.
 
 :::
 
-::post-list{type="case-study" where="industry=Manufacturing" presentation="cards"}
+::post-list{type="case-study" where="industry=manufacturing" presentation="cards"}
 
 ::::
 

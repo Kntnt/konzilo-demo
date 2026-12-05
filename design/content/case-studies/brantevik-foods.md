@@ -7,12 +7,12 @@ headline: "Cold stores that cool ahead on solar power"
 standfirst: "Brantevik Foods makes and freezes food at two sites in Skåne. A 4 MWh battery and 3.1 MWp of solar cut its peak demand by 27%, and its cold stores now keep the sun's power as cold."
 excerpt: "3.1 MWp of rooftop solar and a 4 MWh battery in Skåne. Peak demand is down 27%, and the cold stores pre-cool on solar power."
 customer: "Brantevik Foods"
-industry: "Manufacturing"
+industry: "manufacturing"
 location: "Tomelilla and Kristianstad, Sweden"
 built: "Rooftop solar and battery storage"
 solarCapacity: 3.1
 storageCapacity: 4
-contract: "Bought outright"
+contract: "bought-outright"
 inService: 2025-04-11
 featured: false
 solutions: ["ampfield-pilot","battery-storage","rooftop-solar"]

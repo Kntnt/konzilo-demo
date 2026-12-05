@@ -8,12 +8,12 @@ headline: "Elva handelsområden som går på el från sina egna tak om dagen"
 standfirst: "Westerport Retail Parks äger elva handelsområden i norra England. Taken täcker nu fastighetselen i dagsljus, och på parkeringarna finns 340 laddpunkter för besökare."
 excerpt: "6,8 MWp solceller på tak och 340 laddpunkter i elva handelsområden i norra England. Dagtid täcker taken fastighetselen."
 customer: "Westerport Retail Parks"
-industry: "Retail and commercial property"
+industry: "retail"
 location: "Elva handelsområden i norra England, Storbritannien"
 built: "Solceller på tak och laddning för besökare"
 solarCapacity: 6.8
 chargePoints: 340
-contract: "Bought outright"
+contract: "bought-outright"
 inService: 2026-09-18
 featured: false
 solutions: ["ampfield-pilot","fleet-charging","rooftop-solar"]

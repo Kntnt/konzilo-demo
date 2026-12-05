@@ -4,9 +4,9 @@ slug: "servicetekniker-leeds"
 date: 2026-10-21T08:00:00Z
 modified: 2026-10-21T08:00:00Z
 excerpt: "Du håller sol-, batteri- och laddanläggningar i drift i hela norra England, från planerat underhåll till att hitta felet i en snabbladdare en lördag."
-location: "Leeds"
+location: "leeds"
 team: "Energitjänster"
-employment: "Permanent, full time"
+employment: "permanent-full-time"
 closingDate: 2027-11-30
 ---
 

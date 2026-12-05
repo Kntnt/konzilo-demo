@@ -284,66 +284,6 @@
       "newsletter": "bands/newsletter.md"
     }
   },
-  "fields": {
-    "case-study": {
-      "label": "Referensprojekt",
-      "plural": "Referensprojekt",
-      "fields": {
-        "customer": { "label": "Kund" },
-        "industry": {
-          "label": "Bransch",
-          "options": {
-            "Logistics and warehousing": "Logistik och lager",
-            "Manufacturing": "Tillverkning",
-            "Retail and commercial property": "Handel och kommersiella fastigheter"
-          }
-        },
-        "location": { "label": "Plats" },
-        "built": { "label": "Vad vi byggde" },
-        "solarCapacity": { "label": "Solcellseffekt, MWp" },
-        "storageCapacity": { "label": "Batterikapacitet, MWh" },
-        "chargePoints": { "label": "Laddpunkter" },
-        "contract": {
-          "label": "Betalning",
-          "options": {
-            "Bought outright": "Köpt direkt",
-            "Power purchase agreement": "Elköpsavtal"
-          }
-        },
-        "inService": { "label": "I drift sedan" },
-        "featured": { "label": "Utvald" }
-      }
-    },
-    "job": {
-      "label": "Ledig tjänst",
-      "plural": "Lediga tjänster",
-      "fields": {
-        "location": {
-          "label": "Kontor",
-          "options": {
-            "Gothenburg": "Göteborg",
-            "Malmö": "Malmö",
-            "Rotterdam": "Rotterdam",
-            "Leeds": "Leeds"
-          }
-        },
-        "team": { "label": "Avdelning" },
-        "employment": {
-          "label": "Anställning",
-          "options": {
-            "Permanent, full time": "Tillsvidare, heltid",
-            "Permanent, part time": "Tillsvidare, deltid",
-            "Fixed term": "Visstid"
-          }
-        },
-        "closingDate": { "label": "Sista ansökningsdag" }
-      }
-    },
-    "band": {
-      "label": "Band",
-      "plural": "Band"
-    }
-  },
   "words": {
     "design": {
       "breadcrumb": "Brödsmulor",

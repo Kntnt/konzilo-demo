@@ -55,9 +55,9 @@ export const LEFT_OUT = {
 //  - `footer.upper.a1`, `footer.upper.b2`, `footer.lower.a1` and `footer.lower.b2` describe cells the frame fills
 //    from the design, the main menu, the publisher above and the core's consent controls.
 const FRAME_ONLY = ['header.search.label', 'footer.upper.a1', 'footer.upper.b2', 'footer.lower.a1', 'footer.lower.b2'];
-// What a language's site.json holds for the templates alone, which read it themselves (src/lib/words.js): `fields`, the
-// words of the site's own fields and their options in that language, and `words`, Konzilo Design's words in it.
-const TEMPLATES_ONLY = ['fields', 'words'];
+// What a language's site.json holds for the templates alone, which read it themselves (src/lib/words.js): `words`,
+// Konzilo Design's words in that language.
+const TEMPLATES_ONLY = ['words'];
 
 // The legal pages the core's settings choose, by their addresses in the main language; the footer's legal links must
 // be these, in each language at its own address.
@@ -652,26 +652,6 @@ async function makeSource(site, out) {
   const extra = Object.keys(declared).filter((name) => !Object.hasOwn(wantedForms, name));
   if (extra.length > 0) stop(`site-description.json declares the forms ${extra.join(', ')}, which site.json has not got`);
   const forms = Object.fromEntries(Object.keys(wantedForms).map((name) => [name, { confirmation: inEach(given.map((one) => one.forms[name].confirmation)) }]));
-
-  // The words of the site's own types and fields in each other language, which its site.json gives under `fields` and
-  // the site description by interface language, `{ "en": …, "sv": … }`, must be the same; the templates show a
-  // field's label from the site description and a select's options from site.json (src/lib/words.js).
-  const rawTypes = JSON.parse(readFileSync(join(ROOT, 'site-description.json'), 'utf8')).types;
-  for (const [at, language] of languages.entries()) {
-    if (language.main) continue;
-    const subtag = language.locale.split('_')[0];
-    const words = (label) => (typeof label === 'string' ? label : label?.[subtag]);
-    for (const [typeName, { label, plural, fields = {} }] of Object.entries(given[at].fields ?? {})) {
-      const declared = rawTypes[typeName] ?? stop(`${fileOf(language)}: fields names the type ${typeName}, which site-description.json does not declare`);
-      if (label !== words(declared.label) || plural !== words(declared.plural)) stop(`${fileOf(language)}: fields.${typeName} names the type ${label}, ${plural}, and site-description.json in ${subtag} ${words(declared.label)}, ${words(declared.plural)}`);
-      for (const [name, field] of Object.entries(fields)) {
-        const own = declared.fields?.[name] ?? stop(`${fileOf(language)}: fields.${typeName} names the field ${name}, which site-description.json does not declare`);
-        if (field.label !== words(own.label)) stop(`${fileOf(language)}: fields.${typeName}.fields.${name} is labelled ${field.label}, and site-description.json in ${subtag} ${words(own.label)}`);
-        const options = Object.keys(field.options ?? {});
-        if (field.options && !same(options, own.options)) stop(`${fileOf(language)}: fields.${typeName}.fields.${name} gives words for ${options.join(', ')}, and the field's options are ${own.options.join(', ')}`);
-      }
-    }
-  }
 
   const notFound = posts.find((post) => post.notFound) ?? stop(`${NOT_FOUND} is missing`);
   const title = inEach(given.map((one) => one.title));

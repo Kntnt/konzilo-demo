@@ -62,7 +62,11 @@
           "label": { "en": "Industry", "sv": "Bransch" },
           "type": "string",
           "control": "select",
-          "options": ["Logistics and warehousing", "Manufacturing", "Retail and commercial property"],
+          "options": [
+            { "value": "logistics", "label": { "en_GB": "Logistics and warehousing", "sv_SE": "Logistik och lager" } },
+            { "value": "manufacturing", "label": { "en_GB": "Manufacturing", "sv_SE": "Tillverkning" } },
+            { "value": "retail", "label": { "en_GB": "Retail and commercial property", "sv_SE": "Handel och kommersiella fastigheter" } }
+          ],
           "translated": false
         },
         "location": { "label": { "en": "Location", "sv": "Plats" }, "type": "string", "control": "text", "translated": true },
@@ -74,7 +78,10 @@
           "label": { "en": "How it was paid for", "sv": "Betalning" },
           "type": "string",
           "control": "select",
-          "options": ["Bought outright", "Power purchase agreement"],
+          "options": [
+            { "value": "bought-outright", "label": { "en_GB": "Bought outright", "sv_SE": "Köpt direkt" } },
+            { "value": "power-purchase-agreement", "label": { "en_GB": "Power purchase agreement", "sv_SE": "Elköpsavtal" } }
+          ],
           "translated": false
         },
         "inService": { "label": { "en": "In service since", "sv": "I drift sedan" }, "type": "date", "control": "date", "translated": false },
@@ -98,7 +105,12 @@
           "label": { "en": "Office", "sv": "Kontor" },
           "type": "string",
           "control": "select",
-          "options": ["Gothenburg", "Malmö", "Rotterdam", "Leeds"],
+          "options": [
+            { "value": "gothenburg", "label": { "en_GB": "Gothenburg", "sv_SE": "Göteborg" } },
+            { "value": "malmo", "label": { "en_GB": "Malmö", "sv_SE": "Malmö" } },
+            { "value": "rotterdam", "label": { "en_GB": "Rotterdam", "sv_SE": "Rotterdam" } },
+            { "value": "leeds", "label": { "en_GB": "Leeds", "sv_SE": "Leeds" } }
+          ],
           "translated": false
         },
         "team": { "label": { "en": "Team", "sv": "Avdelning" }, "type": "string", "control": "text", "translated": true },
@@ -106,7 +118,11 @@
           "label": { "en": "Employment", "sv": "Anställning" },
           "type": "string",
           "control": "select",
-          "options": ["Permanent, full time", "Permanent, part time", "Fixed term"],
+          "options": [
+            { "value": "permanent-full-time", "label": { "en_GB": "Permanent, full time", "sv_SE": "Tillsvidare, heltid" } },
+            { "value": "permanent-part-time", "label": { "en_GB": "Permanent, part time", "sv_SE": "Tillsvidare, deltid" } },
+            { "value": "fixed-term", "label": { "en_GB": "Fixed term", "sv_SE": "Visstid" } }
+          ],
           "translated": false
         },
         "closingDate": { "label": { "en": "Last day to apply", "sv": "Sista ansökningsdag" }, "type": "date", "control": "date", "translated": false },
