@@ -288,10 +288,6 @@ export async function save(page, name, withinMs = 300_000, index = 0, tag = LANG
       await pause(1000);
     }
   });
-  // The form's second pane is given back to the preview, as the editor showed it before, which the editor remembers
-  // for the collection. A preview held at no moment by a form's pane can stay preparing a tab's moment for good once
-  // a form left it at a scheduled post's (design/gaps.md), which a pane at now keeps from happening.
-  if (tag !== LANGUAGES[0].tag) await page.getByRole('radio', { name: 'Preview', exact: true }).last().click({ timeout: 60_000 });
   return { seconds: result, peak: peak(), link: article.link, language: tag };
 }
 
